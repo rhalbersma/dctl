@@ -82,15 +82,6 @@ private:
                 }
         }
 
-        // One square's test, without the board-wide shifts that find every square jumping along Direction.
-        template<class Direction>
-        [[nodiscard]] static constexpr auto is_jump_from(std::size_t sq, auto const& builder) noexcept
-                -> bool
-        {
-                auto const landing = next<board_type, Direction, 2>{}(sq);
-                return board_type::is_onboard(landing) && builder.pieces(empty_c).contains(landing) && builder.targets().contains(next<board_type, Direction>{}(sq));
-        }
-
         template<class Direction>
         [[nodiscard]] static constexpr auto next_target(std::size_t sq, auto& builder) noexcept
         {
@@ -100,7 +91,7 @@ private:
 
                 return tabula::any_of_all(tabula::remove_if(pawn_jump_directions, is_reverse), [&](auto dir) {
                         using direction_t = decltype(dir);
-                        if (!is_jump_from<direction_t>(sq, builder)) { return false; }
+                        if (!jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) { return false; }
                         capture<direction_t>(next<board_type, direction_t, 2>{}(sq), builder);
                         return true;
                 });
