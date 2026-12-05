@@ -18,7 +18,6 @@
 #include <dctl/core/state/piece.hpp>            // king_
 #include <dctl/util/type_traits.hpp>            // action_t, board_t, rules_t, set_t
 #include <tabula/tuple.hpp>
-#include <xstd/bits/bit_algorithm/bit_for_each.hpp>  // bit_for_each
 #include <algorithm>                            // any_of
 #include <cassert>                              // assert
 #include <functional>                           // bit_or, logical_or
@@ -60,7 +59,7 @@ public:
         {
                 builder.with(piece::king);
                 builder.into(piece::king);
-                xstd::ranges::bit_for_each(builder.pieces(color_c<Side>, king_c), [&](std::size_t from_sq) -> void {
+                for (auto from_sq : builder.pieces(color_c<Side>, king_c)) {
                         raii::lift lift_guard{from_sq, builder};
                         tabula::for_each(king_jump_directions, [&](auto dir) {
                                 using direction_t = decltype(dir);
@@ -75,7 +74,7 @@ public:
                                         capture<direction_t>(next<board_type, direction_t, 2>{}(from_sq), builder);
                                 }
                         });
-                });
+                }
         }
 
         template<class Direction>
