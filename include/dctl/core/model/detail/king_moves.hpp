@@ -9,7 +9,7 @@
 #include <dctl/core/model/detail/index_of.hpp>  // index_of
 #include <dctl/core/model/detail/pattern.hpp>   // move_dest
 #include <dctl/core/model/detail/stride.hpp>    // find_first
-#include <dctl/core/model/detail/tables.hpp>    // board_scan_sq_dir, board_scan_dir_sq
+#include <dctl/core/model/detail/tables.hpp>    // board_scan_sq_dir, board_scan_dir_sq, scan
 #include <dctl/core/rules/type_traits.hpp>      // is_long_ranged_king_v, king_move_directions
 #include <dctl/util/type_traits.hpp>            // set_t
 #include <tabula/tuple.hpp>                     // any_of, any_of_all
@@ -52,7 +52,7 @@ class king_moves
                 for (auto from_sq : mask_type::squares) {
                         result[from_sq] =
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
-                                        return king_move_scan<decltype(dir)>(from_sq);
+                                        return scan<Board, decltype(dir), is_long_ranged_king_v<Rules>, false, true>{}(from_sq, mask_type::squares);
                                 })
                         ;
                 }
