@@ -5,14 +5,14 @@
 
 #include <dctl/core/rules/type_traits.hpp>      // is_trivial, is_ordering, is_absolute_modality
 #include <dctl/core/rules.hpp>                  // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <boost/mpl/vector.hpp>                 // vector
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                                // tuple
 
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(IsTrivialPrecedence)
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 checkers, pool, russian, thai
         >;
@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_SUITE(IsTrivialPrecedence)
                 static_assert(is_trivial_precedence_v<T>);
         }
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 czech, frisian, international, italian, spanish
         >;
@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(IsQuantityPrecedence)
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 checkers, czech, pool, russian, thai
         >;
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_SUITE(IsQuantityPrecedence)
                 static_assert(!is_quantity_precedence_v<T>);
         }
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 frisian, international, italian, spanish
         >;
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(IsContentsPrecedence)
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 checkers, czech, international, pool, russian, thai
         >;
@@ -70,7 +70,7 @@ BOOST_AUTO_TEST_SUITE(IsContentsPrecedence)
                 static_assert(!is_contents_precedence_v<T>);
         }
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 frisian, italian, spanish
         >;
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(IsModalityPrecedence)
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 checkers, international, pool, russian, spanish, thai
         >;
@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_SUITE(IsModalityPrecedence)
                 static_assert(!is_modality_precedence_v<T>);
         }
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 czech, frisian, italian
         >;
@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(IsOrderingPrecedence)
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 checkers, czech, frisian, international, pool, russian, spanish, thai
         >;
@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_SUITE(IsOrderingPrecedence)
                 static_assert(!is_ordering_precedence_v<T>);
         }
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 italian
         >;
@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(PrecedenceTrivialIsConsistentWithTraits)
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 checkers, czech, frisian, international, italian, pool, russian, spanish, thai
         >;

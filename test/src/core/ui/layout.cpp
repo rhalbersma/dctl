@@ -8,15 +8,15 @@
 #include <dctl/core/board.hpp>          // basic_board
 #include <dctl/core/rules.hpp>
 #include <dctl/core/state.hpp>
-#include <boost/mpl/vector.hpp>         // vector
 #include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
+#include <tuple>                        // tuple
 
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(SetupLayout)
 
-using RSequence = boost::mpl::vector
+using RSequence = std::tuple
 <
         checkers,
         czech,

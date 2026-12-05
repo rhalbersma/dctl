@@ -5,14 +5,14 @@
 
 #include <dctl/core/rules/type_traits.hpp>      // is_backward_pawn_jump, is_superior_rank_jump, is_orthogonal_jumps, is_passing_capture
 #include <dctl/core/rules.hpp>                  // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <boost/mpl/vector.hpp>                 // vector
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                                // tuple
 
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(IsBackwardPawnJump)
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 checkers, czech, italian, spanish, thai
         >;
@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_SUITE(IsBackwardPawnJump)
                 static_assert(!is_backward_pawn_jump_v<T>);
         }
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 frisian, international, pool, russian
         >;
@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(IsOrthogonalJumps)
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 checkers, czech, international, italian, pool, russian, spanish, thai
         >;
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_SUITE(IsOrthogonalJumps)
                 static_assert(!is_orthogonal_jumps_v<T>);
         }
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 frisian
         >;
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(IsPawnsJumpKings)
 
-        using VariantsTrue = boost::mpl::vector
+        using VariantsTrue = std::tuple
         <
                 checkers, czech, frisian, international, pool, russian, spanish, thai
         >;
@@ -70,7 +70,7 @@ BOOST_AUTO_TEST_SUITE(IsPawnsJumpKings)
                 static_assert(!is_superior_rank_jump_v<T>);
         }
 
-        using VariantsFalse = boost::mpl::vector
+        using VariantsFalse = std::tuple
         <
                 italian
         >;
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(JumpRemovalCategory)
 
-        using VariantsStoppedJumpRemovalTag = boost::mpl::vector
+        using VariantsStoppedJumpRemovalTag = std::tuple
         <
                 checkers, czech, frisian, international, italian, pool, russian, spanish
         >;
@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_SUITE(JumpRemovalCategory)
                 static_assert(!is_passing_capture_v<T>);
         }
 
-        using VariantsPassingJumpRemovalTag = boost::mpl::vector
+        using VariantsPassingJumpRemovalTag = std::tuple
         <
                 thai
         >;

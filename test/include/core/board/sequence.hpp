@@ -7,12 +7,11 @@
 
 #include <dctl/core/board.hpp>
 #include <tabula/games/draughts.hpp>
-#include <boost/mpl/transform.hpp>
-#include <boost/mpl/vector.hpp>
+#include <tuple>                        // tuple
 
 namespace dctl::core {
 
-using Sequence = boost::mpl::vector
+using Sequence = std::tuple
 <
         tabula::draughts::nano,
         tabula::draughts::micro,
@@ -32,15 +31,15 @@ using Sequence = boost::mpl::vector
         tabula::basic_draughts<19, 10>
 >;
 
-template<class T>
-struct wrap_board
+template<class Tuple>
+struct to_boards;
+
+template<class... Grids>
+struct to_boards<std::tuple<Grids...>>
 {
-    using type = basic_board<T>;
+        using type = std::tuple<basic_board<Grids>...>;
 };
 
-using BoardSequence = typename boost::mpl::transform<
-        Sequence,
-        wrap_board<boost::mpl::_1>
->::type;
+using BoardSequence = typename to_boards<Sequence>::type;
 
 }       // namespace dctl::core

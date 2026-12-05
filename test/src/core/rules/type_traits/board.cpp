@@ -5,14 +5,14 @@
 
 #include <dctl/core/rules/type_traits.hpp>      // initial_position_gap
 #include <dctl/core/rules.hpp>                  // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <boost/mpl/vector.hpp>                 // vector
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                                // tuple
 
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(InitialStateGap)
 
-using VariantsTwo = boost::mpl::vector
+using VariantsTwo = std::tuple
 <
         checkers, czech, frisian, international, italian, pool, russian, spanish
 >;
@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsTwo, T, VariantsTwo)
         static_assert(initial_position_gap_v<T> == 2);
 }
 
-using VariantsFour = boost::mpl::vector
+using VariantsFour = std::tuple
 <
         thai
 >;
