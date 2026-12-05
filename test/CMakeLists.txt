@@ -62,6 +62,10 @@ set(cxx_compile_options_optimization
     $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>:
         -march=native
     >
+    # A perft unit inlines past GCC's default budget: at the default, GCC 15 runs board_large 1.9 times slower.
+    $<$<CXX_COMPILER_ID:GNU>:
+        --param=inline-unit-growth=200
+    >
 )
 
 set(cxx_compile_options_mbig_obj
