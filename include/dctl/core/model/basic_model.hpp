@@ -62,6 +62,7 @@ public:
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
         [[nodiscard]] static constexpr auto generate(State const& state) noexcept
+                -> SequenceContainer
         {
                 SequenceContainer actions;
                 generate(state, actions);
@@ -70,6 +71,7 @@ public:
 
         template<class Color, class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
         [[nodiscard]] static constexpr auto generate(State const& state) noexcept
+                -> SequenceContainer
         {
                 SequenceContainer actions;
                 generate<Color>(state, actions);

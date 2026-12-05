@@ -47,7 +47,7 @@ class king_moves
                 return basic_blocker_and_beyond{}(from_sq, index_of<Direction>(king_move_directions));
         }
 
-        inline const static auto attacks_table = []() {
+        inline const static auto attacks_table = [] -> std::array<set_type, Board::bits()> {
                 std::array<set_type, Board::bits()> result;
                 for (auto from_sq : mask_type::squares) {
                         result[static_cast<std::size_t>(from_sq)] =

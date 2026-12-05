@@ -7,7 +7,9 @@
 
 namespace dctl::core {
 
-[[nodiscard]] constexpr auto result(auto const& state, auto const& action) noexcept
+template<class State>
+[[nodiscard]] constexpr auto result(State const& state, auto const& action) noexcept
+        -> State
 {
         auto nrv(state); nrv.make(action); return nrv;
 }

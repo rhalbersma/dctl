@@ -135,6 +135,7 @@ constexpr auto blocker_and_beyond(int sq) noexcept
 
 template<class Rules, class Board, class Direction, class Set>
 constexpr auto king_slide(int sq, Set const& empty) noexcept
+        -> Set
 {
         assert(Board::is_onboard(sq));
         if constexpr (is_long_ranged_king_v<Rules>) {
