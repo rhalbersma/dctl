@@ -67,7 +67,6 @@ private:
                 -> void
         {
                 raii::capture guard1{prev<board_type, Direction>{}(sq), builder};
-                if (builder.is_outcounted()) { return; }
                 if constexpr (is_passing_promotion_v<rules_type>) {
                         if (mask_type::promotion(Side).contains(sq)) {
                                 raii::king_targets guard2{builder};

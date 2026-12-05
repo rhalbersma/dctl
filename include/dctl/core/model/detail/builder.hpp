@@ -125,17 +125,6 @@ public:
                 return m_initial_targets - m_candidate_action.captured_pieces();
         }
 
-        // Under a count-only precedence, a branch stops once it cannot capture as many pieces as the best action so far.
-        [[nodiscard]] constexpr auto is_outcounted() const noexcept
-                -> bool
-        {
-                if constexpr (is_quantity_precedence_v<rules_type> && !is_contents_precedence_v<rules_type> && !is_modality_precedence_v<rules_type> && !is_ordering_precedence_v<rules_type>) {
-                        return !m_actions.empty() && m_candidate_action.num_captured_pieces() + targets().size() < m_actions.back().num_captured_pieces();
-                } else {
-                        return false;
-                }
-        }
-
         constexpr auto is_last_jumped_king(std::size_t const sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
