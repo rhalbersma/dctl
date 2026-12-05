@@ -6,13 +6,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/board/string.hpp>
 #include <dctl/core/rules/type_traits.hpp>      // default_board_t
 #include <dctl/core/state/basic_state.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/ui/basic_token_set.hpp>     // basic_token_set
 #include <dctl/core/ui/color.hpp>               // read_color, write_color
+#include <dctl/core/ui/string.hpp>               // string
 #include <dctl/util/type_traits.hpp>            // set_t
 #include <array>                                // array
 #include <cassert>                              // assert

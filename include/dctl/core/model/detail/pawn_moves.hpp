@@ -5,8 +5,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/direction.hpp>        // direction_c, oriented, reverse
+#include <dctl/core/board/direction.hpp>        // direction_c, reverse
 #include <dctl/core/board/mask.hpp>             // basic_mask
+#include <dctl/core/model/detail/orientation.hpp> // oriented
 #include <dctl/core/model/detail/pattern.hpp>   // move_dest
 #include <dctl/core/rules/type_traits.hpp>      // pawn_move_directions_v
 #include <dctl/core/state/color.hpp>            // color, color_

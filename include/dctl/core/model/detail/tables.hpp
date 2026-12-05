@@ -5,8 +5,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/direction.hpp>        // index_of
 #include <dctl/core/board/mask.hpp>             // basic_mask
+#include <dctl/core/model/detail/index_of.hpp>  // index_of
 #include <dctl/core/model/detail/stride.hpp>    // find_first, advance, next
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/util/type_traits.hpp>            // set_t

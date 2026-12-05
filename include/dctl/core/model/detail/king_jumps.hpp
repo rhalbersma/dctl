@@ -5,9 +5,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/direction.hpp>        // direction_c, oriented, reverse
+#include <dctl/core/board/direction.hpp>        // direction_c, reverse
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/builder.hpp>   // builder
+#include <dctl/core/model/detail/orientation.hpp> // is_up, oriented
 #include <dctl/core/model/detail/pattern.hpp>   // jump_from, jump_targets
 #include <dctl/core/model/detail/raii.hpp>      // capture, lift, set_king_jump
 #include <dctl/core/model/detail/tables.hpp>    // king_jumps, king_moves

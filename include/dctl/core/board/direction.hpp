@@ -5,12 +5,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <algorithm>            // find
-#include <array>                // array
-#include <cstddef>              // size_t
 #include <cstdint>              // uint8_t
 #include <tuple>                // tuple
-#include <type_traits>          // integral_constant, is_same_v
+#include <type_traits>          // integral_constant
 #include <utility>              // to_underlying
 
 namespace dctl::core {
@@ -31,32 +28,6 @@ inline constexpr auto directions_c = std::tuple<direction_c<Directions>...>{};
         -> direction
 {
         return static_cast<direction>((std::to_underlying(d) + 4) % 8);
-}
-
-// Toward the far side for white, whose pieces start on the lowest ranks.
-[[nodiscard]] constexpr auto is_up(direction d) noexcept
-        -> bool
-{
-        return d == direction::NW || d == direction::N || d == direction::NE;
-}
-
-// The direction as seen by the side that moves: black faces the other way, as does a generator run backward.
-template<bool IsReversed>
-[[nodiscard]] constexpr auto oriented(direction d) noexcept
-        -> direction
-{
-        return IsReversed ? reverse(d) : d;
-}
-
-// The position of a direction in a tuple of directions, which indexes the tables built over that tuple.
-template<class Direction, class... Directions>
-[[nodiscard]] constexpr auto index_of(std::tuple<Directions...>) noexcept
-        -> std::size_t
-{
-        constexpr auto is_same = std::array<bool, sizeof...(Directions)>{ std::is_same_v<Direction, Directions>... };
-        constexpr auto index = static_cast<std::size_t>(std::ranges::find(is_same, true) - is_same.begin());
-        static_assert(index < sizeof...(Directions));
-        return index;
 }
 
 }       // namespace dctl::core
