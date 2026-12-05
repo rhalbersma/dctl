@@ -17,6 +17,7 @@
 #include <dctl/core/state/piece.hpp>                    // pawn_, king_
 #include <dctl/util/type_traits.hpp>                    // action_t, board_t, rules_t, set_t
 #include <tabula/tuple.hpp>
+#include <xstd/bits/bit_algorithm/bit_for_each.hpp>  // bit_for_each
 #include <cassert>                                      // assert
 #include <functional>                                   // bit_or, logical_or
 #include <iterator>                                     // next
@@ -54,10 +55,10 @@ public:
                 raii::king_targets guard1{builder};
                 tabula::for_each(pawn_jump_directions, [&](auto dir) {
                         using direction_t = decltype(dir);
-                        for (auto from_sq : jump_from<board_type, direction_t>{}(builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
+                        xstd::ranges::bit_for_each(jump_from<board_type, direction_t>{}(builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c)), [&](std::size_t from_sq) -> void {
                                 raii::lift guard2{from_sq, builder};
                                 capture<direction_t>(next<board_type, direction_t, 2>{}(from_sq), builder);
-                        }
+                        });
                 });
         }
 private:

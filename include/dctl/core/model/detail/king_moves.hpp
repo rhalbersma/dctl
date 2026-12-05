@@ -13,6 +13,7 @@
 #include <dctl/core/rules/type_traits.hpp>      // is_long_ranged_king_v, king_move_directions
 #include <dctl/util/type_traits.hpp>            // set_t
 #include <tabula/tuple.hpp>                     // any_of, any_of_all
+#include <xstd/bits/bit_algorithm/bit_for_each.hpp>  // bit_for_each
 #include <array>                                // array
 #include <cstddef>                              // size_t
 #include <numeric>                              // accumulate
@@ -94,11 +95,11 @@ public:
 
         static constexpr auto generate(set_type const& kings, set_type const& empty, auto& actions) noexcept
         {
-                for (auto from_sq : kings) {
-                        for (auto dest_sq : attacks(from_sq, empty)) {
+                xstd::ranges::bit_for_each(kings, [&](std::size_t from_sq) -> void {
+                        xstd::ranges::bit_for_each(attacks(from_sq, empty), [&](std::size_t dest_sq) -> void {
                                 actions.emplace_back(from_sq, dest_sq);
-                        }
-                }
+                        });
+                });
         }
 };
 

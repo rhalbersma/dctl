@@ -12,6 +12,7 @@
 #include <dctl/core/rules/type_traits.hpp>      // pawn_move_directions_v
 #include <dctl/core/state/color.hpp>            // color, color_
 #include <tabula/tuple.hpp>                     // accumulate, any_of, for_each
+#include <xstd/bits/bit_algorithm/bit_for_each.hpp>  // bit_for_each
 
 namespace dctl::core::detail {
 
@@ -48,9 +49,9 @@ public:
         {
                 tabula::for_each(pawn_move_directions, [&](auto dir) {
                         using direction_t = decltype(dir);
-                        for (auto dest_sq : move_dest<Board, direction_t>{}(pawns, empty)) {
+                        xstd::ranges::bit_for_each(move_dest<Board, direction_t>{}(pawns, empty), [&](std::size_t dest_sq) -> void {
                                 actions.emplace_back(prev<Board, direction_t>{}(dest_sq), dest_sq, mask_type::promotion(Side).contains(dest_sq));
-                        }
+                        });
                 });
         }
 };
