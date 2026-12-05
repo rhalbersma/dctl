@@ -14,12 +14,14 @@ include(FetchContent)
 
 # Each dependency is taken from an installed package when one is found, and otherwise fetched at a pinned commit.
 # A local checkout overrides the pin with -DFETCHCONTENT_SOURCE_DIR_<NAME>=<path>, as for a branch not yet merged.
+# SYSTEM keeps their headers out of this project's warnings, as an installed package's already are.
 find_package(xstd-ints 0.2.1 CONFIG QUIET)
 if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
         GIT_TAG d17d66f2e70433499d8abfe87ff740df85756f80 # v0.2.1
+        SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
 endif()
@@ -30,6 +32,7 @@ if(NOT xstd-misc_FOUND)
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
         GIT_TAG 02a2477a7fd09b44b3db8eff5e45b73eea084d9d # v0.2.0
+        SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
@@ -40,6 +43,7 @@ if(NOT xstd-bits_FOUND)
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
         GIT_TAG 32bf9ed1e41d6bacdc471960a244c2ce5395cfe9 # main
+        SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
 endif()
@@ -50,6 +54,7 @@ if(NOT tabula_FOUND)
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
         GIT_TAG ef1a97c34ed76ae47662669df4969fc51ca12013 # main
+        SYSTEM
     )
     FetchContent_MakeAvailable(tabula)
 endif()

@@ -38,6 +38,7 @@ set(cxx_compile_options_warnings
         -Wno-ctad-maybe-unsupported
         -Wno-unsafe-buffer-usage
         -Wno-disabled-macro-expansion       # triggered by Boost.Test
+        -Wno-c2y-extensions                 # triggered by Boost.Test
         -Wno-global-constructors            # triggered by Boost.Test
         -Wno-used-but-marked-unused         # triggered by Boost.Test
         -Wno-zero-as-null-pointer-constant  # triggered by Boost.Test

@@ -25,6 +25,7 @@ struct scan
         using  set_type = set_t<mask_type>;
 
         constexpr auto operator()(int from, set_type const& propagator) const noexcept
+                -> set_type
         {
                 assert(Board::is_onboard(from));
                 auto const is_within = [&](auto sq) {
@@ -54,10 +55,12 @@ struct scan
 template<class Board, class Directions, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
 class board_scan_sq_dir
 {
-        inline const static auto table = []() {
-                using mask_type = basic_mask<Board>;
-                using  set_type = set_t<mask_type>;
-                std::array<std::array<set_type, std::tuple_size_v<Directions>>, Board::bits()> result;
+        using mask_type  = basic_mask<Board>;
+        using set_type   = set_t<mask_type>;
+        using table_type = std::array<std::array<set_type, std::tuple_size_v<Directions>>, Board::bits()>;
+
+        inline const static auto table = [] -> table_type {
+                table_type result;
                 for (auto sq : mask_type::squares) {
                         result[static_cast<std::size_t>(sq)] =
                                 std::apply([=](auto... dirs) {
@@ -77,12 +80,15 @@ public:
 template<class Board, class Directions, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
 class board_scan_dir_sq
 {
-        inline const static auto table = []() {
-                constexpr auto table_for = [](auto dir) {
+        using mask_type  = basic_mask<Board>;
+        using set_type   = set_t<mask_type>;
+        using row_type   = std::array<set_type, Board::bits()>;
+        using table_type = std::array<row_type, std::tuple_size_v<Directions>>;
+
+        inline const static auto table = [] -> table_type {
+                constexpr auto table_for = [](auto dir) -> row_type {
                         using direction_t = decltype(dir);
-                        using mask_type = basic_mask<Board>;
-                        using  set_type = set_t<mask_type>;
-                        std::array<set_type, Board::bits()> result;
+                        row_type result;
                         for (auto sq : mask_type::squares) {
                                 result[static_cast<std::size_t>(sq)] =
                                         scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares)

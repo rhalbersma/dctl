@@ -39,6 +39,7 @@ auto colex_rank_combination(IntSet const& is, UnaryFunction fun)
 
 template<class IntSet, class UnaryFunction>
 auto colex_unrank_combination(int64_t index, int const N, int const K, UnaryFunction fun)
+        -> IntSet
 {
         assert(0 <= K); assert(K <= N);
         assert(0 <= index); assert(index < choose(N, K));

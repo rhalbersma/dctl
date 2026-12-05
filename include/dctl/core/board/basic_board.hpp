@@ -67,7 +67,7 @@ public:
 
 private:
         // A bit that represents no square, such as one in a column of padding, maps to the board's size.
-        static constexpr auto numeric0_table = [] {
+        static constexpr auto numeric0_table = [] -> std::array<int, static_cast<std::size_t>(bits())> {
                 auto table = std::array<int, static_cast<std::size_t>(bits())>{};
                 table.fill(Board::size);
                 for (auto const index : squares_in_grid) {
@@ -78,7 +78,7 @@ private:
                 return table;
         }();
 
-        static constexpr auto embedding0_table = [] {
+        static constexpr auto embedding0_table = [] -> std::array<int, static_cast<std::size_t>(Board::size)> {
                 auto table = std::array<int, static_cast<std::size_t>(Board::size)>{};
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {
@@ -88,7 +88,7 @@ private:
                 return table;
         }();
 
-        static constexpr auto square_table = [] {
+        static constexpr auto square_table = [] -> std::array<square_type, static_cast<std::size_t>(bits())> {
                 auto table = std::array<square_type, static_cast<std::size_t>(bits())>{};
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {

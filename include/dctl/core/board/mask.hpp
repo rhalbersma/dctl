@@ -27,7 +27,7 @@ public:
         using    set_type = xstd::basic_bit_fixed_set<int, block_type, num_bits, xstd::bit_range_mapping<int, 0, num_bits>>;
         using square_type = typename boost::uint_value_t<set_type::max_size()>::least;
 
-        static constexpr auto squares = []() {
+        static constexpr auto squares = [] -> set_type {
                 set_type table;
                 for (auto sq = 0; sq < Board::size; ++sq) {
                         table.insert(Board::embedding0(sq));
@@ -38,6 +38,7 @@ public:
 private:
         template<class UnaryPredicate>
         static constexpr auto squares_filter(UnaryPredicate pred) noexcept
+                -> set_type
         {
                 set_type filter;
                 for (auto const n : squares) {
@@ -48,8 +49,9 @@ private:
                 return filter;
         }
 
-        static constexpr auto file_table = []() {
-                std::array<std::array<set_type, Board::width>, std::to_underlying(color::size)> table;
+        using file_table_type = std::array<std::array<set_type, Board::width>, std::to_underlying(color::size)>;
+        static constexpr auto file_table = [] -> file_table_type {
+                file_table_type table;
                 for (auto&& c : { color::black, color::white }) {
                         for (auto f = 0; f < Board::width; ++f) {
                                 table[std::to_underlying(c)][static_cast<std::size_t>(f)] =
@@ -62,8 +64,9 @@ private:
                 return table;
         }();
 
-        static constexpr auto rank_table = []() {
-                std::array<std::array<set_type, Board::height>, std::to_underlying(color::size)> table;
+        using rank_table_type = std::array<std::array<set_type, Board::height>, std::to_underlying(color::size)>;
+        static constexpr auto rank_table = [] -> rank_table_type {
+                rank_table_type table;
                 for (auto&& c : { color::black, color::white }) {
                         for (auto r = 0; r < Board::height; ++r) {
                                 table[std::to_underlying(c)][static_cast<std::size_t>(r)] =
@@ -95,12 +98,13 @@ public:
         }
 
 private:
-        static constexpr auto initial_table = []() {
+        using initial_table_type = std::array<std::array<set_type, Board::height / 2 + 1>, std::to_underlying(color::size)>;
+        static constexpr auto initial_table = [] -> initial_table_type {
                 constexpr auto N = Board::height / 2 + 1;
-                std::array<std::array<set_type, N>, std::to_underlying(color::size)> table;
+                initial_table_type table;
                 for (auto&& c : { color::black, color::white }) {
                         for (auto d = 0; d < N; ++d) {
-                                table[std::to_underlying(c)][static_cast<std::size_t>(d)] = [=]() {
+                                table[std::to_underlying(c)][static_cast<std::size_t>(d)] = [=] -> set_type {
                                         set_type accum;
                                         for (auto r = 0; r < d; ++r) {
                                                 accum ^= rank(c, r);
