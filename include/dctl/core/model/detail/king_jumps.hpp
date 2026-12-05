@@ -77,7 +77,7 @@ public:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto next_target_passing_promotion(int sq, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target_passing_promotion(std::size_t sq, auto& builder) noexcept
         {
                 static_assert(is_passing_promotion_v<rules_type>);
                 assert(builder.with() == piece::pawn);
@@ -96,7 +96,7 @@ public:
         }
 private:
         template<class Direction>
-        static constexpr auto capture(int sq, auto& builder) noexcept
+        static constexpr auto capture(std::size_t sq, auto& builder) noexcept
                 -> void
         {
                 raii::capture guard{prev<board_type, Direction>{}(sq), builder};
@@ -119,7 +119,7 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto add_sliding_jumps(int sq, int n, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, int n, auto& builder) noexcept
         {
                 do {
                         builder.finalize(sq);
@@ -128,7 +128,7 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto next_target(int sq, int n [[maybe_unused]], auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target(std::size_t sq, int n [[maybe_unused]], auto& builder) noexcept
         {
                 constexpr auto king_scan_directions [[maybe_unused]] = tabula::remove_if(king_jump_directions, [](auto dir) {
                         return dir == direction_c<reverse(Direction::value)>{};
@@ -151,7 +151,7 @@ private:
         }
 
         template<class Directions>
-        [[nodiscard]] static constexpr auto scan(Directions directions, int sq, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto scan(Directions directions, std::size_t sq, auto& builder) noexcept
                 -> bool
         {
                 return tabula::any_of_all(directions, [&](auto dir) {

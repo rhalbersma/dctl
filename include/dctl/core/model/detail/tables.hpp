@@ -24,7 +24,7 @@ struct scan
         using mask_type = basic_mask<Board>;
         using  set_type = set_t<mask_type>;
 
-        constexpr auto operator()(int from, set_type const& propagator) const noexcept
+        constexpr auto operator()(std::size_t from, set_type const& propagator) const noexcept
                 -> set_type
         {
                 assert(Board::is_onboard(from));
@@ -62,7 +62,7 @@ class board_scan_sq_dir
         inline const static auto table = [] -> table_type {
                 table_type result;
                 for (auto sq : mask_type::squares) {
-                        result[static_cast<std::size_t>(sq)] =
+                        result[sq] =
                                 std::apply([=](auto... dirs) {
                                         return std::array{scan<Board, decltype(dirs), IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares)...};
                                 }, Directions{})
@@ -71,9 +71,9 @@ class board_scan_sq_dir
                 return result;
         }();
 public:
-        constexpr auto operator()(int sq, int index) const noexcept
+        constexpr auto operator()(std::size_t sq, std::size_t index) const noexcept
         {
-                return table[static_cast<std::size_t>(sq)][static_cast<std::size_t>(index)];
+                return table[sq][index];
         }
 };
 
@@ -90,7 +90,7 @@ class board_scan_dir_sq
                         using direction_t = decltype(dir);
                         row_type result;
                         for (auto sq : mask_type::squares) {
-                                result[static_cast<std::size_t>(sq)] =
+                                result[sq] =
                                         scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares)
                                 ;
                         }
@@ -99,9 +99,9 @@ class board_scan_dir_sq
                 return std::apply([=](auto... dirs) { return std::array{table_for(dirs)...}; }, Directions{});
         }();
 public:
-        constexpr auto operator()(int sq, int index) const noexcept
+        constexpr auto operator()(std::size_t sq, std::size_t index) const noexcept
         {
-                return table[static_cast<std::size_t>(index)][static_cast<std::size_t>(sq)];
+                return table[index][sq];
         }
 };
 
@@ -121,20 +121,20 @@ template<class Rules, class Direction>
 inline constexpr auto jump_index = index_of<Direction>(king_jump_directions_v<Rules>);
 
 template<class Rules, class Board, class Direction>
-constexpr auto king_slide(int sq) noexcept
+constexpr auto king_slide(std::size_t sq) noexcept
 {
         return basic_king_slide<Rules, Board>{}(sq, jump_index<Rules, Direction>);
 }
 
 template<class Rules, class Board, class Direction>
-constexpr auto blocker_and_beyond(int sq) noexcept
+constexpr auto blocker_and_beyond(std::size_t sq) noexcept
 {
         static_assert(is_long_ranged_king_v<Rules>);
         return basic_blocker_and_beyond<Rules, Board>{}(sq, jump_index<Rules, Direction>);
 }
 
 template<class Rules, class Board, class Direction, class Set>
-constexpr auto king_slide(int sq, Set const& empty) noexcept
+constexpr auto king_slide(std::size_t sq, Set const& empty) noexcept
         -> Set
 {
         assert(Board::is_onboard(sq));
@@ -150,7 +150,7 @@ constexpr auto king_slide(int sq, Set const& empty) noexcept
 }
 
 template<class Rules, class Board, class Direction, class Set>
-constexpr auto king_jump(int sq, Set const& empty) noexcept
+constexpr auto king_jump(std::size_t sq, Set const& empty) noexcept
 {
         return basic_king_jump<Rules, Board>{}(sq, jump_index<Rules, Direction>) - empty;
 }

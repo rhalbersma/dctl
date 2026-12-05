@@ -59,7 +59,7 @@ struct read
 
                 std::stringstream sstr(s);
                 char ch;
-                int sq;
+                std::size_t sq;
 
                 for (sstr >> ch; sstr; sstr >> ch) {
                         switch (std::toupper(ch)) {

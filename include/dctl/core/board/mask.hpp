@@ -6,13 +6,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/core/state/color.hpp>            // black, white
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>          // basic_bit_fixed_set
-#include <xstd/bits/bit_set/bit_key_mapping.hpp>        // bit_range_mapping
-#include <xstd/bits/bit_type_traits/bit_least.hpp>      // least_block_t
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>          // bit_fixed_set
+#include <xstd/bits/bit_type_traits/bit_align.hpp>      // bit_align
+#include <xstd/bits/bit_type_traits/bit_least.hpp>      // bit_least
 #include <boost/integer.hpp>                    // uint_value_t
 #include <array>                                // array
 #include <cstddef>                              // size_t
-#include <limits>                               // numeric_limits
+#include <ranges>                               // iota
 #include <utility>                              // to_underlying
 
 namespace dctl::core {
@@ -21,15 +21,13 @@ template<class Board>
 class basic_mask
 {
 public:
-        // The narrowest block holding the board, filled to whole blocks so that a shift needs no trim of an unused tail.
-        using  block_type = xstd::least_block_t<Board::bits()>;
-        static constexpr auto num_bits = std::size_t{(Board::bits() + std::numeric_limits<block_type>::digits - 1) / std::numeric_limits<block_type>::digits * std::numeric_limits<block_type>::digits};
-        using    set_type = xstd::basic_bit_fixed_set<int, block_type, num_bits, xstd::bit_range_mapping<int, 0, num_bits>>;
+        // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
+        using    set_type = xstd::bit_align<xstd::bit_least<xstd::bit_fixed_set<Board::bits()>>>;
         using square_type = typename boost::uint_value_t<set_type::max_size()>::least;
 
         static constexpr auto squares = [] -> set_type {
                 set_type table;
-                for (auto sq = 0; sq < Board::size; ++sq) {
+                for (auto const sq : std::views::iota(0UZ, Board::squares())) {
                         table.insert(Board::embedding0(sq));
                 }
                 return table;

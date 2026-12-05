@@ -61,7 +61,7 @@ public:
         }
 private:
         template<class Direction>
-        static constexpr auto capture(int sq, auto& builder) noexcept
+        static constexpr auto capture(std::size_t sq, auto& builder) noexcept
                 -> void
         {
                 raii::capture guard1{prev<board_type, Direction>{}(sq), builder};
@@ -82,7 +82,7 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto next_target(int sq, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target(std::size_t sq, auto& builder) noexcept
         {
                 constexpr auto is_reverse = [](auto dir) {
                         return dir == direction_c<reverse(Direction::value)>{};

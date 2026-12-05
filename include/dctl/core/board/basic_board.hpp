@@ -28,27 +28,38 @@ public:
         using type = basic_board;
         using square_type = tabula::basic_square<Board::grid>;
 
+        // The number of bits the board's squares span.
         static constexpr auto bits() noexcept
+                -> std::size_t
         {
-                return Board::valid_size;
+                return static_cast<std::size_t>(Board::valid_size);
         }
 
-        static constexpr auto is_onboard(int const n) noexcept
+        // The number of squares, which square numbers count from 0.
+        static constexpr auto squares() noexcept
+                -> std::size_t
         {
-                return static_cast<unsigned>(n) < static_cast<unsigned>(bits());
+                return static_cast<std::size_t>(Board::size);
+        }
+
+        static constexpr auto is_onboard(std::size_t const n) noexcept
+                -> bool
+        {
+                return n < bits();
         }
 
 private:
         static constexpr auto squares_in_grid = std::views::iota(0, Board::grid.size());
 
         static constexpr auto square_at(int const index) noexcept
+                -> square_type
         {
                 auto const [file, rank] = Board::grid.coordinates(index);
-                return square_type{file, rank};
+                return {file, rank};
         }
 
         // The lowest index the embedding gives a square, which is above 0 where an orientation empties the first row.
-        static constexpr auto first_embedded = [] {
+        static constexpr auto first_embedded = [] -> int {
                 auto first = Board::padded_size;
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {
@@ -58,83 +69,98 @@ private:
                 return first;
         }();
 
+        static constexpr auto number(square_type const square) noexcept
+                -> std::size_t
+        {
+                return static_cast<std::size_t>(Board::numeric(square) - 1);
+        }
+
 public:
         // The square's bit, counted from the first square the embedding reaches.
         static constexpr auto bit(square_type const square) noexcept
+                -> std::size_t
         {
-                return Board::embedded(square) - first_embedded;
+                return static_cast<std::size_t>(Board::embedded(square) - first_embedded);
         }
 
 private:
-        // A bit that represents no square, such as one in a column of padding, maps to the board's size.
-        static constexpr auto numeric0_table = [] -> std::array<int, static_cast<std::size_t>(bits())> {
-                auto table = std::array<int, static_cast<std::size_t>(bits())>{};
-                table.fill(Board::size);
+        // A bit that represents no square, such as one in a column of padding, maps to the number of squares.
+        static constexpr auto numeric0_table = [] -> std::array<std::size_t, bits()> {
+                auto table = std::array<std::size_t, bits()>{};
+                table.fill(squares());
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {
-                                table[static_cast<std::size_t>(bit(square))] = Board::numeric(square) - 1;
+                                table[bit(square)] = number(square);
                         }
                 }
                 return table;
         }();
 
-        static constexpr auto embedding0_table = [] -> std::array<int, static_cast<std::size_t>(Board::size)> {
-                auto table = std::array<int, static_cast<std::size_t>(Board::size)>{};
+        static constexpr auto embedding0_table = [] -> std::array<std::size_t, squares()> {
+                auto table = std::array<std::size_t, squares()>{};
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {
-                                table[static_cast<std::size_t>(Board::numeric(square) - 1)] = bit(square);
+                                table[number(square)] = bit(square);
                         }
                 }
                 return table;
         }();
 
-        static constexpr auto square_table = [] -> std::array<square_type, static_cast<std::size_t>(bits())> {
-                auto table = std::array<square_type, static_cast<std::size_t>(bits())>{};
+        static constexpr auto square_table = [] -> std::array<square_type, bits()> {
+                auto table = std::array<square_type, bits()>{};
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {
-                                table[static_cast<std::size_t>(bit(square))] = square;
+                                table[bit(square)] = square;
                         }
                 }
                 return table;
         }();
 
 public:
-        static constexpr auto square(int const n) noexcept // Throws: Nothing.
+        static constexpr auto square(std::size_t const n) noexcept // Throws: Nothing.
+                -> square_type
         {
                 assert(is_onboard(n));
-                return square_table[static_cast<std::size_t>(n)];
+                return square_table[n];
         }
 
-        static constexpr auto numeric0(int const n) noexcept // Throws: Nothing.
+        static constexpr auto numeric0(std::size_t const n) noexcept // Throws: Nothing.
+                -> std::size_t
         {
                 assert(is_onboard(n));
-                return numeric0_table[static_cast<std::size_t>(n)];
+                return numeric0_table[n];
         }
 
-        static constexpr auto numeric1(int const n) noexcept // Throws: Nothing.
+        static constexpr auto numeric1(std::size_t const n) noexcept // Throws: Nothing.
+                -> std::size_t
         {
                 return numeric0(n) + 1;
         }
 
-        static constexpr auto embedding0(int const sq) noexcept // Throws: Nothing.
+        static constexpr auto embedding0(std::size_t const sq) noexcept // Throws: Nothing.
+                -> std::size_t
         {
-                assert(0 <= sq); assert(sq < Board::size);
-                return embedding0_table[static_cast<std::size_t>(sq)];
+                assert(sq < squares());
+                return embedding0_table[sq];
         }
 
-        static constexpr auto embedding1(int const sq) noexcept // Throws: Nothing.
+        static constexpr auto embedding1(std::size_t const sq) noexcept // Throws: Nothing.
+                -> std::size_t
         {
+                assert(1 <= sq);
                 return embedding0(sq - 1);
         }
 
-        static auto numeric_from_bit(int const n)
+        static auto numeric_from_bit(std::size_t const n)
+                -> std::string
         {
                 std::stringstream sstr;
                 sstr << std::setfill('0') << std::setw(2) << numeric1(n);
                 return sstr.str();
         }
 
-        static auto algebraic_from_bit(int const n)
+        static auto algebraic_from_bit(std::size_t const n)
+                -> std::string
         {
                 return Board::algebraic(square(n));
         }

@@ -9,6 +9,7 @@
 #include <dctl/egdb/binomial.hpp>       // choose
 #include <dctl/util/type_traits.hpp>    // board_t, set_t
 #include <cassert>                      // assert
+#include <cstddef>                      // size_t
 #include <cstdint>                      // int64_t
 #include <numeric>                      // accumulate
 #include <optional>                     // nullopt, optional
@@ -196,15 +197,29 @@ private:
                 return n;
         }
 
-        static auto bp_ext(int n) { return -board_type::numeric0(n) + bp_squares - 1;          }
-        static auto wp_ext(int n) { return +board_type::numeric0(n) - wk_squares + wp_squares; }
-        static auto bk_ext(int n) { return -board_type::numeric0(n) + bk_squares - 1;          }
-        static auto wk_ext(int n) { return +board_type::numeric0(n);                           }
+        // A square's bit, as its signed position among the board's square numbers.
+        static auto rank(std::size_t const n) noexcept
+                -> int
+        {
+                return static_cast<int>(board_type::numeric0(n));
+        }
 
-        static auto bp_dep(int n) { return board_type::embedding0(-n + bp_squares - 1         ); }
-        static auto wp_dep(int n) { return board_type::embedding0(+n + wk_squares - wp_squares); }
-        static auto bk_dep(int n) { return board_type::embedding0(-n + bk_squares - 1         ); }
-        static auto wk_dep(int n) { return board_type::embedding0(+n                          ); }
+        // The bit of a square, from its signed position among the board's square numbers.
+        static auto unrank(int const n) noexcept
+                -> std::size_t
+        {
+                return board_type::embedding0(static_cast<std::size_t>(n));
+        }
+
+        static auto bp_ext(std::size_t n) { return -rank(n) + bp_squares - 1;          }
+        static auto wp_ext(std::size_t n) { return +rank(n) - wk_squares + wp_squares; }
+        static auto bk_ext(std::size_t n) { return -rank(n) + bk_squares - 1;          }
+        static auto wk_ext(std::size_t n) { return +rank(n);                           }
+
+        static auto bp_dep(int n) { return unrank(-n + bp_squares - 1         ); }
+        static auto wp_dep(int n) { return unrank(+n + wk_squares - wp_squares); }
+        static auto bk_dep(int n) { return unrank(-n + bk_squares - 1         ); }
+        static auto wk_dep(int n) { return unrank(+n                          ); }
 };
 
 }       // namespace dctl::egdb

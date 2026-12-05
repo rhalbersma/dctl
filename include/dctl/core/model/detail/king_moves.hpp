@@ -33,14 +33,14 @@ class king_moves
         using basic_blocker_and_beyond = board_scan_dir_sq<Board, king_move_directions_t, true, true, true>;
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto king_move_scan(int from_sq) noexcept
+        [[nodiscard]] static constexpr auto king_move_scan(std::size_t from_sq) noexcept
         {
                 assert(Board::is_onboard(from_sq));
                 return basic_king_move_scan{}(from_sq, index_of<Direction>(king_move_directions));
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto blocker_and_beyond(int from_sq) noexcept
+        [[nodiscard]] static constexpr auto blocker_and_beyond(std::size_t from_sq) noexcept
                 requires is_long_ranged_king_v<Rules>
         {
                 assert(Board::is_onboard(from_sq));
@@ -50,7 +50,7 @@ class king_moves
         inline const static auto attacks_table = [] -> std::array<set_type, Board::bits()> {
                 std::array<set_type, Board::bits()> result;
                 for (auto from_sq : mask_type::squares) {
-                        result[static_cast<std::size_t>(from_sq)] =
+                        result[from_sq] =
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
                                         return king_move_scan<decltype(dir)>(from_sq);
                                 })
@@ -61,12 +61,12 @@ class king_moves
 
         // Classical Approach In One Run
         // https://chessprogramming.wikispaces.com/Classical+Approach#Piece%20Attacks-In%20one%20Run
-        [[nodiscard]] static constexpr auto attacks(int from_sq, set_type const& empty) noexcept
+        [[nodiscard]] static constexpr auto attacks(std::size_t from_sq, set_type const& empty) noexcept
         {
                 assert(Board::is_onboard(from_sq));
                 if constexpr (is_long_ranged_king_v<Rules>) {
                         return
-                                attacks_table[static_cast<std::size_t>(from_sq)] ^
+                                attacks_table[from_sq] ^
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
                                         using direction_t = decltype(dir);
                                         auto const blockers = king_move_scan<direction_t>(from_sq) - empty;
@@ -74,7 +74,7 @@ class king_moves
                                 })
                         ;
                 } else {
-                        return attacks_table[static_cast<std::size_t>(from_sq)] & empty;
+                        return attacks_table[from_sq] & empty;
                 }
         }
 public:

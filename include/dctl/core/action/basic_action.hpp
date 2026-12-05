@@ -45,9 +45,11 @@ private:
                 assert(!is_demotion());
         }
 
+        // The position of the next captured king in the piece order, counted down from the highest bit.
         [[nodiscard]] constexpr auto reverse_index() const noexcept
+                -> std::size_t
         {
-                return static_cast<int>(set_type::max_size()) - 1 - num_captured_pieces();
+                return set_type::max_size() - 1 - m_captured_pieces.size();
         }
 
 public:
@@ -76,7 +78,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr auto capture(int sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
@@ -92,7 +94,7 @@ public:
                 m_captured_pieces.insert(sq);
         }
 
-        [[nodiscard]] constexpr auto release(int sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto release(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 m_captured_pieces.erase(sq);
@@ -118,7 +120,7 @@ public:
                 return static_cast<int>(m_captured_pieces.size());
         }
 
-        [[nodiscard]] constexpr auto from(int sq) noexcept
+        [[nodiscard]] constexpr auto from(std::size_t sq) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 m_from = static_cast<square_type>(sq);
@@ -129,7 +131,7 @@ public:
                 return m_from;
         }
 
-        [[nodiscard]] constexpr auto dest(int sq) noexcept
+        [[nodiscard]] constexpr auto dest(std::size_t sq) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 m_dest = static_cast<square_type>(sq);
