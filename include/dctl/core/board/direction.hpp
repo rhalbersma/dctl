@@ -5,8 +5,6 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/compass.hpp>       // basic_compass
-#include <tabula/grids/chequer.hpp> // basic_compass<chequer>
 #include <algorithm>            // find
 #include <array>                // array
 #include <cstddef>              // size_t
@@ -49,9 +47,6 @@ template<bool IsReversed>
 {
         return IsReversed ? reverse(d) : d;
 }
-
-template<class Board, class Direction>
-inline constexpr auto vector_v = tabula::basic_compass<Board::grid>::directions[std::to_underlying(Direction::value)];
 
 // The position of a direction in a tuple of directions, which indexes the tables built over that tuple.
 template<class Direction, class... Directions>
