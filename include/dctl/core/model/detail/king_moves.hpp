@@ -7,15 +7,14 @@
 
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/index_of.hpp>  // index_of
+#include <dctl/core/model/detail/pattern.hpp>   // move_dest
 #include <dctl/core/model/detail/stride.hpp>    // find_first
 #include <dctl/core/model/detail/tables.hpp>    // board_scan_sq_dir, board_scan_dir_sq
 #include <dctl/core/rules/type_traits.hpp>      // is_long_ranged_king_v, king_move_directions
 #include <dctl/util/type_traits.hpp>            // set_t
-#include <tabula/tuple.hpp>                     // any_of_all
-#include <algorithm>                            // any_of
+#include <tabula/tuple.hpp>                     // any_of, any_of_all
 #include <array>                                // array
 #include <cstddef>                              // size_t
-#include <functional>                           // bit_or
 #include <numeric>                              // accumulate
 
 namespace dctl::core::detail {
@@ -47,8 +46,8 @@ class king_moves
                 return basic_blocker_and_beyond{}(from_sq, index_of<Direction>(king_move_directions));
         }
 
-        inline const static auto attacks_table = [] -> std::array<set_type, Board::bits()> {
-                std::array<set_type, Board::bits()> result;
+        static constexpr auto attacks_table = [] -> std::array<set_type, Board::bits()> {
+                std::array<set_type, Board::bits()> result{};
                 for (auto from_sq : mask_type::squares) {
                         result[from_sq] =
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
@@ -80,8 +79,9 @@ class king_moves
 public:
         [[nodiscard]] static constexpr auto detect(set_type const& kings, set_type const& empty) noexcept
         {
-                return std::ranges::any_of(kings, [&](auto from_sq) {
-                        return !attacks(from_sq, empty).empty();
+                // A king of any range has a move exactly where a neighbouring square is empty.
+                return tabula::any_of(king_move_directions, [&](auto dir) {
+                        return !move_dest<Board, decltype(dir)>{}(kings, empty).empty();
                 });
         }
 
