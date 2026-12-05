@@ -5,11 +5,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/coordinates.hpp>      // to_llo, transform
 #include <dctl/core/state/color.hpp>            // black, white
-#include <xstd/bit_set.hpp>                     // bit_set
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>          // basic_bit_fixed_set
+#include <xstd/bits/bit_set/bit_key_mapping.hpp>        // bit_range_mapping
+#include <xstd/bits/bit_type_traits/bit_least.hpp>      // least_block_t
 #include <boost/integer.hpp>                    // uint_value_t
 #include <array>                                // array
+#include <cstddef>                              // size_t
+#include <limits>                               // numeric_limits
 #include <utility>                              // to_underlying
 
 namespace dctl::core {
@@ -18,13 +21,16 @@ template<class Board>
 class basic_mask
 {
 public:
-        using    set_type = xstd::bit_set_aligned<int, Board::bits()>;
+        // The narrowest block holding the board, filled to whole blocks so that a shift needs no trim of an unused tail.
+        using  block_type = xstd::least_block_t<Board::bits()>;
+        static constexpr auto num_bits = std::size_t{(Board::bits() + std::numeric_limits<block_type>::digits - 1) / std::numeric_limits<block_type>::digits * std::numeric_limits<block_type>::digits};
+        using    set_type = xstd::basic_bit_fixed_set<int, block_type, num_bits, xstd::bit_range_mapping<int, 0, num_bits>>;
         using square_type = typename boost::uint_value_t<set_type::max_size()>::least;
 
         static constexpr auto squares = []() {
                 set_type table;
-                for (auto sq = 0; sq < Board::size(); ++sq) {
-                        table.add(Board::embedding0(sq));
+                for (auto sq = 0; sq < Board::size; ++sq) {
+                        table.insert(Board::embedding0(sq));
                 }
                 return table;
         }();
@@ -35,8 +41,8 @@ private:
         {
                 set_type filter;
                 for (auto const n : squares) {
-                        if (pred(Board::numeric0(n))) {
-                                filter.add(n);
+                        if (pred(Board::square(n))) {
+                                filter.insert(n);
                         }
                 }
                 return filter;
@@ -47,8 +53,8 @@ private:
                 for (auto&& c : { color::black, color::white }) {
                         for (auto f = 0; f < Board::width; ++f) {
                                 table[std::to_underlying(c)][static_cast<std::size_t>(f)] =
-                                        squares_filter([=](int const sq) {
-                                                return to_llo(sq, Board::inner_grid).x == (c == color::white ? f : Board::width - 1 - f);
+                                        squares_filter([=](auto const square) {
+                                                return square.file == (c == color::white ? f : Board::width - 1 - f);
                                         })
                                 ;
                         }
@@ -61,8 +67,8 @@ private:
                 for (auto&& c : { color::black, color::white }) {
                         for (auto r = 0; r < Board::height; ++r) {
                                 table[std::to_underlying(c)][static_cast<std::size_t>(r)] =
-                                        squares_filter([=](int const sq) {
-                                                return to_llo(sq, Board::inner_grid).y == (c == color::white ? r : Board::height - 1 - r);
+                                        squares_filter([=](auto const square) {
+                                                return square.rank == (c == color::white ? r : Board::height - 1 - r);
                                         })
                                 ;
                         }

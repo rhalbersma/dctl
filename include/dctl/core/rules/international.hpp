@@ -5,8 +5,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>    // dir_...
-#include <tabula/tuple.hpp>             // tuple_c
+#include <dctl/core/board/direction.hpp> // direction, directions_c
+#include <tabula/games/draughts.hpp>     // draughts
 
 namespace dctl::core {
 namespace block_adl {
@@ -15,9 +15,7 @@ namespace block_adl {
 struct international
 {
         // 2. The material
-        static constexpr auto width                     = 10;           // 2.1
-        static constexpr auto height                    = 10;           // 2.1
-        static constexpr auto coloring                  = 1;            // 2.4
+        using board = tabula::draughts::international;  // 2.1, 2.4
         static constexpr auto initial_position_gap      = 2;            // 2.8
 
         // 3. The movement of the piece
@@ -31,7 +29,7 @@ struct international
         static constexpr auto is_contents_precedence    = false;        // 4.13
         static constexpr auto is_modality_precedence    = false;        // 4.14
 
-        static constexpr auto pawn_jump_directions = tabula::tuple_c<int, dir_NE, dir_NW, dir_SW, dir_SE>;
+        static constexpr auto pawn_jump_directions = directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
 
         static constexpr auto precedence = [](auto const& a) {
                 return a.num_captured_pieces();

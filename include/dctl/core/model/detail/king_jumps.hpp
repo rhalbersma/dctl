@@ -5,8 +5,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>            // angle
-#include <dctl/core/board/bearing.hpp>          // bearing
+#include <dctl/core/board/direction.hpp>        // direction_c, oriented, reverse
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/builder.hpp>   // builder
 #include <dctl/core/model/detail/pattern.hpp>   // jump_from, jump_targets
@@ -46,7 +45,7 @@ public:
                                 if constexpr (is_long_ranged_king_v<rules_type>) {
                                         auto const blockers = king_jump<rules_type, board_type, direction_t>(from_sq, empty);
                                         if (blockers.empty()) { return false; }
-                                        auto const first = find_first<direction_t>(blockers);
+                                        auto const first = find_first<board_type, direction_t>(blockers);
                                         return jump_targets<board_type, direction_t>{}(targets, empty).contains(first);
                                 } else {
                                         return jump_from<board_type, direction_t>{}(targets, empty).contains(from_sq);
@@ -66,7 +65,7 @@ public:
                                 if constexpr (is_long_ranged_king_v<rules_type>) {
                                         auto const blockers = king_jump<rules_type, board_type, direction_t>(from_sq, builder.pieces(empty_c));
                                         if (blockers.empty()) { return; }
-                                        auto const first = find_first<direction_t>(blockers);
+                                        auto const first = find_first<board_type, direction_t>(blockers);
                                         if (!jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) { return; }
                                         capture<direction_t>(next<board_type, direction_t>{}(first), builder);
                                 } else {
@@ -84,13 +83,13 @@ public:
                 assert(builder.with() == piece::pawn);
                 builder.into(piece::king);
                 constexpr auto king_scan_directions = tabula::remove_if(king_jump_directions, [](auto dir) {
-                        return tabula::bool_c<is_up(rotate(angle{decltype(dir)::value}, bearing_v<board_type, color_<Side>>))>;
+                        return tabula::bool_c<is_up(oriented<Side == color::black>(decltype(dir)::value))>;
                 });
                 if constexpr (is_reverse_king_jump_v<rules_type>) {
                         return scan(king_scan_directions, sq, builder);
                 } else {
                         constexpr auto is_reverse = [](auto dir) {
-                                return dir == tabula::int_c<rotate(angle{Direction::value}, 180_deg).value()>;
+                                return dir == direction_c<reverse(Direction::value)>{};
                         };
                         return scan(tabula::remove_if(king_scan_directions, is_reverse), sq, builder);
                 }
@@ -132,10 +131,10 @@ private:
         [[nodiscard]] static constexpr auto next_target(int sq, int n [[maybe_unused]], auto& builder) noexcept
         {
                 constexpr auto king_scan_directions [[maybe_unused]] = tabula::remove_if(king_jump_directions, [](auto dir) {
-                        return dir == tabula::int_c<rotate(angle{Direction::value}, 180_deg).value()>;
+                        return dir == direction_c<reverse(Direction::value)>{};
                 });
                 constexpr auto king_turn_directions [[maybe_unused]] = tabula::remove_if(king_scan_directions, [](auto dir) {
-                        return dir == tabula::int_c<Direction::value>;
+                        return dir == Direction{};
                 });
                 if constexpr (is_reverse_king_jump_v<rules_type>) {
                         return scan(king_jump_directions, sq, builder);
@@ -160,7 +159,7 @@ private:
                         if constexpr (is_long_ranged_king_v<rules_type>) {
                                 auto const blockers = king_jump<rules_type, board_type, direction_t>(sq, builder.pieces(empty_c));
                                 if (blockers.empty()) { return false; }
-                                auto const first = find_first<direction_t>(blockers);
+                                auto const first = find_first<board_type, direction_t>(blockers);
                                 if (!jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) { return false; }
                                 capture<direction_t>(next<board_type, direction_t>{}(first), builder);
                         } else {

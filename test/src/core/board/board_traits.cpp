@@ -5,11 +5,11 @@
 
 #include <core/board/sequence.hpp>              // nano, micro, checkers, Roman, spantsiretti, international, frisian, ktar<10, 11>,
                                                 // ktar<10, 12>, Compact_10_12, Compact_12_10, basic_board<12, 10>, canadian, srilankan, dumm
-#include <core/board/transform.hpp>             // is_involution, is_idempotent
 #include <dctl/core/board/basic_board.hpp>      // board
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/rules/type_traits.hpp>      // is_empty, is_pushable, is_jumpable, invert
 #include <dctl/core/state/color.hpp>
+#include <xstd/bits/bit_algorithm/bit_intersects.hpp>  // bit_intersects
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <algorithm>                            // all_of
 #include <iterator>                             // ssize
@@ -23,28 +23,28 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_CASE(IsEmpty)
 {
-        static_assert( is_placeable_v<basic_board<rectangular<1, 1>>>);
-        static_assert( is_placeable_v<basic_board<rectangular<2, 1, 0>>>);
-        static_assert( is_placeable_v<basic_board<rectangular<1, 2, 0>>>);
+        static_assert( is_placeable_v<basic_board<tabula::basic_draughts<1, 1>>>);
+        static_assert( is_placeable_v<basic_board<tabula::basic_draughts<2, 1, 0>>>);
+        static_assert( is_placeable_v<basic_board<tabula::basic_draughts<1, 2, 0>>>);
 }
 
 BOOST_AUTO_TEST_CASE(IsPushable)
 {
-        static_assert(!is_pushable_v<basic_board<rectangular<1, 1>>>);
-        static_assert(!is_pushable_v<basic_board<rectangular<2, 1>>>);
-        static_assert(!is_pushable_v<basic_board<rectangular<1, 2>>>);
-        static_assert(    is_pushable_v<basic_board<rectangular<2, 2>>>);
+        static_assert(!is_pushable_v<basic_board<tabula::basic_draughts<1, 1>>>);
+        static_assert(!is_pushable_v<basic_board<tabula::basic_draughts<2, 1>>>);
+        static_assert(!is_pushable_v<basic_board<tabula::basic_draughts<1, 2>>>);
+        static_assert(    is_pushable_v<basic_board<tabula::basic_draughts<2, 2>>>);
 }
 
 BOOST_AUTO_TEST_CASE(IsJumpable)
 {
-        static_assert(!is_jumpable_v<basic_board<rectangular<2, 2>>>);
-        static_assert(!is_jumpable_v<basic_board<rectangular<3, 2>>>);
-        static_assert(!is_jumpable_v<basic_board<rectangular<2, 3>>>);
-        static_assert(!is_jumpable_v<basic_board<rectangular<3, 3, 0>>>);
-        static_assert(    is_jumpable_v<basic_board<rectangular<3, 3>>>);
-        static_assert(    is_jumpable_v<basic_board<rectangular<4, 3, 0>>>);
-        static_assert(    is_jumpable_v<basic_board<rectangular<3, 4, 0>>>);
+        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<2, 2>>>);
+        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<3, 2>>>);
+        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<2, 3>>>);
+        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<3, 3, 0>>>);
+        static_assert(    is_jumpable_v<basic_board<tabula::basic_draughts<3, 3>>>);
+        static_assert(    is_jumpable_v<basic_board<tabula::basic_draughts<4, 3, 0>>>);
+        static_assert(    is_jumpable_v<basic_board<tabula::basic_draughts<3, 4, 0>>>);
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsRegular, T, BoardSequence)
@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsRegular, T, BoardSequence)
 BOOST_AUTO_TEST_CASE_TEMPLATE(SquaresCountEqualsBoardSize, T, BoardSequence)
 {
         using mask_type = basic_mask<T>;
-        BOOST_CHECK_EQUAL(std::ssize(mask_type::squares), T::size());
+        BOOST_CHECK_EQUAL(std::ssize(mask_type::squares), T::size);
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(ColumnsEquivalencePartitionSquares, T, BoardSequence)
@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ColumnsEquivalencePartitionSquares, T, BoardSequen
         BOOST_CHECK(
                 std::ranges::all_of(files, [=](auto i) {
                         return std::ranges::all_of(files, [=](auto j) {
-                                return i == j ? true : !mask_type::file(white_c, i).intersects(mask_type::file(white_c, j));
+                                return i == j ? true : !xstd::ranges::bit_intersects(mask_type::file(white_c, i), mask_type::file(white_c, j));
                         });
                 })
         );
@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(RowsEquivalencePartitionSquares, T, BoardSequence)
         BOOST_CHECK(
                 std::ranges::all_of(rows, [=](auto i) {
                         return std::ranges::all_of(rows, [=](auto j) {
-                                return i == j ? true : !mask_type::rank(white_c, i).intersects(mask_type::rank(white_c, j));
+                                return i == j ? true : !xstd::ranges::bit_intersects(mask_type::rank(white_c, i), mask_type::rank(white_c, j));
                         });
                 })
         );

@@ -10,7 +10,6 @@
 #include <dctl/core/state/piece.hpp>            // piece,  pawn_c,  king_c, board_, empty_, occup_
 #include <dctl/core/state/position/legal.hpp>   // is_legal
 #include <dctl/util/type_traits.hpp>            // set_t
-#include <xstd/type_traits.hpp>                 // is_integral_constant
 #include <utility>                              // forward
 
 namespace dctl::core::wpo {
@@ -61,21 +60,21 @@ public:
                 }
 
                 if (c == color::white) {
-                        m_white.pop(a.from());
-                        m_white.add(a.dest());
+                        m_white.erase(a.from());
+                        m_white.insert(a.dest());
                 }
                 if (a.with() == piece::pawn) {
-                        m_pawns.pop(a.from());
+                        m_pawns.erase(a.from());
                 }
                 if (a.into() == piece::pawn) {
-                        m_pawns.add(a.dest());
+                        m_pawns.insert(a.dest());
                 }
-                m_occup.pop(a.from());
-                m_occup.add(a.dest());
+                m_occup.erase(a.from());
+                m_occup.insert(a.dest());
         }
 
         [[nodiscard]] constexpr auto make(auto c, auto const& a) noexcept
-                requires xstd::is_integral_constant_v<decltype(c), color>
+                requires is_integral_constant_v<decltype(c), color>
         {
                 if (a.is_jump()) {
                         if constexpr (c == black_c) {
@@ -86,17 +85,17 @@ public:
                 }
 
                 if constexpr (c == white_c) {
-                        m_white.pop(a.from());
-                        m_white.add(a.dest());
+                        m_white.erase(a.from());
+                        m_white.insert(a.dest());
                 }
                 if (a.with() == piece::pawn) {
-                        m_pawns.pop(a.from());
+                        m_pawns.erase(a.from());
                 }
                 if (a.into() == piece::pawn) {
-                        m_pawns.add(a.dest());
+                        m_pawns.insert(a.dest());
                 }
-                m_occup.pop(a.from());
-                m_occup.add(a.dest());
+                m_occup.erase(a.from());
+                m_occup.insert(a.dest());
         }
 
         [[nodiscard]] constexpr auto pieces(color c) const noexcept
@@ -105,7 +104,7 @@ public:
         }
 
         [[nodiscard]] constexpr auto pieces(auto c) const noexcept
-                requires xstd::is_integral_constant_v<decltype(c), color>
+                requires is_integral_constant_v<decltype(c), color>
         {
                 if constexpr (c == black_c) { return m_white ^ m_occup; }
                 if constexpr (c == white_c) { return m_white;           }
@@ -117,7 +116,7 @@ public:
         }
 
         [[nodiscard]] constexpr auto pieces(auto p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(p), piece>
         {
                 if constexpr (p == pawn_c) { return m_pawns;           }
                 if constexpr (p == king_c) { return m_pawns ^ m_occup; }
@@ -132,19 +131,19 @@ public:
         }
 
         [[nodiscard]] constexpr auto pieces(auto c, piece p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(c), color>
+                requires is_integral_constant_v<decltype(c), color>
         {
                 return p == piece::pawn ? pieces(c, pawn_c) : pieces(c, king_c);
         }
 
         [[nodiscard]] constexpr auto pieces(color c, auto p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(p), piece>
         {
                 return c == color::black ? pieces(black_c, p) : pieces(white_c, p);
         }
 
         [[nodiscard]] constexpr auto pieces(auto c, auto p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(c), color> && xstd::is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(c), color> && is_integral_constant_v<decltype(p), piece>
         {
                 if constexpr (c == black_c && p == pawn_c) { return  m_pawns - m_white;            }
                 if constexpr (c == black_c && p == king_c) { return (m_white | m_pawns) ^ m_occup; }

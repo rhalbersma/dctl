@@ -5,15 +5,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <tabula/games/draughts.hpp> // draughts
+
 namespace dctl::core {
 namespace block_adl {
 
 // http://www.damweb.cz/pravidla/cdfull.html
+
 struct czech
 {
-        static constexpr auto width                     = 8;            // 2.1
-        static constexpr auto height                    = 8;            // 2.1
-        static constexpr auto coloring                  = 1;            // 2.4
+        using board = tabula::draughts::czech;          // 2.1, 2.4
         static constexpr auto is_algebraic_notation     = true;         // 2.6
         static constexpr auto jumpsep                   = ':';
 

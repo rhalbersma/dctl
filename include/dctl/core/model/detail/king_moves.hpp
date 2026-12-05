@@ -5,9 +5,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <dctl/core/board/direction.hpp>        // index_of
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/stride.hpp>    // find_first
-#include <dctl/core/model/detail/tables.hpp>    // board_scan_sq_dir, board_scan_dir_sq, move_index
+#include <dctl/core/model/detail/tables.hpp>    // board_scan_sq_dir, board_scan_dir_sq
 #include <dctl/core/rules/type_traits.hpp>      // is_long_ranged_king_v, king_move_directions
 #include <dctl/util/type_traits.hpp>            // set_t
 #include <tabula/tuple.hpp>                     // any_of_all
@@ -35,7 +36,7 @@ class king_moves
         [[nodiscard]] static constexpr auto king_move_scan(int from_sq) noexcept
         {
                 assert(Board::is_onboard(from_sq));
-                return basic_king_move_scan{}(from_sq, move_index<Direction>);
+                return basic_king_move_scan{}(from_sq, index_of<Direction>(king_move_directions));
         }
 
         template<class Direction>
@@ -43,7 +44,7 @@ class king_moves
                 requires is_long_ranged_king_v<Rules>
         {
                 assert(Board::is_onboard(from_sq));
-                return basic_blocker_and_beyond{}(from_sq, move_index<Direction>);
+                return basic_blocker_and_beyond{}(from_sq, index_of<Direction>(king_move_directions));
         }
 
         inline const static auto attacks_table = []() {
@@ -69,7 +70,7 @@ class king_moves
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
                                         using direction_t = decltype(dir);
                                         auto const blockers = king_move_scan<direction_t>(from_sq) - empty;
-                                        return blockers.empty() ? blockers : blocker_and_beyond<direction_t>(find_first<direction_t>(blockers));
+                                        return blockers.empty() ? blockers : blocker_and_beyond<direction_t>(find_first<Board, direction_t>(blockers));
                                 })
                         ;
                 } else {

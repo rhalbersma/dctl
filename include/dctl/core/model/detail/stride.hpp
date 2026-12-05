@@ -5,52 +5,28 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>
-#include <dctl/util/type_traits.hpp>
-#include <xstd/cstdlib.hpp>             // abs
+#include <dctl/core/board/direction.hpp>        // vector_v
+#include <xstd/ints/cstdlib/abs.hpp>            // abs
 #include <cassert>
-#include <concepts>                     // convertible_to
+#include <concepts>                             // convertible_to
 
 namespace dctl::core {
 
-template<class Board>
-class stride
-{
-        constexpr auto left_down () const noexcept { return (Board::outer_grid.width() + Board::outer_grid.edge()) / 2; }
-        constexpr auto right_down() const noexcept { return left_down() + 1;            }
-        constexpr auto right     () const noexcept { return right_down() - left_down(); }
-        constexpr auto down      () const noexcept { return right_down() + left_down(); }
-        constexpr auto left_up   () const noexcept { return right_down();               }
-        constexpr auto right_up  () const noexcept { return left_down();                }
-        constexpr auto left      () const noexcept { return right();                    }
-        constexpr auto up        () const noexcept { return down();                     }
-public:
-        constexpr auto operator()(angle a) const
-        {
-                switch (a.value()) {
-                case   0: return right()     ;
-                case  45: return right_up()  ;
-                case  90: return up()        ;
-                case 135: return left_up()   ;
-                case 180: return left()      ;
-                case 225: return left_down() ;
-                case 270: return down()      ;
-                case 315: return right_down();
-                default: assert(false); return 0;
-                }
-        }
-};
+// The padded embedding's signed index offset of one step, so that the board's orientation is already applied.
+template<class Board, class Direction>
+inline constexpr auto signed_stride_v = Board::pad(vector_v<Board, Direction>).stride();
 
 template<class Board, class Direction>
-inline constexpr auto stride_v = stride<Board>{}(angle{Direction::value});
+inline constexpr auto stride_v = xstd::abs(signed_stride_v<Board, Direction>);
 
-template<class Direction>
-inline constexpr auto is_left_shift_v = angle{Direction::value} == 0_deg || 180_deg < angle{Direction::value};
+// A step to a higher bit, which shifts a set left.
+template<class Board, class Direction>
+inline constexpr auto is_left_shift_v = 0 < signed_stride_v<Board, Direction>;
 
-template<class Direction>
+template<class Board, class Direction>
 [[nodiscard]] constexpr auto find_first(auto const& set) noexcept
 {
-        if constexpr (is_left_shift_v<Direction>) {
+        if constexpr (is_left_shift_v<Board, Direction>) {
                 return set.front();
         } else {
                 return set.back();
@@ -65,7 +41,7 @@ struct advance
         {
                 constexpr auto n = xstd::abs(Distance) * stride_v<Board, Direction>;
                 static_assert(0 <= n && n < Set::max_size());
-                if constexpr (!(is_left_shift_v<Direction> ^ (Distance >= 0))) {
+                if constexpr (!(is_left_shift_v<Board, Direction> ^ (Distance >= 0))) {
                         bs <<= n;
                 } else {
                         bs >>= n;
@@ -75,7 +51,7 @@ struct advance
         constexpr auto operator()(int& sq) const noexcept
         {
                 constexpr auto n = Distance * stride_v<Board, Direction>;
-                if constexpr (is_left_shift_v<Direction>) {
+                if constexpr (is_left_shift_v<Board, Direction>) {
                         sq += n;
                 } else {
                         sq -= n;

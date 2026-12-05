@@ -9,7 +9,8 @@
 #include <dctl/core/rules/type_traits.hpp>      // is_contents_precedence, is_ordering_precedence
 #include <dctl/core/state/piece.hpp>            // pawn, king
 #include <dctl/util/type_traits.hpp>            // set_t, square_t
-#include <xstd/type_traits.hpp>                 // optional_type
+#include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
+#include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
 #include <cassert>                              // assert
 
 namespace dctl::core {
@@ -30,14 +31,8 @@ private:
         square_type m_dest;
         piece m_with;
         piece m_into;
-        xstd::optional_type<
-                is_contents_precedence_v<Rules>,
-                square_type
-        > m_num_captured_kings [[no_unique_address]] {};
-        xstd::optional_type<
-                is_ordering_precedence_v<Rules>,
-                set_type
-        > m_piece_order [[no_unique_address]];
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_contents_precedence_v<Rules>, square_type, square_type> m_num_captured_kings{};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_ordering_precedence_v<Rules>, set_type, set_type> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {
@@ -90,21 +85,21 @@ public:
                                         ++m_num_captured_kings;
                                 }
                                 if constexpr (is_ordering_precedence_v<Rules>) {
-                                        m_piece_order.add(reverse_index());
+                                        m_piece_order.insert(reverse_index());
                                 }
                         }
                 }
-                m_captured_pieces.add(sq);
+                m_captured_pieces.insert(sq);
         }
 
         [[nodiscard]] constexpr auto release(int sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(board_type::is_onboard(sq));
-                m_captured_pieces.pop(sq);
+                m_captured_pieces.erase(sq);
                 if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
                         if (is_king) {
                                 if constexpr (is_ordering_precedence_v<Rules>) {
-                                        m_piece_order.pop(reverse_index());
+                                        m_piece_order.erase(reverse_index());
                                 }
                                 if constexpr (is_contents_precedence_v<Rules>) {
                                         --m_num_captured_kings;

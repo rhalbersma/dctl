@@ -16,7 +16,7 @@ struct string
         auto operator()(UnaryFunction fun) const
         {
                 std::stringstream sstr;
-                for (auto sq = 0; sq < Board::size(); ++sq) {
+                for (auto sq = 0; sq < Board::size; ++sq) {
                         sstr << fun(Board::embedding0(sq));
                 }
                 return sstr.str();

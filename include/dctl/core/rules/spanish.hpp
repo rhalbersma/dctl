@@ -5,7 +5,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tuple>        // make_tuple
+#include <tabula/games/draughts.hpp> // draughts
+#include <tuple>                     // make_tuple
 
 namespace dctl::core {
 namespace block_adl {
@@ -14,9 +15,7 @@ namespace block_adl {
 struct spanish
 {
         // 2.1 NOMENCLATURA DO TABULEIRO
-        static constexpr auto width                     = 8;    // 2.1.2
-        static constexpr auto height                    = 8;    // 2.1.2
-        static constexpr auto coloring                  = 0;    // 2.1.5
+        using board = tabula::draughts::spanish;        // 2.1.2, 2.1.5
 
         static constexpr auto is_long_ranged_king       = true;
         static constexpr auto is_backward_pawn_jump     = false;

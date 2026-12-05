@@ -15,7 +15,7 @@ BOOST_AUTO_TEST_SUITE(TestBoard)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(Bit2SquareIsInverseSquare2Bit, T, BoardSequence)
 {
-        auto const squares = std::views::iota(0, T::size());
+        auto const squares = std::views::iota(0, T::size);
         BOOST_CHECK(
                 std::ranges::all_of(squares, [](auto sq) {
                         return T::numeric0(T::embedding0(sq)) == sq;

@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
         struct Action
         {
                 using rules_type [[maybe_unused]] = T;
-                using board_type [[maybe_unused]] = basic_board<T>;
+                using board_type [[maybe_unused]] = default_board_t<T>;
                 int m_num_captured_pieces;
                 int m_num_captured_kings;
                 piece m_with;

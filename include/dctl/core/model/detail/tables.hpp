@@ -5,15 +5,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <dctl/core/board/direction.hpp>        // index_of
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/stride.hpp>    // find_first, advance, next
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/util/type_traits.hpp>            // set_t
-#include <xstd/array.hpp>                       // array_from_types
 #include <array>                                // array
 #include <cassert>                              // assert
 #include <cstddef>                              // size_t
-#include <tuple>
+#include <tuple>                                // apply, tuple_size_v
 #include <type_traits>                          // bool_constant
 
 namespace dctl::core::detail {
@@ -39,12 +39,12 @@ struct scan
                 set_type targets;
                 if constexpr (IsLongRanged) {
                         while (is_valid(from)) {
-                                targets.add(from);
+                                targets.insert(from);
                                 advance<Board, Direction>{}(from);
                         }
                 } else {
                         if (is_valid(from)) {
-                                targets.add(from);
+                                targets.insert(from);
                         }
                 }
                 return targets;
@@ -60,10 +60,9 @@ class board_scan_sq_dir
                 std::array<std::array<set_type, std::tuple_size_v<Directions>>, Board::bits()> result;
                 for (auto sq : mask_type::squares) {
                         result[static_cast<std::size_t>(sq)] =
-                                xstd::array_from_types<Directions>{}([=](auto dir) {
-                                        using direction_t = decltype(dir);
-                                        return scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
-                                })
+                                std::apply([=](auto... dirs) {
+                                        return std::array{scan<Board, decltype(dirs), IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares)...};
+                                }, Directions{})
                         ;
                 }
                 return result;
@@ -79,7 +78,7 @@ template<class Board, class Directions, bool IsLongRanged, bool IncludesFrom, bo
 class board_scan_dir_sq
 {
         inline const static auto table = []() {
-                return xstd::array_from_types<Directions>{}([](auto dir) {
+                constexpr auto table_for = [](auto dir) {
                         using direction_t = decltype(dir);
                         using mask_type = basic_mask<Board>;
                         using  set_type = set_t<mask_type>;
@@ -90,7 +89,8 @@ class board_scan_dir_sq
                                 ;
                         }
                         return result;
-                });
+                };
+                return std::apply([=](auto... dirs) { return std::array{table_for(dirs)...}; }, Directions{});
         }();
 public:
         constexpr auto operator()(int sq, int index) const noexcept
@@ -111,11 +111,8 @@ using basic_king_jump = board_scan_sq_dir<Board, king_jump_directions_t<Rules>, 
 template<class Rules, class Board>
 using basic_blocker_and_beyond = board_scan_dir_sq<Board, king_jump_directions_t<Rules>, true, true, true>;
 
-template<class Direction>
-inline constexpr auto move_index = (Direction::value - 45) / 90;
-
 template<class Rules, class Direction>
-inline constexpr auto jump_index = is_orthogonal_jumps_v<Rules> ? Direction::value / 45 : move_index<Direction>;
+inline constexpr auto jump_index = index_of<Direction>(king_jump_directions_v<Rules>);
 
 template<class Rules, class Board, class Direction>
 constexpr auto king_slide(int sq) noexcept
@@ -137,7 +134,7 @@ constexpr auto king_slide(int sq, Set const& empty) noexcept
         if constexpr (is_long_ranged_king_v<Rules>) {
                 auto targets = king_slide<Rules, Board, Direction>(sq);
                 if (auto const blockers = targets - empty; !blockers.empty()) {
-                        targets ^= blocker_and_beyond<Rules, Board, Direction>(find_first<Direction>(blockers));
+                        targets ^= blocker_and_beyond<Rules, Board, Direction>(find_first<Board, Direction>(blockers));
                 }
                 return targets;
         } else {

@@ -6,6 +6,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/core/board/mask.hpp>     // basic_mask
+#include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
 
 namespace dctl::core {
 
@@ -20,8 +21,8 @@ template<class Board, class Set>
 {
         using mask_type = basic_mask<Board>;
         return
-                black_pawns.intersects(mask_type::promotion(black_c)) ||
-                white_pawns.intersects(mask_type::promotion(white_c))
+                xstd::ranges::bit_intersects(black_pawns, mask_type::promotion(black_c)) ||
+                xstd::ranges::bit_intersects(white_pawns, mask_type::promotion(white_c))
         ;
 }
 
@@ -29,15 +30,15 @@ template<class Set>
 [[nodiscard]] constexpr auto is_overlapping_pieces(Set const& black_pawns, Set const& white_pawns, Set const& black_kings, Set const& white_kings) noexcept
 {
         return
-                (black_pawns | black_kings).intersects(white_pawns | white_kings) ||
-                (black_pawns | white_pawns).intersects(black_kings | white_kings)
+                xstd::ranges::bit_intersects(black_pawns | black_kings, white_pawns | white_kings) ||
+                xstd::ranges::bit_intersects(black_pawns | white_pawns, black_kings | white_kings)
         ;
 }
 
 template<class Set>
 [[nodiscard]] constexpr auto is_overlapping_pieces(Set const& black_pawns, Set const& white_pawns) noexcept
 {
-        return black_pawns.intersects(white_pawns);
+        return xstd::ranges::bit_intersects(black_pawns, white_pawns);
 }
 
 template<class Board, class Set>

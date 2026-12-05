@@ -5,7 +5,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tuple>        // make_tuple
+#include <tabula/games/draughts.hpp> // draughts
+#include <tuple>                     // make_tuple
 
 namespace dctl::core {
 namespace block_adl {
@@ -14,9 +15,7 @@ namespace block_adl {
 struct italian
 {
         // Art. 2 - Il materiale
-        static constexpr auto width                     = 8;            // 2.1
-        static constexpr auto height                    = 8;            // 2.1
-        static constexpr auto coloring                  = 0;            // 2.3
+        using board = tabula::draughts::italian;        // 2.1, 2.3
 
         // Art. 4 - Gli spostamenti semplici
         static constexpr auto is_long_ranged_king       = false;        // 4.7

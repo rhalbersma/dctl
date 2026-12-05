@@ -56,26 +56,26 @@ public:
         constexpr auto lift(int const sq) noexcept
         {
                 m_candidate_action.from(sq);
-                m_empty.add(sq);
+                m_empty.insert(sq);
         }
 
         constexpr auto drop(int const sq) noexcept
         {
-                m_empty.pop(sq);
+                m_empty.erase(sq);
         }
 
         constexpr auto capture(int const sq) noexcept
         {
                 m_candidate_action.capture(sq, is_king(sq));
                 if constexpr (is_passing_capture_v<rules_type>) {
-                        m_empty.add(sq);
+                        m_empty.insert(sq);
                 }
         }
 
         constexpr auto release(int const sq)
         {
                 if constexpr (is_passing_capture_v<rules_type>) {
-                        m_empty.pop(sq);
+                        m_empty.erase(sq);
                 }
                 m_candidate_action.release(sq, is_king(sq));
         }

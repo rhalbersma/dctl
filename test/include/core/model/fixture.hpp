@@ -18,7 +18,7 @@
 
 namespace dctl::core {
 
-template<class Rules, class Board = basic_board<Rules>>
+template<class Rules, class Board = default_board_t<Rules>>
 struct Fixture
 {
         template<class Range>

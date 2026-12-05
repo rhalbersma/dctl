@@ -47,7 +47,7 @@ auto colex_unrank_combination(int64_t index, int const N, int const K, UnaryFunc
                 while (choose(sq, i) > index) {
                         --sq;
                 }
-                is.add(fun(sq));
+                is.insert(fun(sq));
         }
         assert(static_cast<int>(is.size()) == K);
         return is;
@@ -178,7 +178,7 @@ private:
         {
                 auto const b0_squares = static_cast<int>(mask_type::promotion(core::white_c).size());
                 auto const w0_squares = static_cast<int>(mask_type::promotion(core::black_c).size());
-                auto const center_squares = board_type::size() - b0_squares - w0_squares;
+                auto const center_squares = board_type::size - b0_squares - w0_squares;
                 auto n = 0LL;
                 for (auto b0_count  = 0; b0_count <= std::min(b0_squares, bp_count); ++b0_count) {
                         for (auto w0_count = 0; w0_count <= std::min(w0_squares, wp_count); ++w0_count) {

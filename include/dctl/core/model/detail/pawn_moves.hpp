@@ -5,8 +5,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>            // angle, rotate
-#include <dctl/core/board/bearing.hpp>          // bearing
+#include <dctl/core/board/direction.hpp>        // direction_c, oriented, reverse
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/pattern.hpp>   // move_dest
 #include <dctl/core/rules/type_traits.hpp>      // pawn_move_directions_v
@@ -25,7 +24,7 @@ class pawn_moves<Rules, Board, color_<Side>, ReverseGenerator>
         using  set_type = set_t<mask_type>;
 
         static constexpr auto pawn_move_directions = tabula::transform(pawn_move_directions_v<Rules>, [](auto dir) {
-                return tabula::int_c<rotate(angle{dir}, bearing_v<Board, color_<Side>, ReverseGenerator>).value()>;
+                return direction_c<oriented<(Side == color::black) != ReverseGenerator::value>(dir)>{};
         });
 public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& empty) noexcept

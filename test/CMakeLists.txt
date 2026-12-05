@@ -3,11 +3,7 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-set(Boost_USE_STATIC_LIBS ON)
-find_package(
-    Boost REQUIRED COMPONENTS
-    unit_test_framework
-)
+find_package(Boost CONFIG REQUIRED COMPONENTS unit_test_framework)
 
 set(cxx_compile_definitions
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE

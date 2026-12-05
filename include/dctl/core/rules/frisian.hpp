@@ -5,11 +5,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>    // dir_...
-#include <dctl/util/type_traits.hpp>    // board_t, set_t
-#include <tabula/tuple.hpp>             // tuple_c
-#include <tuple>                        // make_tuple
-#include <type_traits>                  // decay_t
+#include <dctl/core/board/direction.hpp> // direction, directions_c
+#include <dctl/util/type_traits.hpp>     // board_t, set_t
+#include <tabula/games/draughts.hpp>     // draughts
+#include <tuple>                         // make_tuple
+#include <type_traits>                   // decay_t
 
 namespace dctl::core {
 namespace block_adl {
@@ -17,9 +17,7 @@ namespace block_adl {
 // http://www.friesdammen.nl/dam/pagefr.php?articleID=20
 struct frisian
 {
-        static constexpr auto width                     = 10;
-        static constexpr auto height                    = 10;
-        static constexpr auto coloring                  = 1;
+        using board = tabula::draughts::frisian;
 
         static constexpr auto is_backward_pawn_jump     = true;
         static constexpr auto is_long_ranged_king       = true;
@@ -31,8 +29,8 @@ struct frisian
         static constexpr auto is_contents_precedence    = true;
         static constexpr auto is_modality_precedence    = true;
 
-        static constexpr auto pawn_jump_directions = tabula::tuple_c<int, dir_E, dir_NE, dir_N, dir_NW, dir_W, dir_SW, dir_S, dir_SE>;
-        static constexpr auto king_jump_directions = tabula::tuple_c<int, dir_E, dir_NE, dir_N, dir_NW, dir_W, dir_SW, dir_S, dir_SE>;
+        static constexpr auto pawn_jump_directions = directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
+        static constexpr auto king_jump_directions = directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
 
         static constexpr auto precedence = [](auto const& a) {
                 constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
