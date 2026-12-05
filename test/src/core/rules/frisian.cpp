@@ -9,6 +9,7 @@
 #include <dctl/core/state/piece.hpp>            // king, pawn
 #include <dctl/core/rules/type_traits.hpp>      // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, is_orthogonal_jumps, to_precedence
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
+#include <cstddef>                              // size_t
 #include <ranges>                               // transform
 #include <vector>                               // vector
 
@@ -34,8 +35,8 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
         {
                 using rules_type [[maybe_unused]] = T;
                 using board_type [[maybe_unused]] = default_board_t<T>;
-                int m_num_captured_pieces;
-                int m_num_captured_kings;
+                std::size_t m_num_captured_pieces;
+                std::size_t m_num_captured_kings;
                 piece m_with;
 
                 constexpr auto num_captured_pieces() const noexcept { return m_num_captured_pieces; }

@@ -30,7 +30,7 @@ class basic_model
         template<class Color>
         static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]]) noexcept
         {
-                assert(count<Color>(state) == static_cast<int>(actions.size()) && detect<Color>(state) == (actions.size() > 0));
+                assert(count<Color>(state) == actions.size() && detect<Color>(state) == (actions.size() > 0));
         }
 
 public:

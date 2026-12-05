@@ -100,7 +100,7 @@ private:
                 -> void
         {
                 raii::capture guard{prev<board_type, Direction>{}(sq), builder};
-                auto const n [[maybe_unused]] = static_cast<int>(king_slide<rules_type, board_type, Direction>(prev<board_type, Direction>{}(sq), builder.pieces(empty_c)).size());
+                auto const n [[maybe_unused]] = king_slide<rules_type, board_type, Direction>(prev<board_type, Direction>{}(sq), builder.pieces(empty_c)).size();
                 if (!next_target<Direction>(sq, n, builder)) {
                         if constexpr (is_long_ranged_king_v<rules_type> && !is_land_behind_piece_v<rules_type> && is_halt_behind_king_v<rules_type>) {
                                 if (builder.is_last_jumped_king(prev<board_type, Direction>{}(sq))) {
@@ -119,7 +119,7 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, int n, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, std::size_t n, auto& builder) noexcept
         {
                 do {
                         builder.finalize(sq);
@@ -128,7 +128,7 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto next_target(std::size_t sq, int n [[maybe_unused]], auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target(std::size_t sq, std::size_t n [[maybe_unused]], auto& builder) noexcept
         {
                 constexpr auto king_scan_directions [[maybe_unused]] = tabula::remove_if(king_jump_directions, [](auto dir) {
                         return dir == direction_c<reverse(Direction::value)>{};

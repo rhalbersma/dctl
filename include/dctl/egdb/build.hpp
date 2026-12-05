@@ -9,6 +9,7 @@
 #include <dctl/egdb/index.hpp>
 #include <dctl/util/type_traits.hpp>
 #include <array>
+#include <cstddef>
 #include <vector>
 
 namespace dctl::egdb {
@@ -21,10 +22,10 @@ class build
         subdb_type m_subdb;
 
         std::vector<int> btm_dtm, wtm_dtm;
-        std::array<int, 3> btm_wld{};
-        std::array<int, 3> wtm_wld{};
-        int num_illegal{};
-        int num_legal{};
+        std::array<std::size_t, 3> btm_wld{};
+        std::array<std::size_t, 3> wtm_wld{};
+        std::size_t num_illegal{};
+        std::size_t num_legal{};
 
         static constexpr auto illegal = -2;
         static constexpr auto unknown = -1;
@@ -81,7 +82,7 @@ public:
                 using namespace std::chrono;
                 auto const t0 = std::chrono::system_clock::now();
 
-                int64_t num_pos = 0;
+                auto num_pos = 0UZ;
                 for (std::size_t index = 0; index < size(); ++index) {
                         if (btm_dtm[index] == illegal) { continue; }
                         auto const p = unrank_position(index);
@@ -97,21 +98,19 @@ public:
                 print_wld();
         }
 
-        // int64_t <-> size_t adaptors
-
         auto size() const noexcept
         {
-                return static_cast<std::size_t>(m_subdb.size());
+                return m_subdb.size();
         }
 
         auto rank_position(position_type const& p) const
         {
-                return static_cast<std::size_t>(m_subdb.rank_position(p));
+                return m_subdb.rank_position(p);
         }
 
         auto unrank_position(std::size_t index) const
         {
-                return m_subdb.unrank_position(static_cast<index_t<subdb_type>>(index));
+                return m_subdb.unrank_position(index);
         }
 
         // for debugging

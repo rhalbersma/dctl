@@ -33,7 +33,7 @@ struct frisian
         static constexpr auto king_jump_directions = directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
 
         static constexpr auto precedence = [](auto const& a) {
-                constexpr auto max_captured_pieces = static_cast<int>(board_t<std::decay_t<decltype(a)>>::bits());
+                constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
                 auto const num_captured_kings = a.num_captured_kings();
                 return std::make_tuple(
                         (a.num_captured_pieces() + num_captured_kings) * max_captured_pieces - num_captured_kings,

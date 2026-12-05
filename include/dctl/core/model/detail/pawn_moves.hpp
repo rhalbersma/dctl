@@ -38,7 +38,7 @@ public:
         {
                 return tabula::accumulate(
                         tabula::transform(pawn_move_directions, [&](auto dir) {
-                                return static_cast<int>(move_dest<Board, decltype(dir)>{}(pawns, empty).size());
+                                return move_dest<Board, decltype(dir)>{}(pawns, empty).size();
                         })
                 );
         }

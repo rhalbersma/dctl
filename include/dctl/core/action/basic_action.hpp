@@ -12,6 +12,7 @@
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
 #include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
 #include <cassert>                              // assert
+#include <cstddef>                              // size_t
 
 namespace dctl::core {
 
@@ -56,7 +57,7 @@ public:
         basic_action() = default;
         bool operator==(basic_action const& other) const = default;
 
-        [[nodiscard]] constexpr basic_action(int src, int dst, bool is_promotion) noexcept
+        [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst, bool is_promotion) noexcept
         :
                 m_captured_pieces(),
                 m_from(static_cast<square_type>(src)),
@@ -67,7 +68,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr basic_action(int src, int dst) noexcept
+        [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst) noexcept
         :
                 m_captured_pieces(),
                 m_from(static_cast<square_type>(src)),
@@ -117,7 +118,7 @@ public:
 
         [[nodiscard]] constexpr auto num_captured_pieces() const noexcept
         {
-                return static_cast<int>(m_captured_pieces.size());
+                return m_captured_pieces.size();
         }
 
         [[nodiscard]] constexpr auto from(std::size_t sq) noexcept

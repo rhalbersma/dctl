@@ -7,6 +7,7 @@
 #include <dctl/core/rules/spanish.hpp>          // spanish
 #include <dctl/core/rules/type_traits.hpp>      // is_backward_pawn_jump, is_long_ranged_king, is_trivial_precedence, to_precedence
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
+#include <cstddef>                              // size_t
 #include <ranges>                               // transform
 #include <vector>                               // vector
 
@@ -28,8 +29,8 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
         struct Action
         {
                 using rules_type [[maybe_unused]] = T;
-                int m_num_captured_pieces;
-                int m_num_captured_kings;
+                std::size_t m_num_captured_pieces;
+                std::size_t m_num_captured_kings;
                 constexpr auto num_captured_pieces() const noexcept { return m_num_captured_pieces; }
                 constexpr auto num_captured_kings()  const noexcept { return m_num_captured_kings;  }
         };

@@ -5,24 +5,24 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <algorithm>    // min
 #include <array>        // array
 #include <cassert>      // assert
 #include <cstddef>      // size_t
-#include <cstdint>      // int64_t
 #include <type_traits>  // is_integral
 
 namespace dctl::egdb {
 namespace detail {
 
 // https://en.wikipedia.org/wiki/Binomial_coefficient
-template<int N, int K, class IntegralType>
+template<std::size_t N, std::size_t K, class IntegralType>
 class binomial
 {
-        static_assert(0 <= K); static_assert(K <= N);
+        static_assert(K <= N);
         static_assert(std::is_integral_v<IntegralType>);
 
         // https://en.wikipedia.org/wiki/Pascal's_triangle
-        using triangle_type = std::array<std::array<IntegralType, static_cast<std::size_t>(K + 1)>, static_cast<std::size_t>(N + 1)>;
+        using triangle_type = std::array<std::array<IntegralType, K + 1>, N + 1>;
         static constexpr auto pascal_triangle = [] -> triangle_type {
                 auto choose = triangle_type{};
 
@@ -75,34 +75,31 @@ class binomial
         }();
 
 public:
-        static constexpr auto coefficient(int n, int k) // Throws: Nothing.
+        static constexpr auto coefficient(std::size_t const n, std::size_t const k) // Throws: Nothing.
                 -> IntegralType
         {
-                if (k > n - k) {
-                        k = n - k;
-                }
-                if (k < 0 || n < 0) {
+                if (k > n) {
                         return 0;
                 }
-                assert(0 <= n); assert(n <= N);
-                assert(0 <= k); assert(k <= K);
-                assert(k <= n / 2);
-                return pascal_triangle[static_cast<std::size_t>(n)][static_cast<std::size_t>(k)];
+                auto const j = std::min(k, n - k);
+                assert(n <= N);
+                assert(j <= K);
+                return pascal_triangle[n][j];
         }
 };
 
 }       // namespace detail
 
-template<int N = 64, int K = N / 2>
-constexpr auto choose(int const n, int const k) // Throws: Nothing.
+template<std::size_t N = 64, std::size_t K = N / 2>
+constexpr auto choose(std::size_t const n, std::size_t const k) // Throws: Nothing.
 {
-        // choose(n, k) shall not overflow using signed 64-integers.
+        // choose(n, k) shall not overflow using 64-bit integers.
         // For n <= 64: all k <= n/2 (e.g. Western chess board).
         // For n <= 90: all k <= 18  (e.g. Chinese chess board).
         static_assert((N <= 64 && K <= N / 2) || (N <= 90 && K <= 18));
-        assert(0 <= n); assert(n <= N);
+        assert(n <= N);
 
-        return detail::binomial<N, K, int64_t>::coefficient(n, k);
+        return detail::binomial<N, K, std::size_t>::coefficient(n, k);
 }
 
 }       // namespace dctl::egdb

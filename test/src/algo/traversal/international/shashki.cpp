@@ -6,7 +6,7 @@
 #include <algo/traversal/fixture.hpp>
 #include <dctl/core.hpp>
 #include <boost/test/unit_test.hpp>
-#include <cstdint>                      // int64_t
+#include <cstddef>                      // size_t
 #include <vector>
 
 using namespace dctl::algo;
@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_CASE(FrontRows)
         auto const state = pdn::read<international>{}(
                 "W:B16,17,18,19,20:W31,32,33,34,35"
         );
-        auto const leafs = std::vector<int64_t>{
+        auto const leafs = std::vector<std::size_t>{
                             9,
                            81,
                           534,
