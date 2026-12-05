@@ -5,7 +5,6 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/bits/bit/shl.hpp>                // shl
 #include <concepts>                             // convertible_to
 #include <cstddef>                              // size_t
 #include <utility>                              // to_underlying
@@ -36,10 +35,18 @@ struct next
         // A set, but not a square, which a proxy to an element converts to.
         template<class Set>
                 requires (!std::convertible_to<Set, std::size_t>)
-        [[nodiscard]] constexpr auto operator()(Set const& set) const noexcept
+        [[nodiscard]] constexpr auto operator()(Set set) const noexcept
                 -> Set
         {
-                return xstd::shl(set, offset);
+                // A constant count: through xstd::shl, GCC 15 shifts 128-bit sets 1.9 times slower.
+                if constexpr (offset > 0) {
+                        static_assert(offset < static_cast<int>(Set::max_size()));
+                        set <<= static_cast<std::size_t>(offset);
+                } else {
+                        static_assert(-offset < static_cast<int>(Set::max_size()));
+                        set >>= static_cast<std::size_t>(-offset);
+                }
+                return set;
         }
 
         // A step below bit 0 wraps around to a value that is_onboard turns away.
