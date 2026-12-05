@@ -32,8 +32,11 @@ private:
         square_type m_dest;
         piece m_with;
         piece m_into;
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_contents_precedence_v<Rules>, square_type, square_type> m_num_captured_kings{};
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_ordering_precedence_v<Rules>, set_type, set_type> m_piece_order;
+        // One tag per member, so that two absent members are distinct empty types and still take no room.
+        struct num_captured_kings_tag {};
+        struct piece_order_tag {};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_contents_precedence_v<Rules>, square_type, num_captured_kings_tag> m_num_captured_kings{};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_ordering_precedence_v<Rules>, set_type, piece_order_tag> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {

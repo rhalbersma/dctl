@@ -60,7 +60,7 @@ class king_moves
         }();
 
         // Classical Approach In One Run
-        // https://chessprogramming.wikispaces.com/Classical+Approach#Piece%20Attacks-In%20one%20Run
+        // https://www.chessprogramming.org/Classical_Approach
         [[nodiscard]] static constexpr auto attacks(std::size_t from_sq, set_type const& empty) noexcept
         {
                 assert(Board::is_onboard(from_sq));

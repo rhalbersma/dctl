@@ -59,7 +59,8 @@ set(cxx_compile_options_warnings
 )
 
 set(cxx_compile_options_optimization
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>:
+    # Not on Windows, whose x64 ABI aligns the stack to 16 bytes, which GCC's 32-byte AVX spills to fixed frame slots assume it exceeds.
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<PLATFORM_ID:Windows>>>:
         -march=native
     >
     # A perft unit inlines past GCC's default budget: at the default, GCC 15 runs board_large 1.9 times slower.

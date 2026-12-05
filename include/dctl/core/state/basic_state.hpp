@@ -42,7 +42,8 @@ public:
 
 private:
         position_type m_position;
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_restricted_king_move_v<Rules>, most_recently_pushed_king<Board>, most_recently_pushed_king<Board>> m_mrpk;
+        struct most_recently_pushed_king_tag {};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_restricted_king_move_v<Rules>, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
         color m_color;
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
