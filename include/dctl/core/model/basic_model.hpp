@@ -46,7 +46,7 @@ public:
                 return moves<Color>::detect(state) or jumps<Color>::detect(state);
         }
 
-        [[nodiscard]] static constexpr auto count(auto const& state) noexcept
+        [[nodiscard]] static constexpr auto count(auto const& state)
         {
                 return state.to_move() == color::black ? count<black_>(state) : count<white_>(state);
         }
@@ -61,7 +61,7 @@ public:
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
-        [[nodiscard]] static constexpr auto generate(State const& state) noexcept
+        [[nodiscard]] static constexpr auto generate(State const& state)
                 -> SequenceContainer
         {
                 SequenceContainer actions;
@@ -70,7 +70,7 @@ public:
         }
 
         template<class Color, class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
-        [[nodiscard]] static constexpr auto generate(State const& state) noexcept
+        [[nodiscard]] static constexpr auto generate(State const& state)
                 -> SequenceContainer
         {
                 SequenceContainer actions;
