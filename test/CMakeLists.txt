@@ -41,6 +41,8 @@ set(cxx_compile_options_warnings
         -Wno-unknown-warning-option         # forward compatibility for new Clang warnings
         -Wno-c++98-compat
         -Wno-c++98-compat-pedantic
+        -Wno-c++20-compat                   # clang-cl from VS 2022 reports C++20 syntax such as implicit typename as incompatible with earlier standards
+        -Wno-c++20-compat-pedantic
         -Wno-c++20-extensions
         -Wno-bitwise-instead-of-logical
         -Wno-covered-switch-default
