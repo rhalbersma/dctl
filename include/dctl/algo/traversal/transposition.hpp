@@ -1,43 +1,45 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <cstdint>      // uint64_t
+#ifndef DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP
+#define DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP
 
-namespace dctl::algo {
-namespace traversal {
+#include <cstdint> // uint64_t
+
+namespace dctl::algo::traversal {
 
 class Transposition
 {
-        uint64_t nodes_ : 59;        // 5.8e17 nodes
-        uint64_t depth_ :  5;        // 32 ply
+        static constexpr auto node_bits  = 59U;
+        static constexpr auto depth_bits = 5U;
+
+        uint64_t nodes_ : node_bits;  // 5.8e17 nodes
+        uint64_t depth_ : depth_bits; // 32 ply
 
 public:
         constexpr Transposition() noexcept
-        :
-                nodes_{0},
-                depth_{0}
+                : nodes_{0}
+                , depth_{0}
         {}
 
         constexpr Transposition(uint64_t const n, uint64_t const d) noexcept
-        :
-                nodes_{n & ((1ULL << 59) - 1)},
-                depth_{d & ((1ULL <<  5) - 1)}
+                : nodes_{n & ((1ULL << node_bits) - 1)}
+                , depth_{d & ((1ULL << depth_bits) - 1)}
         {}
 
-        constexpr auto nodes() const noexcept
+        [[nodiscard]] constexpr auto nodes() const noexcept
         {
                 return nodes_;
         }
 
-        constexpr auto depth() const noexcept
+        [[nodiscard]] constexpr auto depth() const noexcept
         {
                 return depth_;
         }
 };
 
-}       // namespace traversal
-}       // namespace dctl::algo
+} // namespace dctl::algo::traversal
+
+#endif // DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP

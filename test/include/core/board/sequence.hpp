@@ -1,18 +1,18 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#ifndef CORE_BOARD_SEQUENCE_HPP
+#define CORE_BOARD_SEQUENCE_HPP
+
 #include <dctl/core/board.hpp>
 #include <tabula/games/draughts.hpp>
-#include <tuple>                        // tuple
+#include <tuple> // tuple
 
 namespace dctl::core {
 
-using Sequence = std::tuple
-<
+using Sequence = std::tuple<
         tabula::draughts::nano,
         tabula::draughts::micro,
         tabula::draughts::checkers,
@@ -28,8 +28,7 @@ using Sequence = std::tuple
         tabula::draughts::canadian,
         tabula::draughts::sri_lankan,
         tabula::draughts::dumm,
-        tabula::basic_draughts<19, 10>
->;
+        tabula::basic_draughts<19, 10>>;
 
 template<class Tuple>
 struct to_boards;
@@ -42,4 +41,6 @@ struct to_boards<std::tuple<Grids...>>
 
 using BoardSequence = typename to_boards<Sequence>::type;
 
-}       // namespace dctl::core
+} // namespace dctl::core
+
+#endif // CORE_BOARD_SEQUENCE_HPP

@@ -1,18 +1,20 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#ifndef DCTL_CORE_MODEL_DETAIL_BUILDER_HPP
+#define DCTL_CORE_MODEL_DETAIL_BUILDER_HPP
+
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
-#include <dctl/util/type_traits.hpp>            // board_t, rules_t, set_t, value_t
-#include <algorithm>                            // none_of
-#include <cassert>                              // assert
-#include <concepts>                             // same_as
-#include <iterator>                             // begin, end, prev
+#include <dctl/util/type_traits.hpp> // board_t, rules_t, set_t, value_t
+#include <algorithm>                 // none_of
+#include <cassert>                   // assert
+#include <compare>                   // is_eq, is_gt, is_lt
+#include <concepts>                  // same_as
+#include <cstddef>                   // size_t
 
 namespace dctl::core::detail {
 
@@ -23,13 +25,13 @@ template<color Side, class DuplicatesPolicy, class State, class SequenceContaine
 class builder<color_<Side>, DuplicatesPolicy, State, SequenceContainer>
 {
 public:
-        using to_move_ = color_<Side>;
+        using to_move_                  = color_<Side>;
         static constexpr auto to_move_c = color_c<Side>;
-        using action_type = value_t<SequenceContainer>;
-        using  board_type = board_t<State>;
-        using  rules_type = rules_t<State>;
-        using   mask_type =  mask_t<State>;
-        using    set_type =   set_t<mask_type>;
+        using action_type               = value_t<SequenceContainer>;
+        using board_type                = board_t<State>;
+        using rules_type                = rules_t<State>;
+        using mask_type                 = mask_t<State>;
+        using set_type                  = set_t<mask_type>;
 
 private:
         State const& m_state;
@@ -40,20 +42,19 @@ private:
 
 public:
         constexpr builder(State const& s, SequenceContainer& actions)
-        :
-                m_state{s},
-                m_initial_targets(m_state.pieces(!to_move_c)),
-                m_empty(m_state.pieces(empty_c)),
-                m_actions{actions}
+                : m_state{s}
+                , m_initial_targets(m_state.pieces(not to_move_c))
+                , m_empty(m_state.pieces(empty_c))
+                , m_actions{actions}
         {}
 
         constexpr auto toggle_king_targets() noexcept
                 requires is_superior_rank_jump_v<rules_type>
         {
-                m_initial_targets ^= m_state.pieces(!to_move_c, king_c);
+                m_initial_targets ^= m_state.pieces(not to_move_c, king_c);
         }
 
-        constexpr auto lift(std::size_t const sq) noexcept
+        constexpr auto lift(std::size_t const sq)
         {
                 m_candidate_action.from(sq);
                 m_empty.insert(sq);
@@ -64,7 +65,7 @@ public:
                 m_empty.erase(sq);
         }
 
-        constexpr auto capture(std::size_t const sq) noexcept
+        constexpr auto capture(std::size_t const sq)
         {
                 m_candidate_action.capture(sq, is_king(sq));
                 if constexpr (is_passing_capture_v<rules_type>) {
@@ -90,136 +91,136 @@ public:
                 m_candidate_action.into(p);
         }
 
-        constexpr auto finalize(std::size_t const sq, piece const p) noexcept
+        constexpr auto finalize(std::size_t const sq, piece const p)
         {
                 m_candidate_action.into(p);
                 m_candidate_action.dest(sq);
                 precedence_duplicates();
         }
 
-        constexpr auto finalize(std::size_t const sq) noexcept
+        constexpr auto finalize(std::size_t const sq)
         {
                 assert(into() == piece::king);
                 m_candidate_action.dest(sq);
                 precedence_duplicates();
         }
 
-        constexpr auto pieces(auto&&... args) const noexcept
+        [[nodiscard]] [[nodiscard]] [[nodiscard]] [[nodiscard]] [[nodiscard]] constexpr auto pieces(auto&&... args) const noexcept
                 requires (sizeof...(args) <= 2)
         {
                 return m_state.pieces(std::forward<decltype(args)>(args)...);
         }
 
-        constexpr auto pieces(empty_) const noexcept
+        [[nodiscard]] constexpr auto pieces(empty_) const noexcept
         {
                 return m_empty;
         }
 
-        constexpr auto pieces(occup_) const noexcept
+        [[nodiscard]] constexpr auto pieces(occup_) const noexcept
         {
                 return board_type::squares ^ m_empty;
         }
 
-        constexpr auto targets() const noexcept
+        [[nodiscard]] constexpr auto targets() const noexcept
         {
                 return m_initial_targets - m_candidate_action.captured_pieces();
         }
 
-        constexpr auto is_last_jumped_king(std::size_t const sq) const noexcept
+        [[nodiscard]] constexpr auto is_last_jumped_king(std::size_t const sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
         }
 
-        constexpr auto with() const noexcept
+        [[nodiscard]] constexpr auto with() const noexcept
         {
                 return m_candidate_action.with();
         }
 
-        constexpr auto into() const noexcept
+        [[nodiscard]] constexpr auto into() const noexcept
         {
                 return m_candidate_action.into();
         }
 
-        constexpr auto is_promotion() const noexcept
+        [[nodiscard]] constexpr auto is_promotion() const noexcept
         {
-                return with() == piece::pawn && into() != piece::pawn;
+                return with() == piece::pawn and into() != piece::pawn;
         }
 
-        constexpr auto to_move() const noexcept
+        [[nodiscard]] constexpr auto to_move() const noexcept
         {
                 return m_state.to_move();
         }
 
 private:
-        constexpr auto is_king(std::size_t sq) const noexcept
+        [[nodiscard]] constexpr auto is_king(std::size_t sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
         }
 
-        constexpr auto precedence_duplicates() const noexcept
+        constexpr auto precedence_duplicates() const
+                -> void
         {
-                if constexpr (
-                        is_trivial_precedence_v<rules_type> &&
-                        std::same_as<DuplicatesPolicy, keep_duplicates_tag>
-                ) {
-                        assert(m_actions.empty() || (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
-                        m_actions.push_back(m_candidate_action);
-                }
-                if constexpr (
-                        is_trivial_precedence_v<rules_type> &&
-                        std::same_as<DuplicatesPolicy, drop_duplicates_tag>
-                ) {
-                        assert(m_actions.empty() || (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
-                        if (m_actions.empty() || is_small() || is_unique()) {
-                                m_actions.push_back(m_candidate_action);
-                        }
-                }
-                if constexpr (
-                        !is_trivial_precedence_v<rules_type> &&
-                        std::same_as<DuplicatesPolicy, keep_duplicates_tag>
-                ) {
-                        if (m_actions.empty()) {
-                                return m_actions.push_back(m_candidate_action);
-                        }
-                        auto const order = precedence{m_candidate_action} <=> precedence{m_actions.back()};
-                        if (order >= 0) {
-                                if (order > 0) {
-                                        m_actions.clear();
-                                }
-                                m_actions.push_back(m_candidate_action);
-                        }
-                }
-                if constexpr (
-                        !is_trivial_precedence_v<rules_type> &&
-                        std::same_as<DuplicatesPolicy, drop_duplicates_tag>
-                ) {
-                        if (m_actions.empty()) {
-                                return m_actions.push_back(m_candidate_action);
-                        }
-                        auto const order = precedence{m_candidate_action} <=> precedence{m_actions.back()};
-                        if (order >= 0) {
-                                if (order > 0) {
-                                        m_actions.clear();
-                                        m_actions.push_back(m_candidate_action);
-                                } else if (is_small() || is_unique()) {
-                                        m_actions.push_back(m_candidate_action);
-                                }
-                        }
+                if constexpr (is_trivial_precedence_v<rules_type>) {
+                        add_with_equal_precedence();
+                } else {
+                        add_by_precedence();
                 }
         }
 
-        constexpr auto is_small() const noexcept
+        constexpr auto add_with_equal_precedence() const
+                -> void
+        {
+                assert(m_actions.empty() or std::is_eq(precedence{m_candidate_action} <=> precedence{m_actions.back()}));
+                if (m_actions.empty() or is_new()) {
+                        m_actions.push_back(m_candidate_action);
+                }
+        }
+
+        constexpr auto add_by_precedence() const
+                -> void
+        {
+                if (m_actions.empty()) {
+                        m_actions.push_back(m_candidate_action);
+                        return;
+                }
+                auto const order = precedence{m_candidate_action} <=> precedence{m_actions.back()};
+                if (std::is_lt(order)) {
+                        return;
+                }
+                if (std::is_gt(order)) {
+                        m_actions.clear();
+                        m_actions.push_back(m_candidate_action);
+                        return;
+                }
+                if (is_new()) {
+                        m_actions.push_back(m_candidate_action);
+                }
+        }
+
+        [[nodiscard]] constexpr auto is_new() const
+                -> bool
+        {
+                if constexpr (std::same_as<DuplicatesPolicy, keep_duplicates_tag>) {
+                        return true;
+                } else {
+                        return is_small() or is_unique();
+                }
+        }
+
+        [[nodiscard]] constexpr auto is_small() const noexcept
         {
                 return m_candidate_action.num_captured_pieces() < large_jump_v<rules_type>;
         }
 
-        constexpr auto is_unique() const noexcept
+        [[nodiscard]] constexpr auto is_unique() const noexcept
                 requires std::same_as<DuplicatesPolicy, drop_duplicates_tag>
         {
-                assert(!m_actions.empty());
-                assert((precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
+                assert(not m_actions.empty());
+                assert(std::is_eq(precedence{m_candidate_action} <=> precedence{m_actions.back()}));
                 return std::ranges::none_of(m_actions, [&](auto const& a) { return a == m_candidate_action; });
         }
 };
 
-}       // namespace dctl::core::detail
+} // namespace dctl::core::detail
+
+#endif // DCTL_CORE_MODEL_DETAIL_BUILDER_HPP

@@ -1,14 +1,15 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/bits/bit/shl.hpp>                // shl
-#include <concepts>                             // convertible_to
-#include <cstddef>                              // size_t
-#include <utility>                              // to_underlying
+#ifndef DCTL_CORE_MODEL_DETAIL_STRIDE_HPP
+#define DCTL_CORE_MODEL_DETAIL_STRIDE_HPP
+
+#include <xstd/bits/bit/shl.hpp> // shl
+#include <concepts>              // convertible_to
+#include <cstddef>               // size_t
+#include <utility>               // to_underlying
 
 namespace dctl::core {
 
@@ -35,7 +36,7 @@ struct next
 
         // A set, but not a square, which a proxy to an element converts to.
         template<class Set>
-                requires (!std::convertible_to<Set, std::size_t>)
+                requires (not std::convertible_to<Set, std::size_t>)
         [[nodiscard]] constexpr auto operator()(Set const& set) const noexcept
                 -> Set
         {
@@ -63,4 +64,6 @@ struct advance
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
+
+#endif // DCTL_CORE_MODEL_DETAIL_STRIDE_HPP

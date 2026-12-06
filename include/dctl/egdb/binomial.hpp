@@ -1,15 +1,17 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <algorithm>    // min
-#include <array>        // array
-#include <cassert>      // assert
-#include <cstddef>      // size_t
-#include <type_traits>  // is_integral
+#ifndef DCTL_EGDB_BINOMIAL_HPP
+#define DCTL_EGDB_BINOMIAL_HPP
+
+#include <algorithm>   // min
+#include <array>       // array
+#include <cassert>     // assert
+#include <cstddef>     // size_t
+#include <type_traits> // is_integral
+#include <utility>     // unreachable
 
 namespace dctl::egdb {
 namespace detail {
@@ -22,7 +24,7 @@ class binomial
         static_assert(std::is_integral_v<IntegralType>);
 
         // https://en.wikipedia.org/wiki/Pascal's_triangle
-        using triangle_type = std::array<std::array<IntegralType, K + 1>, N + 1>;
+        using triangle_type                   = std::array<std::array<IntegralType, K + 1>, N + 1>;
         static constexpr auto pascal_triangle = [] -> triangle_type {
                 auto choose = triangle_type{};
 
@@ -84,22 +86,30 @@ public:
                 auto const j = std::min(k, n - k);
                 assert(n <= N);
                 assert(j <= K);
+                // GCC 15 at -O3 otherwise reads choose(n, n + 1) as a subscript of SIZE_MAX, from an n that wraps.
+                if (n > N) {
+                        std::unreachable();
+                }
                 return pascal_triangle[n][j];
         }
 };
 
-}       // namespace detail
+} // namespace detail
 
-template<std::size_t N = 64, std::size_t K = N / 2>
+inline constexpr auto chess_squares  = 64UZ;
+inline constexpr auto xiangqi_points = 90UZ;
+inline constexpr auto xiangqi_pieces = 18UZ;
+
+template<std::size_t N = chess_squares, std::size_t K = N / 2>
 constexpr auto choose(std::size_t const n, std::size_t const k) // Throws: Nothing.
 {
-        // choose(n, k) shall not overflow using 64-bit integers.
-        // For n <= 64: all k <= n/2 (e.g. Western chess board).
-        // For n <= 90: all k <= 18  (e.g. Chinese chess board).
-        static_assert((N <= 64 && K <= N / 2) || (N <= 90 && K <= 18));
+        // choose(n, k) fits in 64 bits for every k <= n / 2 on a chess board, and every k <= 18 on a xiangqi board.
+        static_assert((N <= chess_squares and K <= N / 2) or (N <= xiangqi_points and K <= xiangqi_pieces));
         assert(n <= N);
 
         return detail::binomial<N, K, std::size_t>::coefficient(n, k);
 }
 
-}       // namespace dctl::egdb
+} // namespace dctl::egdb
+
+#endif // DCTL_EGDB_BINOMIAL_HPP

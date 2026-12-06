@@ -3,21 +3,28 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/egdb/divide.hpp>
 #include <dctl/core.hpp>
-
-#include <locale>
+#include <dctl/egdb/divide.hpp>
+#include <dctl/util/type_traits.hpp> // position_t
+#include <cstdlib>                   // EXIT_FAILURE
+#include <exception>                 // exception
+#include <iostream>                  // cerr
 
 using namespace dctl::core;
 using namespace dctl::egdb;
 
 using state_type = basic_state<international, basic_board<tabula::draughts::micro>>;
 
-int main()
+auto main() -> int
 {
-        std::cout.imbue( std::locale( "en_US.utf8" ));
-        dependencies<position_t<state_type>> db(6,6);
-        db.print_vertices();
-        db.print_edges();
-        db.sort();
+        try {
+                constexpr auto max_pieces_per_side = 6UZ;
+                dependencies<position_t<state_type>> db(max_pieces_per_side, max_pieces_per_side);
+                db.print_vertices();
+                db.print_edges();
+                db.sort();
+        } catch (std::exception const& e) {
+                std::cerr << e.what() << '\n';
+                return EXIT_FAILURE;
+        }
 }

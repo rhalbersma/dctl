@@ -1,18 +1,19 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/rules/type_traits.hpp>      // is_contents_precedence, is_ordering_precedence
-#include <dctl/core/state/piece.hpp>            // pawn, king
-#include <dctl/util/type_traits.hpp>            // set_t, square_t
+#ifndef DCTL_CORE_ACTION_BASIC_ACTION_HPP
+#define DCTL_CORE_ACTION_BASIC_ACTION_HPP
+
+#include <dctl/core/board/mask.hpp>                          // basic_mask
+#include <dctl/core/rules/type_traits.hpp>                   // is_contents_precedence, is_ordering_precedence
+#include <dctl/core/state/piece.hpp>                         // pawn, king
+#include <dctl/util/type_traits.hpp>                         // set_t, square_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
 #include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
-#include <cassert>                              // assert
-#include <cstddef>                              // size_t
+#include <cassert>                                           // assert
+#include <cstddef>                                           // size_t
 
 namespace dctl::core {
 
@@ -20,10 +21,10 @@ template<class Rules, class Board>
 class basic_action
 {
 public:
-        using  rules_type = Rules;
-        using  board_type = Board;
-        using   mask_type = basic_mask<Board>;
-        using    set_type =    set_t<mask_type>;
+        using rules_type  = Rules;
+        using board_type  = Board;
+        using mask_type   = basic_mask<Board>;
+        using set_type    = set_t<mask_type>;
         using square_type = square_t<mask_type>;
 
 private:
@@ -32,21 +33,26 @@ private:
         square_type m_dest;
         piece m_with;
         piece m_into;
+
         // One tag per member, so that two absent members are distinct empty types and still take no room.
-        struct num_captured_kings_tag {};
-        struct piece_order_tag {};
+        struct num_captured_kings_tag
+        {};
+
+        struct piece_order_tag
+        {};
+
         [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_contents_precedence_v<Rules>, square_type, num_captured_kings_tag> m_num_captured_kings{};
         [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_ordering_precedence_v<Rules>, set_type, piece_order_tag> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {
-                return m_with != piece::pawn && m_into == piece::pawn;
+                return m_with != piece::pawn and m_into == piece::pawn;
         }
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
         {
-                assert(m_from != m_dest || is_jump());
-                assert(!is_demotion());
+                assert(m_from != m_dest or is_jump());
+                assert(not is_demotion());
         }
 
         // The position of the next captured king in the piece order, counted down from the highest bit.
@@ -57,35 +63,33 @@ private:
         }
 
 public:
-        basic_action() = default;
-        bool operator==(basic_action const& other) const = default;
+        basic_action()                                           = default;
+        auto operator==(basic_action const& other) const -> bool = default;
 
         [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst, bool is_promotion) noexcept
-        :
-                m_captured_pieces(),
-                m_from(static_cast<square_type>(src)),
-                m_dest(static_cast<square_type>(dst)),
-                m_with(piece::pawn),
-                m_into(is_promotion ? piece::king : piece::pawn)
+                : m_captured_pieces()
+                , m_from(static_cast<square_type>(src))
+                , m_dest(static_cast<square_type>(dst))
+                , m_with(piece::pawn)
+                , m_into(is_promotion ? piece::king : piece::pawn)
         {
                 assert_invariants();
         }
 
         [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst) noexcept
-        :
-                m_captured_pieces(),
-                m_from(static_cast<square_type>(src)),
-                m_dest(static_cast<square_type>(dst)),
-                m_with(piece::king),
-                m_into(piece::king)
+                : m_captured_pieces()
+                , m_from(static_cast<square_type>(src))
+                , m_dest(static_cast<square_type>(dst))
+                , m_with(piece::king)
+                , m_into(piece::king)
         {
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]])
         {
                 assert(board_type::is_onboard(sq));
-                if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
+                if constexpr (is_contents_precedence_v<rules_type> or is_ordering_precedence_v<rules_type>) {
                         if (is_king) {
                                 if constexpr (is_contents_precedence_v<Rules>) {
                                         ++m_num_captured_kings;
@@ -102,7 +106,7 @@ public:
         {
                 assert(board_type::is_onboard(sq));
                 m_captured_pieces.erase(sq);
-                if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
+                if constexpr (is_contents_precedence_v<rules_type> or is_ordering_precedence_v<rules_type>) {
                         if (is_king) {
                                 if constexpr (is_ordering_precedence_v<Rules>) {
                                         m_piece_order.erase(reverse_index());
@@ -173,17 +177,17 @@ public:
 
         [[nodiscard]] constexpr auto is_jump() const noexcept
         {
-                return !m_captured_pieces.empty();
+                return not m_captured_pieces.empty();
         }
 
         [[nodiscard]] constexpr auto is_promotion() const noexcept
         {
-                return m_with == piece::pawn && m_into != piece::pawn;
+                return m_with == piece::pawn and m_into != piece::pawn;
         }
 
         [[nodiscard]] constexpr auto is_reversible() const noexcept
         {
-                return is_with_king() && !is_jump();
+                return is_with_king() and not is_jump();
         }
 
         [[nodiscard]] constexpr auto num_captured_kings() const noexcept
@@ -199,4 +203,6 @@ public:
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
+
+#endif // DCTL_CORE_ACTION_BASIC_ACTION_HPP

@@ -1,31 +1,31 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <tabula/square.hpp>    // basic_square
-#include <algorithm>            // min
-#include <array>                // array
-#include <cassert>              // assert
-#include <cstddef>              // size_t
-#include <iomanip>              // setfill, setw
-#include <ranges>               // iota
-#include <sstream>              // stringstream
-#include <string>               // string
+#ifndef DCTL_CORE_BOARD_BASIC_BOARD_HPP
+#define DCTL_CORE_BOARD_BASIC_BOARD_HPP
+
+#include <tabula/square.hpp> // basic_square
+#include <algorithm>         // min
+#include <array>             // array
+#include <cassert>           // assert
+#include <cstddef>           // size_t
+#include <iomanip>           // setfill, setw
+#include <ranges>            // iota
+#include <sstream>           // stringstream
+#include <string>            // string
 
 namespace dctl::core {
 namespace block_adl {
 
 // A tabula board, whose embedding numbers the bits, with the tables that relate those bits to square numbers.
 template<class Board>
-class basic_board
-:
+class basic_board :
         public Board
 {
 public:
-        using type = basic_board;
+        using type        = basic_board;
         using square_type = tabula::basic_square<Board::grid>;
 
         // The number of bits the board's squares span.
@@ -166,8 +166,10 @@ public:
         }
 };
 
-}       // namespace block_adl
+} // namespace block_adl
 
 using block_adl::basic_board;
 
-}       // namespace dctl::core
+} // namespace dctl::core
+
+#endif // DCTL_CORE_BOARD_BASIC_BOARD_HPP

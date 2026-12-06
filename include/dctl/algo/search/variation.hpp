@@ -1,17 +1,19 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <boost/container/small_vector.hpp>     // small_vector
+#ifndef DCTL_ALGO_SEARCH_VARIATION_HPP
+#define DCTL_ALGO_SEARCH_VARIATION_HPP
 
-namespace dctl::algo {
-namespace search {
+#include <boost/container/small_vector.hpp> // small_vector
 
-using Order = boost::container::small_vector<int, 128>;
-using Variation = boost::container::small_vector<int, 128>;
+namespace dctl::algo::search {
+
+inline constexpr auto max_variation_length = 128UZ;
+
+using Order     = boost::container::small_vector<int, max_variation_length>;
+using Variation = boost::container::small_vector<int, max_variation_length>;
 
 inline void update_variation(Variation& line, int move, Variation const& continuation)
 {
@@ -20,5 +22,6 @@ inline void update_variation(Variation& line, int move, Variation const& continu
         line.insert(line.begin(), continuation.cbegin(), continuation.cend());
 }
 
-}       // namespace search
-}       // namespace dctl::algo
+} // namespace dctl::algo::search
+
+#endif // DCTL_ALGO_SEARCH_VARIATION_HPP

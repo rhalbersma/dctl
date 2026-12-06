@@ -1,17 +1,19 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/state/color.hpp>            // color, black_c, white_c
-#include <dctl/core/state/piece.hpp>            // piece,  pawn_c,  king_c, board_, empty_, occup_
-#include <dctl/core/state/position/legal.hpp>   // is_legal
-#include <dctl/util/type_traits.hpp>            // set_t
-#include <array>                                // array
-#include <utility>                              // forward, to_underlying
+#ifndef DCTL_CORE_STATE_POSITION_BWKE_HPP
+#define DCTL_CORE_STATE_POSITION_BWKE_HPP
+
+#include <dctl/core/board/mask.hpp>           // basic_mask
+#include <dctl/core/state/color.hpp>          // color, black_c, white_c
+#include <dctl/core/state/piece.hpp>          // piece,  pawn_c,  king_c, board_, empty_, occup_
+#include <dctl/core/state/position/legal.hpp> // is_legal
+#include <dctl/util/type_traits.hpp>          // set_t
+#include <array>                              // array
+#include <cassert>                            // assert
+#include <utility>                            // forward, to_underlying
 
 namespace dctl::core::bwke {
 
@@ -20,8 +22,8 @@ class position
 {
 public:
         using board_type = Board;
-        using  mask_type = basic_mask<board_type>;
-        using   set_type = set_t<mask_type>;
+        using mask_type  = basic_mask<board_type>;
+        using set_type   = set_t<mask_type>;
 
 private:
         std::array<set_type, std::to_underlying(color::size)> m_color;
@@ -29,23 +31,21 @@ private:
         set_type m_empty;
 
 public:
-        position() = default;
-        bool operator==(position const&) const = default;
+        position()                                     = default;
+        auto operator==(position const&) const -> bool = default;
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns, set_type black_kings, set_type white_kings) noexcept
-        :
-                m_color({black_pawns | black_kings, white_pawns | white_kings}),
-                m_kings(black_kings | white_kings),
-                m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
+                : m_color({black_pawns | black_kings, white_pawns | white_kings})
+                , m_kings(black_kings | white_kings)
+                , m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
         {
                 assert(is_legal<board_type>(black_pawns, white_pawns, black_kings, white_kings));
         }
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns) noexcept
-        :
-                m_color({black_pawns, white_pawns}),
-                m_kings(),
-                m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
+                : m_color({black_pawns, white_pawns})
+                , m_kings()
+                , m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
         {
                 assert(is_legal<board_type>(black_pawns, white_pawns));
         }
@@ -53,7 +53,7 @@ public:
         [[nodiscard]] constexpr auto make(color c, auto const& a) noexcept
         {
                 if (a.is_jump()) {
-                        pieces(!c) ^= a.captured_pieces();
+                        pieces(not c) ^= a.captured_pieces();
                         m_kings -= a.captured_pieces();
                 }
 
@@ -70,7 +70,7 @@ public:
         }
 
 private:
-        [[nodiscard]] constexpr auto& pieces(color c) noexcept
+        [[nodiscard]] constexpr auto pieces(color c) noexcept -> auto&
         {
                 return m_color[std::to_underlying(c)];
         }
@@ -89,8 +89,12 @@ public:
         [[nodiscard]] constexpr auto pieces(auto p) const noexcept
                 requires is_integral_constant_v<decltype(p), piece>
         {
-                if constexpr (p == pawn_c) { return m_kings ^ pieces(occup_c); }
-                if constexpr (p == king_c) { return m_kings;                   }
+                if constexpr (p == pawn_c) {
+                        return m_kings ^ pieces(occup_c);
+                }
+                if constexpr (p == king_c) {
+                        return m_kings;
+                }
         }
 
         [[nodiscard]] constexpr auto pieces(color c, piece p) const noexcept
@@ -101,8 +105,12 @@ public:
         [[nodiscard]] constexpr auto pieces(color c, auto p) const noexcept
                 requires is_integral_constant_v<decltype(p), piece>
         {
-                if constexpr (p == pawn_c) { return pieces(c) - m_kings; }
-                if constexpr (p == king_c) { return pieces(c) & m_kings; }
+                if constexpr (p == pawn_c) {
+                        return pieces(c) - m_kings;
+                }
+                if constexpr (p == king_c) {
+                        return pieces(c) & m_kings;
+                }
         }
 
         [[nodiscard]] constexpr auto pieces(board_) const noexcept
@@ -127,4 +135,6 @@ public:
         }
 };
 
-}       // namespace dctl::core::bwke
+} // namespace dctl::core::bwke
+
+#endif // DCTL_CORE_STATE_POSITION_BWKE_HPP

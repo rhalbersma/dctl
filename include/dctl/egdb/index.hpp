@@ -1,19 +1,22 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core.hpp>                // is_off_board_pieces, is_promoted_pawns, is_overlapping_pieces
-#include <dctl/egdb/binomial.hpp>       // choose
-#include <dctl/util/type_traits.hpp>    // board_t, set_t
-#include <cassert>                      // assert
-#include <cstddef>                      // size_t
-#include <numeric>                      // accumulate
-#include <optional>                     // nullopt, optional
-#include <sstream>                      // stringstream
+#ifndef DCTL_EGDB_INDEX_HPP
+#define DCTL_EGDB_INDEX_HPP
+
+#include <dctl/core/state/color.hpp>          // black_c, white_c
+#include <dctl/core/state/piece.hpp>          // king_c, pawn_c
+#include <dctl/core/state/position/legal.hpp> // is_off_board_pieces, is_overlapping_pieces, is_promoted_pawns
+#include <dctl/egdb/binomial.hpp>             // choose
+#include <dctl/util/type_traits.hpp>          // board_t, set_t
+#include <cassert>                            // assert
+#include <cstddef>                            // size_t
 #include <iostream>
+#include <numeric>  // accumulate
+#include <optional> // nullopt, optional
+#include <sstream>  // stringstream
 
 namespace dctl::egdb {
 
@@ -62,8 +65,8 @@ class subdivision
 {
 public:
         using board_type = core::board_t<Position>;
-        using  mask_type = core:: mask_t<Position>;
-        using   set_type = core::  set_t<Position>;
+        using mask_type  = core::mask_t<Position>;
+        using set_type   = core::set_t<Position>;
 
         static constexpr auto bp_squares = (mask_type::squares - mask_type::promotion(core::black_c)).size();
         static constexpr auto wp_squares = (mask_type::squares - mask_type::promotion(core::white_c)).size();
@@ -73,51 +76,51 @@ public:
         std::size_t n_count, b_count, w_count;
         std::size_t bp_count, wp_count, bk_count, wk_count;
         std::size_t wk_radix, bk_radix, wp_radix, bp_radix;
-        std::size_t wk_value, bk_value, wp_value, bp_value;
+        std::size_t wk_value{1}, bk_value, wp_value, bp_value;
         std::size_t m_size, m_legal;
-public:
+
         using position_type = Position;
-        using index_type = std::size_t;
+        using index_type    = std::size_t;
 
         subdivision(std::size_t const b, std::size_t const w, std::size_t const bp, std::size_t const wp)
-        :
-                n_count{b + w},
-                b_count{b},
-                w_count{w},
-                bp_count{bp},
-                wp_count{wp},
-                bk_count{b - bp},
-                wk_count{w - wp},
-                wk_radix{choose(wk_squares, wk_count)},
-                bk_radix{choose(bk_squares, bk_count)},
-                wp_radix{choose(wp_squares, wp_count)},
-                bp_radix{choose(bp_squares, bp_count)},
-                wk_value{1},
-                bk_value{wk_radix * wk_value},
-                wp_value{bk_radix * bk_value},
-                bp_value{wp_radix * wp_value},
-                m_size{bp_radix * bp_value},
-                m_legal{count_legal()}
+                : n_count{b + w}
+                , b_count{b}
+                , w_count{w}
+                , bp_count{bp}
+                , wp_count{wp}
+                , bk_count{b - bp}
+                , wk_count{w - wp}
+                , wk_radix{choose(wk_squares, wk_count)}
+                , bk_radix{choose(bk_squares, bk_count)}
+                , wp_radix{choose(wp_squares, wp_count)}
+                , bp_radix{choose(bp_squares, bp_count)}
+                ,
+
+                bk_value{wk_radix * wk_value}
+                , wp_value{bk_radix * bk_value}
+                , bp_value{wp_radix * wp_value}
+                , m_size{bp_radix * bp_value}
+                , m_legal{count_legal()}
         {}
 
-        auto size() const noexcept
+        [[nodiscard]] auto size() const noexcept
         {
                 return m_size;
         }
 
-        auto legal() const noexcept
+        [[nodiscard]] auto legal() const noexcept
         {
                 return m_legal;
         }
 
-        auto to_string() const
+        [[nodiscard]] auto to_string() const
         {
                 std::stringstream s;
                 s << "db" << n_count << "-" << b_count << w_count << "-" << bp_count << wp_count;
                 return s.str();
         }
 
-        auto index(position_type const& p) const
+        [[nodiscard]] auto index(position_type const& p) const
         {
                 auto const bp = p.pieces(core::black_c, core::pawn_c);
                 auto const wp = p.pieces(core::white_c, core::pawn_c);
@@ -125,9 +128,9 @@ public:
                 auto const wk = p.pieces(core::white_c, core::king_c);
 
                 auto const bp_digit = reverse_colex_rank_combination(bp, bp_ext);
-                auto const wp_digit =         colex_rank_combination(wp, wp_ext);
+                auto const wp_digit = colex_rank_combination(wp, wp_ext);
                 auto const bk_digit = reverse_colex_rank_combination(bk, bk_ext);
-                auto const wk_digit =         colex_rank_combination(wk, wk_ext);
+                auto const wk_digit = colex_rank_combination(wk, wk_ext);
 
                 assert(bp_digit < bp_radix);
                 assert(wp_digit < wp_radix);
@@ -135,25 +138,28 @@ public:
                 assert(wk_digit < wk_radix);
 
                 auto const n =
-                        bp_digit * bp_value +
-                        wp_digit * wp_value +
-                        bk_digit * bk_value +
-                        wk_digit * wk_value
-                ;
+                        (bp_digit * bp_value) +
+                        (wp_digit * wp_value) +
+                        (bk_digit * bk_value) +
+                        (wk_digit * wk_value);
                 assert(wk_value == 1);
                 assert(n < size());
                 return n;
         }
 
-        auto position(index_type n) const
+        [[nodiscard]] auto position(index_type n) const
                 -> std::optional<position_type>
         {
                 assert(n < size());
 
-                auto const bp_digit = n / bp_value; n %= bp_value;
-                auto const wp_digit = n / wp_value; n %= wp_value;
-                auto const bk_digit = n / bk_value; n %= bk_value;
-                auto const wk_digit = n / wk_value; assert(wk_value == 1);
+                auto const bp_digit = n / bp_value;
+                n %= bp_value;
+                auto const wp_digit = n / wp_value;
+                n %= wp_value;
+                auto const bk_digit = n / bk_value;
+                n %= bk_value;
+                auto const wk_digit = n / wk_value;
+                assert(wk_value == 1);
 
                 assert(bp_digit < bp_radix);
                 assert(wp_digit < wp_radix);
@@ -169,42 +175,73 @@ public:
                         return std::nullopt;
                 }
 
-                assert(!core::is_off_board_pieces<board_type>(bp | wp | bk | wk));
-                assert(!core::is_promoted_pawns<board_type>(bp, wp));
+                assert(not core::is_off_board_pieces<board_type>(bp | wp | bk | wk));
+                assert(not core::is_promoted_pawns<board_type>(bp, wp));
                 return position_type(bp, wp, bk, wk);
         }
 
 private:
-        auto count_legal() const
+        [[nodiscard]] auto count_legal() const
         {
-                auto const b0_squares = mask_type::promotion(core::white_c).size();
-                auto const w0_squares = mask_type::promotion(core::black_c).size();
+                auto const b0_squares     = mask_type::promotion(core::white_c).size();
+                auto const w0_squares     = mask_type::promotion(core::black_c).size();
                 auto const center_squares = board_type::squares() - b0_squares - w0_squares;
-                auto n = 0UZ;
+                auto n                    = 0UZ;
                 for (auto b0_count = 0UZ; b0_count <= std::min(b0_squares, bp_count); ++b0_count) {
                         for (auto w0_count = 0UZ; w0_count <= std::min(w0_squares, wp_count); ++w0_count) {
                                 n +=
                                         choose(b0_squares, b0_count) *
                                         choose(w0_squares, w0_count) *
-                                        choose(center_squares                        , bp_count - b0_count) *
+                                        choose(center_squares, bp_count - b0_count) *
                                         choose(center_squares - (bp_count - b0_count), wp_count - w0_count) *
-                                        choose(bk_squares - bp_count - wp_count           , bk_count) *
-                                        choose(wk_squares - bp_count - wp_count - bk_count, wk_count)
-                                ;
+                                        choose(bk_squares - bp_count - wp_count, bk_count) *
+                                        choose(wk_squares - bp_count - wp_count - bk_count, wk_count);
                         }
                 }
                 return n;
         }
 
-        static auto bp_ext(std::size_t n) { return bp_squares - 1 - board_type::numeric0(n);           }
-        static auto wp_ext(std::size_t n) { return board_type::numeric0(n) - (wk_squares - wp_squares); }
-        static auto bk_ext(std::size_t n) { return bk_squares - 1 - board_type::numeric0(n);           }
-        static auto wk_ext(std::size_t n) { return board_type::numeric0(n);                            }
+        static auto bp_ext(std::size_t n)
+        {
+                return bp_squares - 1 - board_type::numeric0(n);
+        }
 
-        static auto bp_dep(std::size_t n) { return board_type::embedding0(bp_squares - 1 - n);           }
-        static auto wp_dep(std::size_t n) { return board_type::embedding0(n + (wk_squares - wp_squares)); }
-        static auto bk_dep(std::size_t n) { return board_type::embedding0(bk_squares - 1 - n);           }
-        static auto wk_dep(std::size_t n) { return board_type::embedding0(n);                            }
+        static auto wp_ext(std::size_t n)
+        {
+                return board_type::numeric0(n) - (wk_squares - wp_squares);
+        }
+
+        static auto bk_ext(std::size_t n)
+        {
+                return bk_squares - 1 - board_type::numeric0(n);
+        }
+
+        static auto wk_ext(std::size_t n)
+        {
+                return board_type::numeric0(n);
+        }
+
+        static auto bp_dep(std::size_t n)
+        {
+                return board_type::embedding0(bp_squares - 1 - n);
+        }
+
+        static auto wp_dep(std::size_t n)
+        {
+                return board_type::embedding0(n + (wk_squares - wp_squares));
+        }
+
+        static auto bk_dep(std::size_t n)
+        {
+                return board_type::embedding0(bk_squares - 1 - n);
+        }
+
+        static auto wk_dep(std::size_t n)
+        {
+                return board_type::embedding0(n);
+        }
 };
 
-}       // namespace dctl::egdb
+} // namespace dctl::egdb
+
+#endif // DCTL_EGDB_INDEX_HPP

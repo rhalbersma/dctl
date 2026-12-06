@@ -1,12 +1,13 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <array>        // array
-#include <cctype>       // tolower, toupper
+#ifndef DCTL_CORE_UI_BASIC_TOKEN_SET_HPP
+#define DCTL_CORE_UI_BASIC_TOKEN_SET_HPP
+
+#include <array>  // array
+#include <cctype> // tolower, toupper
 
 namespace dctl::core {
 
@@ -17,23 +18,22 @@ struct basic_token_set
         static constexpr auto white = White;
         static constexpr auto empty = Empty;
 
-        static constexpr auto color = std::array
-        {
+        static constexpr auto color = std::array{
                 black,
-                white
+                white,
         };
 
-        static inline const auto pawns = std::array
-        {
+        static inline const auto pawns = std::array{
                 static_cast<char>(std::tolower(black)),
-                static_cast<char>(std::tolower(white))
+                static_cast<char>(std::tolower(white)),
         };
 
-        static inline const auto kings = std::array
-        {
-               static_cast<char>(std::toupper(black)),
-               static_cast<char>(std::toupper(white))
+        static inline const auto kings = std::array{
+                static_cast<char>(std::toupper(black)),
+                static_cast<char>(std::toupper(white)),
         };
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
+
+#endif // DCTL_CORE_UI_BASIC_TOKEN_SET_HPP

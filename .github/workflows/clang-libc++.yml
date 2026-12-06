@@ -1,0 +1,28 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Clang libc++
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+  # canary.yml calls this weekly, so the stub stays callable itself.
+  workflow_call:
+
+jobs:
+  # No inputs: this library builds on every rung of the ladder, which is what
+  # the shared workflow defaults to.
+  clang_libcxx:
+    uses: rhalbersma/cpp-ci/.github/workflows/clang-libc++.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0

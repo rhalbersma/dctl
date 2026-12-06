@@ -1,31 +1,33 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/action/basic_action.hpp>    // basic_action
-#include <dctl/core/rules/type_traits.hpp>      // pushsep_v, jumpsep_v, notation_v
-#include <dctl/util/type_traits.hpp>            // board_t, rules_t
-#include <cassert>                              // assert
-#include <ios>                                  // ios_base
-#include <ostream>                              // basic_ostream
-#include <sstream>                              // stringstream
-#include <utility>                              // to_underlying
+#ifndef DCTL_CORE_ACTION_OSTREAM_HPP
+#define DCTL_CORE_ACTION_OSTREAM_HPP
+
+#include <dctl/core/action/basic_action.hpp> // basic_action
+#include <dctl/core/rules/type_traits.hpp>   // pushsep_v, jumpsep_v, notation_v
+#include <dctl/util/type_traits.hpp>         // board_t, rules_t
+#include <cassert>                           // assert
+#include <ios>                               // ios_base
+#include <ostream>                           // basic_ostream
+#include <sstream>                           // stringstream
+#include <stdexcept>                         // runtime_error
+#include <utility>                           // to_underlying
 
 namespace dctl::core {
 
 class setpushsep
 {
         char m_iword;
+
 public:
         explicit setpushsep(char c) noexcept
-        :
-                m_iword{c}
+                : m_iword{c}
         {}
 
-        auto iword() const noexcept
+        [[nodiscard]] auto iword() const noexcept
         {
                 return m_iword;
         }
@@ -37,22 +39,22 @@ public:
         }
 };
 
-inline auto& operator<<(std::ios_base& str, setpushsep const& manip)
+inline auto operator<<(std::ios_base& str, setpushsep const& manip) -> auto&
 {
-        str.iword(manip.index()) = manip.iword();
+        str.iword(dctl::core::setpushsep::index()) = static_cast<unsigned char>(manip.iword());
         return str;
 }
 
 class setjumpsep
 {
         char m_iword;
+
 public:
         explicit setjumpsep(char c) noexcept
-        :
-                m_iword{c}
+                : m_iword{c}
         {}
 
-        auto iword() const noexcept
+        [[nodiscard]] auto iword() const noexcept
         {
                 return m_iword;
         }
@@ -64,9 +66,9 @@ public:
         }
 };
 
-inline auto& operator<<(std::ios_base& str, setjumpsep const& manip)
+inline auto operator<<(std::ios_base& str, setjumpsep const& manip) -> auto&
 {
-        str.iword(manip.index()) = manip.iword();
+        str.iword(dctl::core::setjumpsep::index()) = static_cast<unsigned char>(manip.iword());
         return str;
 }
 
@@ -81,12 +83,11 @@ auto separator(std::ios_base& str, Action const& a)
                         return static_cast<char>(iword);
                 }
                 return jumpsep_v<rules_type>;
-        } else {
-                if (auto const iword = str.iword(setpushsep::index()); iword) {
-                        return static_cast<char>(iword);
-                }
-                return pushsep_v<rules_type>;
         }
+        if (auto const iword = str.iword(setpushsep::index()); iword) {
+                return static_cast<char>(iword);
+        }
+        return pushsep_v<rules_type>;
 }
 
 inline auto setnotation()
@@ -106,7 +107,7 @@ auto getnotation(std::ios_base& str, Action const&)
 }
 
 template<class CharT, class Traits, class Action>
-auto& print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
+auto print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a) -> auto&
 {
         using board_type = board_t<Action>;
         ostr << board_type::algebraic_from_bit(a.from());
@@ -116,7 +117,7 @@ auto& print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
 }
 
 template<class CharT, class Traits, class Action>
-auto& print_numeric(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
+auto print_numeric(std::basic_ostream<CharT, Traits>& ostr, Action const& a) -> auto&
 {
         using board_type = board_t<Action>;
         ostr << board_type::numeric_from_bit(a.from());
@@ -125,7 +126,7 @@ auto& print_numeric(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
         return ostr;
 }
 
-}       // namespace detail
+} // namespace detail
 
 template<class Action>
 auto str_algebraic(Action const& a)
@@ -144,25 +145,30 @@ auto str_numeric(Action const& a)
 }
 
 template<class CharT, class Traits, class Rules, class Board>
-auto& operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_action<Rules, Board> const& a)
+auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_action<Rules, Board> const& a) -> auto&
 {
         switch (detail::getnotation(ostr, a)) {
-        case notation::algebraic: return detail::print_algebraic(ostr, a);
-        case notation::numeric  : return detail::print_numeric(ostr, a);
-        default: throw std::runtime_error("Invalid notation");        
+                case notation::algebraic:
+                        return detail::print_algebraic(ostr, a);
+                case notation::numeric:
+                        return detail::print_numeric(ostr, a);
+                default:
+                        throw std::runtime_error("Invalid notation");
         }
 }
 
-inline auto& algebraic(std::ios_base& str)
+inline auto algebraic(std::ios_base& str) -> auto&
 {
         str.iword(detail::setnotation()) = std::to_underlying(notation::algebraic);
         return str;
 }
 
-inline auto& numeric(std::ios_base& str)
+inline auto numeric(std::ios_base& str) -> auto&
 {
         str.iword(detail::setnotation()) = std::to_underlying(notation::numeric);
         return str;
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
+
+#endif // DCTL_CORE_ACTION_OSTREAM_HPP

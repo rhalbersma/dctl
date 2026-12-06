@@ -1,31 +1,32 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#ifndef DCTL_UTIL_STATISTICS_HPP
+#define DCTL_UTIL_STATISTICS_HPP
+
 #include <boost/accumulators/accumulators.hpp>
-#include <boost/accumulators/statistics/stats.hpp>
-#include <boost/accumulators/statistics/mean.hpp>
-#include <boost/accumulators/statistics/max.hpp>
 #include <boost/accumulators/statistics/count.hpp>
-#include <cstddef>                                      // size_t
+#include <boost/accumulators/statistics/max.hpp>
+#include <boost/accumulators/statistics/mean.hpp>
+#include <boost/accumulators/statistics/stats.hpp>
+#include <cstddef> // size_t
 
 namespace dctl {
 
 class Statistics
 {
 public:
-        using NodeStats = boost::accumulators::accumulator_set<std::size_t, boost::accumulators::stats<boost::accumulators::tag::count> >;
-        using PlyStats = boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::max> >;
+        using NodeStats = boost::accumulators::accumulator_set<std::size_t, boost::accumulators::stats<boost::accumulators::tag::count>>;
+        using PlyStats  = boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::max>>;
 
         // modifiers
 
         void reset()
         {
                 nodes_ = NodeStats();
-                ply_ = PlyStats();
+                ply_   = PlyStats();
         }
 
         void collect(int ply)
@@ -36,12 +37,12 @@ public:
 
         // observers
 
-        NodeStats nodes() const
+        [[nodiscard]] auto nodes() const -> NodeStats
         {
                 return nodes_;
         }
 
-        PlyStats ply() const
+        [[nodiscard]] auto ply() const -> PlyStats
         {
                 return ply_;
         }
@@ -53,4 +54,6 @@ private:
         PlyStats ply_;
 };
 
-}       // namespace dctl
+} // namespace dctl
+
+#endif // DCTL_UTIL_STATISTICS_HPP

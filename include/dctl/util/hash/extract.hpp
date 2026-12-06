@@ -1,16 +1,16 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <cstddef>      // size_t
-#include <limits>       // digits
-#include <type_traits>  // is_integral
+#ifndef DCTL_UTIL_HASH_EXTRACT_HPP
+#define DCTL_UTIL_HASH_EXTRACT_HPP
 
-namespace dctl {
-namespace extract {
+#include <cstddef>     // size_t
+#include <limits>      // digits
+#include <type_traits> // is_integral
+
+namespace dctl::extract {
 
 struct Hash
 {
@@ -35,7 +35,7 @@ struct ActivePlayer
 struct Material
 {
         template<class Key, class Index>
-        auto const& operator()(Key const& key, Index /* index */) const
+        auto operator()(Key const& key, Index /* index */) const -> auto const&
         {
                 return key.material();
         }
@@ -48,7 +48,7 @@ struct UpperBits
         template<class Key, class Index>
         auto operator()(Key const& /* key */, Index index) const
         {
-                static_assert(std::is_integral_v<Index>,       "Bitwise shift only applicable to integral types.");
+                static_assert(std::is_integral_v<Index>, "Bitwise shift only applicable to integral types.");
                 static_assert(std::is_integral_v<result_type>, "Bitwise shift only applicable to integral types.");
                 static_assert(sizeof(result_type) <= sizeof(Index), "Key can!be of larger type than the hash.");
 
@@ -56,5 +56,6 @@ struct UpperBits
         }
 };
 
-}       // namespace extract
-}       // namespace dctl
+} // namespace dctl::extract
+
+#endif // DCTL_UTIL_HASH_EXTRACT_HPP
