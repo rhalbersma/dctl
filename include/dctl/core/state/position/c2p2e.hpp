@@ -6,14 +6,14 @@
 #ifndef DCTL_CORE_STATE_POSITION_C2P2E_HPP
 #define DCTL_CORE_STATE_POSITION_C2P2E_HPP
 
-#include <dctl/core/board/mask.hpp> // basic_mask
-#include <dctl/core/state/color.hpp> // color, black_c, white_c
-#include <dctl/core/state/piece.hpp> // piece,  pawn_c,  king_c, board_, empty_, occup_
+#include <dctl/core/board/mask.hpp>           // basic_mask
+#include <dctl/core/state/color.hpp>          // color, black_c, white_c
+#include <dctl/core/state/piece.hpp>          // piece,  pawn_c,  king_c, board_, empty_, occup_
 #include <dctl/core/state/position/legal.hpp> // is_legal
-#include <dctl/util/type_traits.hpp> // set_t
-#include <array> // array
-#include <cassert> // assert
-#include <utility> // forward, to_underlying
+#include <dctl/util/type_traits.hpp>          // set_t
+#include <array>                              // array
+#include <cassert>                            // assert
+#include <utility>                            // forward, to_underlying
 
 namespace dctl::core::c2p2e {
 
@@ -22,8 +22,8 @@ class position
 {
 public:
         using board_type = Board;
-        using  mask_type = basic_mask<board_type>;
-        using   set_type = set_t<mask_type>;
+        using mask_type  = basic_mask<board_type>;
+        using set_type   = set_t<mask_type>;
 
 private:
         std::array<set_type, std::to_underlying(color::size)> m_color;
@@ -31,23 +31,21 @@ private:
         set_type m_empty;
 
 public:
-        position() = default;
+        position()                                     = default;
         auto operator==(position const&) const -> bool = default;
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns, set_type black_kings, set_type white_kings) noexcept
-        :
-                m_color({black_pawns | black_kings, white_pawns | white_kings}),
-                m_piece({black_pawns | white_pawns, black_kings | white_kings}),
-                m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
+                : m_color({black_pawns | black_kings, white_pawns | white_kings})
+                , m_piece({black_pawns | white_pawns, black_kings | white_kings})
+                , m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
         {
                 assert(is_legal<board_type>(black_pawns, white_pawns, black_kings, white_kings));
         }
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns) noexcept
-        :
-                m_color({black_pawns, white_pawns}),
-                m_piece({black_pawns | white_pawns, {}}),
-                m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
+                : m_color({black_pawns, white_pawns})
+                , m_piece({black_pawns | white_pawns, {}})
+                , m_empty(mask_type::squares ^ (m_color[0] | m_color[1]))
         {
                 assert(is_legal<board_type>(black_pawns, white_pawns));
         }
@@ -117,6 +115,6 @@ public:
         }
 };
 
-}       // namespace dctl::core::c2p2e
+} // namespace dctl::core::c2p2e
 
 #endif // DCTL_CORE_STATE_POSITION_C2P2E_HPP

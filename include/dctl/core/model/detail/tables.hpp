@@ -6,17 +6,17 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_TABLES_HPP
 #define DCTL_CORE_MODEL_DETAIL_TABLES_HPP
 
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/model/detail/index_of.hpp>  // index_of
-#include <dctl/core/model/detail/stride.hpp>    // find_first, advance, next
+#include <dctl/core/board/mask.hpp>            // basic_mask
+#include <dctl/core/model/detail/index_of.hpp> // index_of
+#include <dctl/core/model/detail/stride.hpp>   // find_first, advance, next
 #include <dctl/core/rules/type_traits.hpp>
-#include <dctl/util/type_traits.hpp>            // set_t
-#include <tabula/tuple.hpp>                     // transform_to_array
-#include <array>                                // array
-#include <cassert>                              // assert
-#include <cstddef>                              // size_t
-#include <tuple>                                // tuple_size_v
-#include <type_traits>                          // bool_constant
+#include <dctl/util/type_traits.hpp> // set_t
+#include <tabula/tuple.hpp>          // transform_to_array
+#include <array>                     // array
+#include <cassert>                   // assert
+#include <cstddef>                   // size_t
+#include <tuple>                     // tuple_size_v
+#include <type_traits>               // bool_constant
 
 namespace dctl::core::detail {
 
@@ -24,7 +24,7 @@ template<class Board, class Direction, bool IsLongRanged, bool IncludesFrom, boo
 struct scan
 {
         using mask_type = basic_mask<Board>;
-        using  set_type = set_t<mask_type>;
+        using set_type  = set_t<mask_type>;
 
         constexpr auto operator()(std::size_t from, set_type const& propagator) const
                 -> set_type
@@ -36,7 +36,7 @@ struct scan
                 auto const is_valid = [&](auto sq) {
                         return is_within(sq) and (IncludesEdge or is_within(next<Board, Direction>{}(sq)));
                 };
-                if constexpr ( not IncludesFrom) {
+                if constexpr (not IncludesFrom) {
                         advance<Board, Direction>{}(from);
                 }
                 set_type targets;
@@ -70,6 +70,7 @@ class board_scan_sq_dir
                 }
                 return result;
         }();
+
 public:
         constexpr auto operator()(std::size_t sq, std::size_t index) const noexcept
         {
@@ -91,13 +92,13 @@ class board_scan_dir_sq
                         row_type result;
                         for (auto sq : mask_type::squares) {
                                 result[sq] =
-                                        scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares)
-                                ;
+                                        scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
                         }
                         return result;
                 };
                 return tabula::transform_to_array(Directions{}, table_for);
         }();
+
 public:
         constexpr auto operator()(std::size_t sq, std::size_t index) const noexcept
         {
@@ -152,9 +153,9 @@ constexpr auto king_slide(std::size_t sq, Set const& empty) noexcept
 template<class Rules, class Board, class Direction, class Set>
 constexpr auto king_jump(std::size_t sq, Set const& empty) noexcept
 {
-        return basic_king_jump<Rules, Board>{}(sq, jump_index<Rules, Direction>) - empty;
+        return basic_king_jump<Rules, Board>{}(sq, jump_index<Rules, Direction>)-empty;
 }
 
-}       // namespace dctl::core::detail
+} // namespace dctl::core::detail
 
 #endif // DCTL_CORE_MODEL_DETAIL_TABLES_HPP

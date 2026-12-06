@@ -7,16 +7,16 @@
 #define DCTL_CORE_RULES_TYPE_TRAITS_HPP
 
 #include <dctl/core/board/basic_board.hpp> // basic_board
-#include <dctl/core/board/direction.hpp> // direction, directions_c
-#include <dctl/util/tti.hpp>            // PP_TTI_STATIC_MEMBER
-#include <dctl/util/type_traits.hpp>    // rules_t
-#include <tabula/games/draughts.hpp>    // draughts
-#include <algorithm>                    // min, max
-#include <concepts>                     // same_as
-#include <cstdint> // uint8_t
-#include <tuple>                        // make_tuple
-#include <type_traits>                  // conditional_t, decay_t, false_type, true_type
-#include <utility>                      // forward
+#include <dctl/core/board/direction.hpp>   // direction, directions_c
+#include <dctl/util/tti.hpp>               // PP_TTI_STATIC_MEMBER
+#include <dctl/util/type_traits.hpp>       // rules_t
+#include <tabula/games/draughts.hpp>       // draughts
+#include <algorithm>                       // min, max
+#include <concepts>                        // same_as
+#include <cstdint>                         // uint8_t
+#include <tuple>                           // make_tuple
+#include <type_traits>                     // conditional_t, decay_t, false_type, true_type
+#include <utility>                         // forward
 
 namespace dctl::core {
 
@@ -52,15 +52,17 @@ PP_TTI_STATIC_MEMBER(initial_position_gap, 2)
 
 PP_TTI_STATIC_MEMBER(is_long_ranged_king, false)
 
-struct short_ranged_tag : std::false_type {};
-struct  long_ranged_tag : std:: true_type {};
+struct short_ranged_tag : std::false_type
+{};
+
+struct long_ranged_tag : std::true_type
+{};
 
 template<class Rules>
 using king_range_category_t = std::conditional_t<
         is_long_ranged_king_v<Rules>,
-         long_ranged_tag,
-        short_ranged_tag
->;
+        long_ranged_tag,
+        short_ranged_tag>;
 
 PP_TTI_STATIC_MEMBER(is_land_behind_piece, false)
 PP_TTI_STATIC_MEMBER(is_halt_behind_king, false)
@@ -76,14 +78,14 @@ template<class Rules>
 inline constexpr auto large_jump_v =
         ((is_orthogonal_jumps_v<Rules> and is_backward_pawn_jump_v<Rules>) or
          (is_orthogonal_jumps_v<Rules> and is_reverse_king_jump_v<Rules>) or
-         (is_reverse_king_jump_v<Rules> and is_backward_pawn_jump_v<Rules>)) ? 3 : 4
-;
+         (is_reverse_king_jump_v<Rules> and is_backward_pawn_jump_v<Rules>))
+                ? 3
+                : 4;
 
 template<class Rules>
 inline constexpr auto is_unambiguous_pawn_jump_v =
-        not (is_backward_pawn_jump_v<Rules> or is_passing_promotion_v<Rules> or
-        (is_orthogonal_jumps_v<Rules> and is_reverse_king_jump_v<Rules>))
-;
+        not(is_backward_pawn_jump_v<Rules> or is_passing_promotion_v<Rules> or
+            (is_orthogonal_jumps_v<Rules> and is_reverse_king_jump_v<Rules>));
 
 PP_TTI_STATIC_MEMBER(is_quantity_precedence, false)
 PP_TTI_STATIC_MEMBER(is_contents_precedence, false)
@@ -99,8 +101,7 @@ PP_TTI_STATIC_MEMBER(precedence, trivial_precedence_c)
 template<class Rules>
 inline constexpr auto is_trivial_precedence_v = std::same_as<
         decltype(precedence_v<Rules>),
-        decltype(trivial_precedence_c)
->;
+        decltype(trivial_precedence_c)>;
 
 template<class Action, class Rules = rules_t<Action>, auto Order = precedence_v<Rules>>
 struct precedence
@@ -109,10 +110,8 @@ struct precedence
 
         constexpr auto operator<=>(precedence const& other) const noexcept
         {
-                return
-                        Order(this->m_action) <=>
-                        Order(other.m_action)
-                ;
+                return Order(this->m_action) <=>
+                       Order(other.m_action);
         }
 };
 
@@ -123,8 +122,11 @@ inline constexpr auto to_precedence = [](auto&& action) {
         return precedence{std::forward<decltype(action)>(action)};
 };
 
-struct keep_duplicates_tag : std::false_type {};
-struct drop_duplicates_tag : std:: true_type {};
+struct keep_duplicates_tag : std::false_type
+{};
+
+struct drop_duplicates_tag : std::true_type
+{};
 
 PP_TTI_STATIC_MEMBER(max_same_king_move, 0)
 
@@ -145,21 +147,18 @@ enum class notation : std::uint8_t
 {
         /* zero is reserved */
         algebraic = 1,
-        numeric = 2
+        numeric   = 2
 };
 
 template<class Rules>
 inline constexpr auto notation_v =
-        is_algebraic_notation_v<Rules> ?
-        notation::algebraic :
-        notation::numeric
-;
+        is_algebraic_notation_v<Rules> ? notation::algebraic : notation::numeric;
 
 PP_TTI_STATIC_MEMBER(pawn_move_directions, (directions_c<direction::NE, direction::NW>))
 PP_TTI_STATIC_MEMBER(pawn_jump_directions, (directions_c<direction::NE, direction::NW>))
 PP_TTI_STATIC_MEMBER(king_move_directions, (directions_c<direction::NE, direction::NW, direction::SW, direction::SE>))
 PP_TTI_STATIC_MEMBER(king_jump_directions, (directions_c<direction::NE, direction::NW, direction::SW, direction::SE>))
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_RULES_TYPE_TRAITS_HPP

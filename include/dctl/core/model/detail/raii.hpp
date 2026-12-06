@@ -7,10 +7,10 @@
 #define DCTL_CORE_MODEL_DETAIL_RAII_HPP
 
 #include <dctl/core/rules/type_traits.hpp>
-#include <dctl/core/state/piece.hpp>    // pawn, king
+#include <dctl/core/state/piece.hpp> // pawn, king
 #include <dctl/util/type_traits.hpp> // rules_t
-#include <cassert>                      // assert
-#include <cstddef>                      // size_t
+#include <cassert>                   // assert
+#include <cstddef>                   // size_t
 
 namespace dctl::core::raii {
 
@@ -19,6 +19,7 @@ class lift
 {
         Builder& m_builder;
         std::size_t const m_square;
+
 public:
         constexpr ~lift() noexcept
         {
@@ -26,9 +27,8 @@ public:
         }
 
         constexpr lift(std::size_t const sq, Builder& b)
-        :
-                m_builder{b},
-                m_square{sq}
+                : m_builder{b}
+                , m_square{sq}
         {
                 m_builder.lift(m_square);
         }
@@ -39,6 +39,7 @@ class capture
 {
         Builder& m_builder;
         std::size_t const m_square;
+
 public:
         constexpr ~capture() noexcept
         {
@@ -46,9 +47,8 @@ public:
         }
 
         constexpr capture(std::size_t const sq, Builder& b)
-        :
-                m_builder{b},
-                m_square{sq}
+                : m_builder{b}
+                , m_square{sq}
         {
                 m_builder.capture(m_square);
         }
@@ -58,6 +58,7 @@ template<class Builder>
 class king_targets
 {
         Builder& m_builder;
+
 public:
         ~king_targets() = default;
 
@@ -68,8 +69,7 @@ public:
         }
 
         explicit constexpr king_targets(Builder& b)
-        :
-                m_builder(b)
+                : m_builder(b)
         {
                 if constexpr (is_superior_rank_jump_v<rules_t<Builder>>) {
                         m_builder.toggle_king_targets();
@@ -81,6 +81,7 @@ template<class Builder>
 class promotion
 {
         Builder& m_builder;
+
 public:
         constexpr ~promotion() noexcept
         {
@@ -90,8 +91,7 @@ public:
         }
 
         explicit constexpr promotion(Builder& b) noexcept
-        :
-                m_builder(b)
+                : m_builder(b)
         {
                 assert(m_builder.with() == piece::pawn);
                 assert(m_builder.into() == piece::pawn);
@@ -99,11 +99,11 @@ public:
         }
 };
 
-
 template<class Builder>
 class Visit
 {
         Builder& m_builder;
+
 public:
         constexpr ~Visit()
         {
@@ -111,13 +111,12 @@ public:
         }
 
         constexpr Visit(Builder& b, std::size_t sq)
-        :
-                m_builder(b)
+                : m_builder(b)
         {
                 m_builder.visit(sq);
         }
 };
 
-}       // namespace dctl::core::raii
+} // namespace dctl::core::raii
 
 #endif // DCTL_CORE_MODEL_DETAIL_RAII_HPP

@@ -23,27 +23,29 @@
 #include <dctl/util/type_traits.hpp> // board_t, rules_t
 #include <boost/algorithm/cxx11/iota.hpp>
 #include <cassert> // assert
-#include <chrono> // seconds
+#include <chrono>  // seconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <iterator> // back_inserter
-#include <vector> // vector
-
+#include <vector>   // vector
 
 namespace dctl::algo::search {
 
-template
-<
+template<
         class State,
-        class Objective
->
+        class Objective>
 class Root
 {
         using node_type = node<State, core::basic_action<core::rules_t<State>, core::board_t<State>>>;
+
 public:
         // typdefs
-        enum EntryType { ZW, PV };
+        enum EntryType
+        {
+                ZW,
+                PV
+        };
 
         Root() = default;
 
@@ -92,8 +94,8 @@ private:
                 stopwatch.start_stop();
                 for (auto i = 1; i <= depth; i += ROOT_ID_INCREMENT) {
                         auto const alpha = -infinity();
-                        auto const beta = infinity();
-                        score = pvs<PV>(successor, n, alpha, beta, i, 0, pv);
+                        auto const beta  = infinity();
+                        score            = pvs<PV>(successor, n, alpha, beta, i, 0, pv);
                         insert_pv(successor, n, pv, score);
                         stopwatch.split_reset();
                         report(i, score, stopwatch, successor, n, pv);
@@ -129,14 +131,14 @@ private:
 
                 // alpha < beta implies alpha <= beta - 1,
                 // with the strict inequality if and only if is_pv(NodeType)
-                assert(is_pv(NodeType) == (alpha <  beta - 1));
+                assert(is_pv(NodeType) == (alpha < beta - 1));
 
                 // terminal positions
                 auto const terminal_value = Objective::value(n.state(), successor);
                 if (is_finite(terminal_value)) {
                         if (depth > 0) {
                                 auto const type = Bound::type(terminal_value, alpha, beta);
-                                TT.insert(n, { terminal_value, type, depth, Transposition::no_move() } );
+                                TT.insert(n, {terminal_value, type, depth, Transposition::no_move()});
                                 if (type == Bound::exact) {
                                         refutation.clear();
                                 }
@@ -157,13 +159,13 @@ private:
 
                 // generate moves
                 auto const moves = successor.generate(n.state());
-                assert( not moves.empty());
+                assert(not moves.empty());
 
                 Order move_order;
                 boost::algorithm::iota_n(std::back_inserter(move_order), 0, moves.size()); // generate indices [0, moves.size() - 1]
 
                 // internal iterative deepening (IID)
-                if ( not (TT_entry and TT_entry->has_move())) {
+                if (not(TT_entry and TT_entry->has_move())) {
                         auto const IID_depth = is_pv(NodeType) ? depth - 2 : depth / 2;
                         if (IID_depth > 0) {
                                 pvs<NodeType>(successor, n, alpha, beta, IID_depth, ply, refutation);
@@ -180,8 +182,8 @@ private:
 
                 // search movesa
                 auto const original_alpha = alpha;
-                auto best_value = -infinity();
-                auto best_move = Transposition::no_move();
+                auto best_value           = -infinity();
+                auto best_move            = Transposition::no_move();
                 int value;
 
                 Variation continuation;
@@ -206,13 +208,13 @@ private:
 
                         if (value > best_value) {
                                 best_value = value;
-                                best_move = i;
+                                best_move  = i;
                                 if (best_value >= beta) {
                                         break;
                                 }
                                 if (best_value > alpha) {
                                         alpha = best_value;
-                                        //refutation = make_variation(best_move, continuation);
+                                        // refutation = make_variation(best_move, continuation);
                                         update_variation(refutation, best_move, continuation);
                                 }
                         }
@@ -223,7 +225,7 @@ private:
                 assert(best_move != Transposition::no_move());
 
                 auto const type = Bound::type(best_value, original_alpha, beta);
-                TT.insert(n, { best_value, type, depth, best_move } );
+                TT.insert(n, {best_value, type, depth, best_move});
                 return best_value;
         }
 
@@ -240,10 +242,10 @@ private:
                 std::cout << "info";
 
                 std::cout << " score ";
-                std::cout << std::setw( 3) << std::right << print(value);
+                std::cout << std::setw(3) << std::right << print(value);
 
                 std::cout << " depth ";
-                std::cout << std::setw( 2) << depth;
+                std::cout << std::setw(2) << depth;
                 std::cout << std::setiosflags(std::ios::fixed) << std::setprecision(1);
                 std::cout << "/" << boost::accumulators::mean(statistics_.ply());
                 std::cout << std::setprecision(0);
@@ -267,7 +269,7 @@ private:
 
                 auto const hashfull = 1000 * (static_cast<double>(TT.size()) / static_cast<double>(TT.capacity()));
                 std::cout << " hashfull ";
-                std::cout << std::setw( 4) << std::right << hashfull;
+                std::cout << std::setw(4) << std::right << hashfull;
 
                 std::cout << '\n';
                 print_pv(successor, n, pv);
@@ -290,9 +292,9 @@ private:
 
                 using R = core::rules_t<State>;
                 using B = core::board_t<State>;
-                std::vector<core::basic_action<R,B>> moves;
+                std::vector<core::basic_action<R, B>> moves;
                 successor.generate(n.state(), moves);
-                auto const index = static_cast<std::size_t>(pv[static_cast<std::size_t>(ply)]) % moves.size();
+                auto const index     = static_cast<std::size_t>(pv[static_cast<std::size_t>(ply)]) % moves.size();
                 auto const best_move = moves[index];
                 TT.insert(n, Transposition(value, Bound::exact, depth, static_cast<int>(index)));
 
@@ -311,11 +313,11 @@ private:
 
                 using R = core::rules_t<State>;
                 using B = core::board_t<State>;
-                std::vector<core::basic_action<R,B>> moves;
+                std::vector<core::basic_action<R, B>> moves;
                 successor.generate(n.state(), moves);
                 auto const best_move = moves[static_cast<std::size_t>(pv[static_cast<std::size_t>(ply)]) % moves.size()];
 
-                if ( not (ply % 2)) {
+                if (not(ply % 2)) {
                         std::cout << std::setw(2) << std::right << ((ply / 2) + 1) << ". ";
                 }
                 std::cout << best_move;
@@ -323,8 +325,8 @@ private:
                 std::cout << ((ply % plies_per_line == plies_per_line - 1) ? '\n' : ' ');
 
                 auto q = child(n, best_move);
-                //if (q.same_king_move(!q.to_move()))
-                        //std::cout << "^" << q.same_king_move(!q.to_move());
+                // if (q.same_king_move(!q.to_move()))
+                // std::cout << "^" << q.same_king_move(!q.to_move());
                 print_pv(successor, q, pv, ply + 1);
         }
 
@@ -345,8 +347,7 @@ private:
                 4,
                 hash::EmptyOldMin<hash::Shallowest>,
                 extract::UpperBits,
-                extract::Hash
-        >;
+                extract::Hash>;
 
         TranspositionTable TT;
 
@@ -356,6 +357,5 @@ private:
 };
 
 } // namespace dctl::algo::search
-
 
 #endif // DCTL_ALGO_SEARCH_ROOT_HPP

@@ -9,33 +9,30 @@
 #include <dctl/algo/search/bound.hpp>
 #include <sstream> // stringstream
 
-
 namespace dctl::algo::search {
 
 class Transposition
 {
-         short int      value_ : 16;    // [-32K, +32K]
-         short unsigned type_  :  2;    // 4 types
-         short unsigned depth_ :  7;    // 128 ply
-         short unsigned move_  :  7;    // 128 moves
+        short int value_ : 16;     // [-32K, +32K]
+        short unsigned type_ : 2;  // 4 types
+        short unsigned depth_ : 7; // 128 ply
+        short unsigned move_ : 7;  // 128 moves
 
 public:
         Transposition()
-        :
-                value_{0},
-                type_ {0},
-                depth_{0},
-                move_ {0}
+                : value_{0}
+                , type_{0}
+                , depth_{0}
+                , move_{0}
         {}
 
         static constexpr auto field_bits = 7U;
 
         Transposition(int const v, unsigned const t, int const d, int const m)
-        :
-                value_{static_cast<short>(v)},
-                type_ {static_cast<unsigned short>(t & ((1U << 2) - 1))},
-                depth_{static_cast<unsigned short>(static_cast<unsigned>(d) & ((1U << field_bits) - 1))},
-                move_ {static_cast<unsigned short>(static_cast<unsigned>(m) & ((1U << field_bits) - 1))}
+                : value_{static_cast<short>(v)}
+                , type_{static_cast<unsigned short>(t & ((1U << 2) - 1))}
+                , depth_{static_cast<unsigned short>(static_cast<unsigned>(d) & ((1U << field_bits) - 1))}
+                , move_{static_cast<unsigned short>(static_cast<unsigned>(m) & ((1U << field_bits) - 1))}
         {}
 
         // value
@@ -145,6 +142,5 @@ public:
 };
 
 } // namespace dctl::algo::search
-
 
 #endif // DCTL_ALGO_SEARCH_TRANSPOSITION_HPP

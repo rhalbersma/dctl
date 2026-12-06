@@ -6,10 +6,10 @@
 #ifndef DCTL_CORE_UI_CONTENT_HPP
 #define DCTL_CORE_UI_CONTENT_HPP
 
-#include <dctl/core/state/color.hpp>    // black_c, white_c
-#include <dctl/core/state/piece.hpp>    // king_c
-#include <cstddef>                      // size_t
-#include <utility>                      // to_underlying
+#include <dctl/core/state/color.hpp> // black_c, white_c
+#include <dctl/core/state/piece.hpp> // king_c
+#include <cstddef>                   // size_t
+#include <utility>                   // to_underlying
 
 namespace dctl::core {
 
@@ -31,6 +31,6 @@ constexpr auto content(Position const& p, std::size_t const n) noexcept
         return Token::empty;
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_UI_CONTENT_HPP

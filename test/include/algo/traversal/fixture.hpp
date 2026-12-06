@@ -18,6 +18,6 @@ void test(auto const& state, auto const& node_counts, auto const& model)
         }
 }
 
-}       // namespace dctl::algo::traversal
+} // namespace dctl::algo::traversal
 
 #endif // ALGO_TRAVERSAL_FIXTURE_HPP

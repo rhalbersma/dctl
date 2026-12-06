@@ -6,8 +6,6 @@
 #ifndef DCTL_UTIL_UNITS_HPP
 #define DCTL_UTIL_UNITS_HPP
 
-
-
 namespace dctl::inline literals::inline iec_literals {
 
 inline constexpr auto kibi_bits = 10U;
@@ -28,7 +26,5 @@ constexpr auto operator""_GiB(unsigned long long n) noexcept
 }
 
 } // namespace dctl::inline literals::inline iec_literals
-
-
 
 #endif // DCTL_UTIL_UNITS_HPP

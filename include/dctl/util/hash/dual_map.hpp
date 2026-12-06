@@ -9,33 +9,30 @@
 #include <dctl/util/hash/extract.hpp>
 #include <dctl/util/hash/map.hpp>
 #include <dctl/util/hash/replace.hpp>
-#include <array> // array
+#include <array>   // array
 #include <cstddef> // size_t
-
 
 namespace dctl::hash {
 
-template
-<
+template<
         class Key,
         class T,
         std::size_t N,
         class Tag,
-        class Parity = extract::ActivePlayer,
-        class Container = set_associative_cache<Key, T, N, EmptyOldMin<Smallest>, Tag>
->
+        class Parity    = extract::ActivePlayer,
+        class Container = set_associative_cache<Key, T, N, EmptyOldMin<Smallest>, Tag>>
 struct dual_set_associative_cache
 {
 private:
-        using map_type = Container;
-        using size_type = map_type::size_type;
-        using iterator = map_type::iterator;
-        using const_iterator = map_type::const_iterator;
-        using mapped_pointer = map_type::mapped_pointer;
+        using map_type             = Container;
+        using size_type            = map_type::size_type;
+        using iterator             = map_type::iterator;
+        using const_iterator       = map_type::const_iterator;
+        using mapped_pointer       = map_type::mapped_pointer;
         using const_mapped_pointer = map_type::const_mapped_pointer;
 
-
         std::array<map_type, 2> map_;
+
 public:
         explicit dual_set_associative_cache(size_type sz)
         {
@@ -102,6 +99,5 @@ public:
 };
 
 } // namespace dctl::hash
-
 
 #endif // DCTL_UTIL_HASH_DUAL_MAP_HPP

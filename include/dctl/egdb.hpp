@@ -9,7 +9,7 @@
 #include <dctl/egdb/binomial.hpp> // IWYU pragma: export
 // #include <dctl/egdb/build.hpp>
 #include <dctl/egdb/database.hpp> // IWYU pragma: export
-#include <dctl/egdb/divide.hpp> // IWYU pragma: export
-#include <dctl/egdb/index.hpp> // IWYU pragma: export
+#include <dctl/egdb/divide.hpp>   // IWYU pragma: export
+#include <dctl/egdb/index.hpp>    // IWYU pragma: export
 
 #endif // DCTL_EGDB_HPP

@@ -7,101 +7,85 @@
 #define DCTL_ALGO_SEARCH_SCORE_HPP
 
 #include <dctl/algo/search/ply.hpp>
-#include <climits>                      // SHRT_MAX
-#include <sstream>                      // stringstream
-#include <string>                       // string
-
+#include <climits> // SHRT_MAX
+#include <sstream> // stringstream
+#include <string>  // string
 
 namespace dctl::algo::search {
 
 // observers
-inline
-auto infinity() -> int
+inline auto infinity() -> int
 {
         return SHRT_MAX;
 }
 
-inline
-auto loss_min() -> int
+inline auto loss_min() -> int
 {
         return -(infinity() - 1);
 }
 
-inline
-auto loss_max() -> int
+inline auto loss_max() -> int
 {
         return loss_min() + MAX_MATE_MOVES;
 }
 
-inline
-auto win_min() -> int
+inline auto win_min() -> int
 {
         return -loss_min();
 }
 
-inline
-auto win_max() -> int
+inline auto win_max() -> int
 {
         return -loss_max();
 }
 
-inline
-auto loss_value(int ply) -> int
+inline auto loss_value(int ply) -> int
 {
         return loss_min() + ply;
 }
 
-inline
-auto win_value(int ply) -> int
+inline auto win_value(int ply) -> int
 {
         return win_min() - ply;
 }
 
-inline
-auto loss_ply(int value) -> int
+inline auto loss_ply(int value) -> int
 {
         return value - loss_min();
 }
 
-inline
-auto win_ply(int value) -> int
+inline auto win_ply(int value) -> int
 {
         return win_min() - value;
 }
 
-inline
-auto draw_value() -> int
+inline auto draw_value() -> int
 {
         return 0;
 }
 
 // predicates
-inline
-auto is_finite(int value) -> bool
+inline auto is_finite(int value) -> bool
 {
         return -infinity() < value and value < infinity();
 }
 
-inline
-auto is_infinite(int value) -> bool
+inline auto is_infinite(int value) -> bool
 {
         return not is_finite(value);
 }
 
-inline
-auto is_loss(int value) -> bool
+inline auto is_loss(int value) -> bool
 {
         return loss_min() <= value and value < loss_max();
 }
 
-inline
-auto is_win(int value) -> bool
+inline auto is_win(int value) -> bool
 {
         return win_max() < value and value <= win_min();
 }
 
-inline
-auto is_mate(int value) -> bool
+inline auto is_mate(int value) -> bool
 {
         return is_loss(value) or is_win(value);
 }
@@ -109,21 +93,18 @@ auto is_mate(int value) -> bool
 // modifiers
 
 // loss and win values are "stretched" one step towards the edges of the [-INF, +INF] interval
-inline
-auto stretch(int value) -> int
+inline auto stretch(int value) -> int
 {
         return value - static_cast<int>(is_loss(value)) + static_cast<int>(is_win(value));
 }
 
 // loss and win values are "squeezed" one step towards the center of the [-INF, +INF] interval
-inline
-auto squeeze(int value) -> int
+inline auto squeeze(int value) -> int
 {
         return value + static_cast<int>(is_loss(value)) - static_cast<int>(is_win(value));
 }
 
-inline
-auto print(int value) -> std::string
+inline auto print(int value) -> std::string
 {
         std::stringstream sstr;
 
@@ -141,6 +122,5 @@ auto print(int value) -> std::string
 }
 
 } // namespace dctl::algo::search
-
 
 #endif // DCTL_ALGO_SEARCH_SCORE_HPP

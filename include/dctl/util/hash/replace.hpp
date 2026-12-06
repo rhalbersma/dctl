@@ -6,10 +6,9 @@
 #ifndef DCTL_UTIL_HASH_REPLACE_HPP
 #define DCTL_UTIL_HASH_REPLACE_HPP
 
-#include <algorithm>    // min_element
-#include <concepts>     // same_as
-#include <iterator>     // iterator_traits
-
+#include <algorithm> // min_element
+#include <concepts>  // same_as
+#include <iterator>  // iterator_traits
 
 namespace dctl::hash {
 
@@ -37,7 +36,7 @@ struct EmptyOldMin
 
                 // 2) replace the minimal entry with respect to the Predicate
                 auto it = std::min_element(first, last, Predicate());
-                *it = value;
+                *it     = value;
                 return false;
         }
 };
@@ -61,6 +60,5 @@ struct Smallest
 };
 
 } // namespace dctl::hash
-
 
 #endif // DCTL_UTIL_HASH_REPLACE_HPP

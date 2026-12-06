@@ -3,12 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board.hpp>          // international
-#include <dctl/core/rules.hpp>          // international
+#include <dctl/core/board.hpp>              // international
+#include <dctl/core/rules.hpp>              // international
 #include <dctl/core/ui/basic_token_set.hpp> // basic_token_set
-#include <dctl/core/ui/dxp.hpp>         // read
-#include <dctl/core/ui/pdn.hpp>         // read, write
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
+#include <dctl/core/ui/dxp.hpp>             // read
+#include <dctl/core/ui/pdn.hpp>             // read, write
+#include <boost/test/unit_test.hpp>         // BOOST_AUTO_TEST_SUITE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 
 namespace {
 
@@ -50,4 +50,4 @@ BOOST_AUTO_TEST_CASE(WiegerWesselink)
 
 BOOST_AUTO_TEST_SUITE_END()
 
-}       // namespace
+} // namespace

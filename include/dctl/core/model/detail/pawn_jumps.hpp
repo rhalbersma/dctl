@@ -6,17 +6,17 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP
 
-#include <dctl/core/board/direction.hpp> // direction_c, reverse
-#include <dctl/core/board/mask.hpp> // basic_mask
-#include <dctl/core/model/detail/king_jumps.hpp> // promote_en_passant
+#include <dctl/core/board/direction.hpp>          // direction_c, reverse
+#include <dctl/core/board/mask.hpp>               // basic_mask
+#include <dctl/core/model/detail/king_jumps.hpp>  // promote_en_passant
 #include <dctl/core/model/detail/orientation.hpp> // oriented
-#include <dctl/core/model/detail/pattern.hpp> // jump_from, jump_targets
-#include <dctl/core/model/detail/raii.hpp> // capture, lift
-#include <dctl/core/model/detail/stride.hpp> // next, prev
-#include <dctl/core/rules/type_traits.hpp> // is_superior_rank_jump_t, is_promotion_en_passant_t
-#include <dctl/core/state/color.hpp> // color, color_
-#include <dctl/core/state/piece.hpp> // pawn_, king_
-#include <dctl/util/type_traits.hpp> // action_t, board_t, rules_t, set_t
+#include <dctl/core/model/detail/pattern.hpp>     // jump_from, jump_targets
+#include <dctl/core/model/detail/raii.hpp>        // capture, lift
+#include <dctl/core/model/detail/stride.hpp>      // next, prev
+#include <dctl/core/rules/type_traits.hpp>        // is_superior_rank_jump_t, is_promotion_en_passant_t
+#include <dctl/core/state/color.hpp>              // color, color_
+#include <dctl/core/state/piece.hpp>              // pawn_, king_
+#include <dctl/util/type_traits.hpp>              // action_t, board_t, rules_t, set_t
 #include <tabula/tuple.hpp>
 #include <cassert> // assert
 #include <cstddef> // size_t
@@ -31,8 +31,8 @@ class pawn_jumps<Rules, Board, color_<Side>>
 {
         using rules_type = Rules;
         using board_type = Board;
-        using  mask_type = basic_mask<board_type>;
-        using   set_type = set_t<mask_type>;
+        using mask_type  = basic_mask<board_type>;
+        using set_type   = set_t<mask_type>;
         using king_jumps = detail::king_jumps<rules_type, board_type, color_<Side>>;
 
         static constexpr auto pawn_jump_directions = tabula::transform(pawn_jump_directions_v<rules_type>, [](auto dir) {
@@ -59,6 +59,7 @@ public:
                         }
                 });
         }
+
 private:
         template<class Direction>
         static constexpr auto capture(std::size_t sq, auto& builder)
@@ -71,12 +72,16 @@ private:
                                 if (not king_jumps::template next_target_passing_promotion<Direction>(sq, builder)) {
                                         builder.finalize(sq, piece::king);
                                 }
-                        } else  {
-                                if (next_target<Direction>(sq, builder)) { return; }
+                        } else {
+                                if (next_target<Direction>(sq, builder)) {
+                                        return;
+                                }
                                 builder.finalize(sq, piece::pawn);
                         }
                 } else {
-                        if (next_target<Direction>(sq, builder)) { return; }
+                        if (next_target<Direction>(sq, builder)) {
+                                return;
+                        }
                         builder.finalize(sq, mask_type::promotion(Side).contains(sq) ? piece::king : piece::pawn);
                 }
         }
@@ -90,13 +95,15 @@ private:
 
                 return tabula::any_of_all(tabula::remove_if(pawn_jump_directions, is_reverse), [&](auto dir) {
                         using direction_t = decltype(dir);
-                        if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) { return false; }
+                        if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) {
+                                return false;
+                        }
                         capture<direction_t>(next<board_type, direction_t, 2>{}(sq), builder);
                         return true;
                 });
         }
 };
 
-}       // namespace dctl::core::detail
+} // namespace dctl::core::detail
 
 #endif // DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP

@@ -6,10 +6,9 @@
 #ifndef DCTL_UTIL_ZOBRIST_ACCUMULATE_HPP
 #define DCTL_UTIL_ZOBRIST_ACCUMULATE_HPP
 
-#include <array>        // array
-#include <cstddef>      // size_t
-#include <numeric>      // accumulate
-
+#include <array>   // array
+#include <cstddef> // size_t
+#include <numeric> // accumulate
 
 namespace dctl::zobrist {
 
@@ -22,6 +21,5 @@ auto hash_xor_accumulate(std::array<T, N> const& arr, SinglePassRange const& rng
 }
 
 } // namespace dctl::zobrist
-
 
 #endif // DCTL_UTIL_ZOBRIST_ACCUMULATE_HPP

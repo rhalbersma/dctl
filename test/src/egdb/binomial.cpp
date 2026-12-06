@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/egdb/binomial.hpp>       // choose
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
+#include <dctl/egdb/binomial.hpp>   // choose
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 
 namespace {
 
@@ -49,10 +49,10 @@ BOOST_AUTO_TEST_CASE(CoefficientsSatisfyNewtonTheorem)
 BOOST_AUTO_TEST_CASE(SmallCoefficientsAreTrivial)
 {
         for (auto n = 1UZ; n <= N; ++n) {
-                BOOST_CHECK_EQUAL(choose(n, 0    ), 1);
-                BOOST_CHECK_EQUAL(choose(n, 1    ), n);
+                BOOST_CHECK_EQUAL(choose(n, 0), 1);
+                BOOST_CHECK_EQUAL(choose(n, 1), n);
                 BOOST_CHECK_EQUAL(choose(n, n - 1), n);
-                BOOST_CHECK_EQUAL(choose(n, n    ), 1);
+                BOOST_CHECK_EQUAL(choose(n, n), 1);
                 BOOST_CHECK_EQUAL(choose(n, n + 1), 0);
         }
 }
@@ -68,4 +68,4 @@ BOOST_AUTO_TEST_CASE(LargeCoefficientsMatchWolframAlpha)
 
 BOOST_AUTO_TEST_SUITE_END()
 
-}       // namespace
+} // namespace

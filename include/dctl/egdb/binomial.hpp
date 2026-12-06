@@ -6,12 +6,12 @@
 #ifndef DCTL_EGDB_BINOMIAL_HPP
 #define DCTL_EGDB_BINOMIAL_HPP
 
-#include <algorithm>    // min
-#include <array>        // array
-#include <cassert>      // assert
-#include <cstddef>      // size_t
-#include <type_traits>  // is_integral
-#include <utility>      // unreachable
+#include <algorithm>   // min
+#include <array>       // array
+#include <cassert>     // assert
+#include <cstddef>     // size_t
+#include <type_traits> // is_integral
+#include <utility>     // unreachable
 
 namespace dctl::egdb {
 namespace detail {
@@ -24,7 +24,7 @@ class binomial
         static_assert(std::is_integral_v<IntegralType>);
 
         // https://en.wikipedia.org/wiki/Pascal's_triangle
-        using triangle_type = std::array<std::array<IntegralType, K + 1>, N + 1>;
+        using triangle_type                   = std::array<std::array<IntegralType, K + 1>, N + 1>;
         static constexpr auto pascal_triangle = [] -> triangle_type {
                 auto choose = triangle_type{};
 
@@ -94,7 +94,7 @@ public:
         }
 };
 
-}       // namespace detail
+} // namespace detail
 
 inline constexpr auto chess_squares  = 64UZ;
 inline constexpr auto xiangqi_points = 90UZ;
@@ -110,6 +110,6 @@ constexpr auto choose(std::size_t const n, std::size_t const k) // Throws: Nothi
         return detail::binomial<N, K, std::size_t>::coefficient(n, k);
 }
 
-}       // namespace dctl::egdb
+} // namespace dctl::egdb
 
 #endif // DCTL_EGDB_BINOMIAL_HPP

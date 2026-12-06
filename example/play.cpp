@@ -29,7 +29,7 @@ auto main() -> int
                 auto const state = game.top();
                 std::cout << diag << state;
                 std::cout << fen << state;
-                //std::cout << "[" << p.reversible_actions() << "]\n";
+                // std::cout << "[" << p.reversible_actions() << "]\n";
 
                 auto actions = dctl::core::basic_model<dctl::core::drop_duplicates_tag, std::integral_constant<bool, false>>::generate(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
@@ -62,7 +62,7 @@ auto main() -> int
                                 }
                         } else {
                                 std::stringstream sstr(input);
-                                if (not (sstr >> choice)) {
+                                if (not(sstr >> choice)) {
                                         if (input.empty()) {
                                                 choice = 0;
                                         } else if (input == "s") {

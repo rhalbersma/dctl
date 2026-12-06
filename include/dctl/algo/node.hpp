@@ -8,7 +8,7 @@
 
 #include <cassert> // assert
 #include <cstdint> // uint64_t
-#include <tuple> // tie
+#include <tuple>   // tie
 
 namespace dctl::algo {
 
@@ -17,43 +17,40 @@ class node
 {
         constexpr auto is_root() const noexcept
         {
-                return
-                        m_parent == nullptr and
-                        m_action == nullptr
-                ;
+                return m_parent == nullptr and
+                       m_action == nullptr;
         }
 
         constexpr auto is_child() const noexcept
         {
-                return
-                        m_parent and
-                        m_action and
-                        m_state == result(m_parent->m_state, *m_action)
-                ;
+                return m_parent and
+                       m_action and
+                       m_state == result(m_parent->m_state, *m_action);
         }
 
         State m_state;
-        node const* m_parent = nullptr;
+        node const* m_parent   = nullptr;
         Action const* m_action = nullptr;
-        int m_cost {};
+        int m_cost{};
         uint64_t m_hash{};
+
 public:
-        using state_type = State;
+        using state_type  = State;
         using action_type = Action;
 
         explicit constexpr node(State const& s) noexcept
-        :       m_state{s}
-               
+                : m_state{s}
+
         {
                 assert(is_root());
         }
 
         constexpr node(node const& n, Action const& a) noexcept
-        :       m_state{result(n.m_state, a)}
-        ,       m_parent{&n}
-        ,       m_action{&a}
-        ,       m_cost{n.m_cost + 1}
-               
+                : m_state{result(n.m_state, a)}
+                , m_parent{&n}
+                , m_action{&a}
+                , m_cost{n.m_cost + 1}
+
         {
                 assert(is_child());
         }
@@ -68,9 +65,20 @@ public:
                 return this->tied() <=> other.tied();
         }
 
-        constexpr auto state() const noexcept -> auto const& { return m_state; }
-        auto cost() const { return m_cost; }
-        auto hash() const { return 0ULL; }// m_hash; }
+        constexpr auto state() const noexcept -> auto const&
+        {
+                return m_state;
+        }
+
+        auto cost() const
+        {
+                return m_cost;
+        }
+
+        auto hash() const
+        {
+                return 0ULL;
+        } // m_hash; }
 
         constexpr auto tied() const
         {
@@ -161,6 +169,6 @@ public:
 
 std::unordered_set<wrap, acme::identity_hash>;
 */
-}       // namespace dctl::algo
+} // namespace dctl::algo
 
 #endif // DCTL_ALGO_NODE_HPP

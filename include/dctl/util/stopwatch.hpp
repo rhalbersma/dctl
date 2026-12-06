@@ -6,10 +6,9 @@
 #ifndef DCTL_UTIL_STOPWATCH_HPP
 #define DCTL_UTIL_STOPWATCH_HPP
 
-#include <cassert>      // assert
-#include <chrono>       // duration_cast, steady_clock, milliseconds
-#include <vector>       // vector
-
+#include <cassert> // assert
+#include <chrono>  // duration_cast, steady_clock, milliseconds
+#include <vector>  // vector
 
 namespace dctl::util {
 
@@ -23,10 +22,8 @@ class Stopwatch
 
         [[nodiscard]] auto invariant() const noexcept -> bool
         {
-                return
-                        ( not splits.empty()     or not is_running) and
-                        (    splits.size() != 1 or     is_running)
-                ;
+                return (not splits.empty() or not is_running) and
+                       (splits.size() != 1 or is_running);
         }
 
 public:
@@ -37,7 +34,7 @@ public:
 
         void start_stop()
         {
-                if ( not is_running) {
+                if (not is_running) {
                         start();
                 } else {
                         stop();
@@ -58,11 +55,7 @@ public:
         [[nodiscard]] auto elapsed_time() const noexcept -> units
         {
                 using namespace std::chrono;
-                return
-                        is_running ?
-                        duration_cast<units>(clock::now() - splits.front()) :
-                        split_time()
-                ;
+                return is_running ? duration_cast<units>(clock::now() - splits.front()) : split_time();
         }
 
         [[nodiscard]] auto split_time() const noexcept -> units
@@ -70,9 +63,12 @@ public:
                 using namespace std::chrono;
                 auto const N = splits.size();
                 switch (N) {
-                case 0: return units::zero();
-                case 1: return duration_cast<units>(clock::now()  - splits.front());
-                default: return duration_cast<units>(splits.back() - splits.front());
+                        case 0:
+                                return units::zero();
+                        case 1:
+                                return duration_cast<units>(clock::now() - splits.front());
+                        default:
+                                return duration_cast<units>(splits.back() - splits.front());
                 }
         }
 
@@ -81,16 +77,19 @@ public:
                 using namespace std::chrono;
                 auto const N = splits.size();
                 switch (N) {
-                case 0: return units::zero();
-                case 1: return duration_cast<units>(clock::now()  - splits[N - 1]);
-                default: return duration_cast<units>(splits[N - 1] - splits[N - 2]);
+                        case 0:
+                                return units::zero();
+                        case 1:
+                                return duration_cast<units>(clock::now() - splits[N - 1]);
+                        default:
+                                return duration_cast<units>(splits[N - 1] - splits[N - 2]);
                 }
         }
 
 private:
         void start()
         {
-                assert( not is_running);
+                assert(not is_running);
                 is_running = true;
                 split();
         }
@@ -110,12 +109,11 @@ private:
 
         void reset()
         {
-                assert( not is_running);
+                assert(not is_running);
                 splits.clear();
         }
 };
 
 } // namespace dctl::util
-
 
 #endif // DCTL_UTIL_STOPWATCH_HPP

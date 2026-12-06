@@ -6,15 +6,15 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_PAWN_MOVES_HPP
 #define DCTL_CORE_MODEL_DETAIL_PAWN_MOVES_HPP
 
-#include <dctl/core/board/direction.hpp>        // direction_c, reverse
-#include <dctl/core/board/mask.hpp>             // basic_mask
+#include <dctl/core/board/direction.hpp>          // direction_c, reverse
+#include <dctl/core/board/mask.hpp>               // basic_mask
 #include <dctl/core/model/detail/orientation.hpp> // oriented
-#include <dctl/core/model/detail/pattern.hpp>   // move_dest
-#include <dctl/core/model/detail/stride.hpp> // prev
-#include <dctl/core/rules/type_traits.hpp>      // pawn_move_directions_v
-#include <dctl/core/state/color.hpp>            // color, color_
-#include <dctl/util/type_traits.hpp> // set_t
-#include <tabula/tuple.hpp>                     // accumulate, any_of, for_each
+#include <dctl/core/model/detail/pattern.hpp>     // move_dest
+#include <dctl/core/model/detail/stride.hpp>      // prev
+#include <dctl/core/rules/type_traits.hpp>        // pawn_move_directions_v
+#include <dctl/core/state/color.hpp>              // color, color_
+#include <dctl/util/type_traits.hpp>              // set_t
+#include <tabula/tuple.hpp>                       // accumulate, any_of, for_each
 
 namespace dctl::core::detail {
 
@@ -25,11 +25,12 @@ template<class Rules, class Board, color Side, class ReverseGenerator>
 class pawn_moves<Rules, Board, color_<Side>, ReverseGenerator>
 {
         using mask_type = basic_mask<Board>;
-        using  set_type = set_t<mask_type>;
+        using set_type  = set_t<mask_type>;
 
         static constexpr auto pawn_move_directions = tabula::transform(pawn_move_directions_v<Rules>, [](auto dir) {
                 return direction_c<oriented<(Side == color::black) != ReverseGenerator::value>(dir)>{};
         });
+
 public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& empty) noexcept
         {
@@ -58,6 +59,6 @@ public:
         }
 };
 
-}       // namespace dctl::core::detail
+} // namespace dctl::core::detail
 
 #endif // DCTL_CORE_MODEL_DETAIL_PAWN_MOVES_HPP

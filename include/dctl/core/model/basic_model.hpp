@@ -13,20 +13,20 @@
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/color.hpp> // black, white
 #include <dctl/util/type_traits.hpp> // value_t
-#include <cassert> // assert
-#include <type_traits> // false_type
+#include <cassert>                   // assert
+#include <type_traits>               // false_type
 
 namespace dctl::core {
 
-template
-<
+template<
         class DuplicatesPolicy = drop_duplicates_tag,
-        class ReverseGenerator = std::false_type
->
+        class ReverseGenerator = std::false_type>
 class basic_model
 {
-        template<class Color> using jumps = detail::jumps<Color, DuplicatesPolicy>;
-        template<class Color> using moves = detail::moves<Color, ReverseGenerator>;
+        template<class Color>
+        using jumps = detail::jumps<Color, DuplicatesPolicy>;
+        template<class Color>
+        using moves = detail::moves<Color, ReverseGenerator>;
 
         template<class Color>
         static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]])
@@ -56,8 +56,8 @@ public:
         {
                 if (auto const num_jumps = jumps<Color>::count(state); num_jumps != 0) {
                         return num_jumps;
-                }                         return moves<Color>::count(state);
-               
+                }
+                return moves<Color>::count(state);
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
@@ -96,6 +96,6 @@ public:
 inline constexpr auto keep_duplicates_gen = basic_model<keep_duplicates_tag>();
 inline constexpr auto drop_duplicates_gen = basic_model<drop_duplicates_tag>();
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_MODEL_BASIC_MODEL_HPP

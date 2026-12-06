@@ -10,11 +10,11 @@
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/util/type_traits.hpp> // board_t, rules_t, set_t, value_t
-#include <algorithm> // none_of
-#include <cassert> // assert
-#include <compare> // is_eq, is_gt, is_lt
-#include <concepts> // same_as
-#include <cstddef> // size_t
+#include <algorithm>                 // none_of
+#include <cassert>                   // assert
+#include <compare>                   // is_eq, is_gt, is_lt
+#include <concepts>                  // same_as
+#include <cstddef>                   // size_t
 
 namespace dctl::core::detail {
 
@@ -25,13 +25,13 @@ template<color Side, class DuplicatesPolicy, class State, class SequenceContaine
 class builder<color_<Side>, DuplicatesPolicy, State, SequenceContainer>
 {
 public:
-        using to_move_ = color_<Side>;
+        using to_move_                  = color_<Side>;
         static constexpr auto to_move_c = color_c<Side>;
-        using action_type = value_t<SequenceContainer>;
-        using  board_type = board_t<State>;
-        using  rules_type = rules_t<State>;
-        using   mask_type =  mask_t<State>;
-        using    set_type =   set_t<mask_type>;
+        using action_type               = value_t<SequenceContainer>;
+        using board_type                = board_t<State>;
+        using rules_type                = rules_t<State>;
+        using mask_type                 = mask_t<State>;
+        using set_type                  = set_t<mask_type>;
 
 private:
         State const& m_state;
@@ -42,11 +42,10 @@ private:
 
 public:
         constexpr builder(State const& s, SequenceContainer& actions)
-        :
-                m_state{s},
-                m_initial_targets(m_state.pieces(not to_move_c)),
-                m_empty(m_state.pieces(empty_c)),
-                m_actions{actions}
+                : m_state{s}
+                , m_initial_targets(m_state.pieces(not to_move_c))
+                , m_empty(m_state.pieces(empty_c))
+                , m_actions{actions}
         {}
 
         constexpr auto toggle_king_targets() noexcept
@@ -212,6 +211,6 @@ private:
         }
 };
 
-}       // namespace dctl::core::detail
+} // namespace dctl::core::detail
 
 #endif // DCTL_CORE_MODEL_DETAIL_BUILDER_HPP

@@ -6,14 +6,13 @@
 #ifndef DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP
 #define DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP
 
-#include <cstdint>      // uint64_t
-
+#include <cstdint> // uint64_t
 
 namespace dctl::algo::traversal {
 
 class Transposition
 {
-        static constexpr auto node_bits = 59;
+        static constexpr auto node_bits  = 59;
         static constexpr auto depth_bits = 5;
 
         uint64_t nodes_ : node_bits;  // 5.8e17 nodes
@@ -21,15 +20,13 @@ class Transposition
 
 public:
         constexpr Transposition() noexcept
-        :
-                nodes_{0},
-                depth_{0}
+                : nodes_{0}
+                , depth_{0}
         {}
 
         constexpr Transposition(uint64_t const n, uint64_t const d) noexcept
-        :
-                nodes_{n & ((1ULL << node_bits) - 1)},
-                depth_{d & ((1ULL << depth_bits) - 1)}
+                : nodes_{n & ((1ULL << node_bits) - 1)}
+                , depth_{d & ((1ULL << depth_bits) - 1)}
         {}
 
         [[nodiscard]] constexpr auto nodes() const noexcept
@@ -44,6 +41,5 @@ public:
 };
 
 } // namespace dctl::algo::traversal
-
 
 #endif // DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP

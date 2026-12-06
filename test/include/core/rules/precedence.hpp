@@ -6,8 +6,8 @@
 #ifndef CORE_RULES_PRECEDENCE_HPP
 #define CORE_RULES_PRECEDENCE_HPP
 
-#include <algorithm>    // adjacent_find
-#include <functional>   // greater_equal
+#include <algorithm>  // adjacent_find
+#include <functional> // greater_equal
 
 namespace dctl::core {
 
@@ -16,6 +16,6 @@ constexpr auto is_strictly_sorted(auto const& rng) noexcept
         return std::ranges::adjacent_find(rng, std::greater_equal()) == rng.end();
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // CORE_RULES_PRECEDENCE_HPP

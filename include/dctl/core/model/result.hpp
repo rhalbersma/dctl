@@ -12,9 +12,11 @@ template<class State>
 [[nodiscard]] constexpr auto result(State const& state, auto const& action) noexcept
         -> State
 {
-        auto nrv(state); nrv.make(action); return nrv;
+        auto nrv(state);
+        nrv.make(action);
+        return nrv;
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_MODEL_RESULT_HPP

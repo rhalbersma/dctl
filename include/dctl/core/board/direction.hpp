@@ -6,17 +6,24 @@
 #ifndef DCTL_CORE_BOARD_DIRECTION_HPP
 #define DCTL_CORE_BOARD_DIRECTION_HPP
 
-#include <cstdint>              // uint8_t
-#include <tuple>                // tuple
-#include <type_traits>          // integral_constant
-#include <utility>              // to_underlying
+#include <cstdint>     // uint8_t
+#include <tuple>       // tuple
+#include <type_traits> // integral_constant
+#include <utility>     // to_underlying
 
 namespace dctl::core {
 
 // The compass points of a chequered board, numbered as tabula's compass numbers its directions.
 enum class direction : std::uint8_t
 {
-        N, NE, E, SE, S, SW, W, NW
+        N,
+        NE,
+        E,
+        SE,
+        S,
+        SW,
+        W,
+        NW
 };
 
 template<direction Direction>
@@ -32,6 +39,6 @@ inline constexpr auto directions_c = std::tuple<direction_c<Directions>...>{}; /
         return static_cast<direction>((std::to_underlying(d) + (num_directions / 2)) % num_directions);
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_BOARD_DIRECTION_HPP

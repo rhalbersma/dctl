@@ -8,14 +8,14 @@
 
 #include <dctl/core/action.hpp>
 #include <dctl/core/board.hpp>
-#include <dctl/core/model.hpp>                  // drop_duplicates_gen
+#include <dctl/core/model.hpp> // drop_duplicates_gen
 #include <dctl/core/state.hpp>
-#include <boost/algorithm/string.hpp>           // trim_copy
-#include <boost/test/unit_test.hpp>             // BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                            // is_permutation, transform
-#include <functional>                           // cref
-#include <string>                               // string
-#include <vector>                               // vector
+#include <boost/algorithm/string.hpp> // trim_copy
+#include <boost/test/unit_test.hpp>   // BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <algorithm>                  // is_permutation, transform
+#include <functional>                 // cref
+#include <string>                     // string
+#include <vector>                     // vector
 
 namespace dctl::core {
 
@@ -38,15 +38,14 @@ struct Fixture
                 BOOST_CHECK(
                         std::ranges::is_permutation(
                                 rng, notations, [](auto const& lhs, auto const& rhs) {
-                                return
-                                        boost::algorithm::trim_copy(lhs) ==
-                                        boost::algorithm::trim_copy(rhs)
-                                ;
-                        })
+                                        return boost::algorithm::trim_copy(lhs) ==
+                                               boost::algorithm::trim_copy(rhs);
+                                }
+                        )
                 );
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // CORE_MODEL_FIXTURE_HPP

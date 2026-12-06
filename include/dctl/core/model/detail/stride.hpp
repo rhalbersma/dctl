@@ -6,10 +6,10 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_STRIDE_HPP
 #define DCTL_CORE_MODEL_DETAIL_STRIDE_HPP
 
-#include <xstd/bits/bit/shl.hpp>                // shl
-#include <concepts>                             // convertible_to
-#include <cstddef>                              // size_t
-#include <utility>                              // to_underlying
+#include <xstd/bits/bit/shl.hpp> // shl
+#include <concepts>              // convertible_to
+#include <cstddef>               // size_t
+#include <utility>               // to_underlying
 
 namespace dctl::core {
 
@@ -36,7 +36,7 @@ struct next
 
         // A set, but not a square, which a proxy to an element converts to.
         template<class Set>
-                requires ( not std::convertible_to<Set, std::size_t>)
+                requires (not std::convertible_to<Set, std::size_t>)
         [[nodiscard]] constexpr auto operator()(Set const& set) const noexcept
                 -> Set
         {
@@ -64,6 +64,6 @@ struct advance
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_MODEL_DETAIL_STRIDE_HPP

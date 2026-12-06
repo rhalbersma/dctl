@@ -9,7 +9,6 @@
 #include <dctl/algo/search/score.hpp>
 #include <iterator> // ssize
 
-
 namespace dctl::algo::search {
 
 /* first side to run out of moves, loses */
@@ -44,10 +43,8 @@ struct is_terminal<kingscourt>
         template<class State>
         auto operator()(State const& s) const -> bool
         {
-                return
-                        (std::ssize(active_kings(s)) - std::ssize(passive_kings(s)) < 0) or
-                        is_terminal<NoActionsLeft>{}(s)
-                ;
+                return (std::ssize(active_kings(s)) - std::ssize(passive_kings(s)) < 0) or
+                       is_terminal<NoActionsLeft>{}(s);
         }
 };
 
@@ -74,20 +71,20 @@ struct terminal<Misere>
 
 template<class State>
 auto is_cycle(State const& /*p*/) -> bool
-{/*
+{ /*
 
-        // a cycle needs at least 4 reversible moves
-        if (p.reversible_actions() < 4) return false;
+         // a cycle needs at least 4 reversible moves
+         if (p.reversible_actions() < 4) return false;
 
-        // find the parent position at 4 ply above the current position
-        auto q = grand_parent(*grand_parent(p));
+         // find the parent position at 4 ply above the current position
+         auto q = grand_parent(*grand_parent(p));
 
-        // compare the ancestor hash indices with the current hash index
-        for (auto i = 4; i <= p.reversible_actions(); i += 2) {
-                if (q->hash() == p.hash())
-                        return true;
-                q = grand_parent(*q);
-        }*/
+         // compare the ancestor hash indices with the current hash index
+         for (auto i = 4; i <= p.reversible_actions(); i += 2) {
+                 if (q->hash() == p.hash())
+                         return true;
+                 q = grand_parent(*q);
+         }*/
         return false;
 }
 
@@ -110,7 +107,7 @@ struct cycle<FirstPlayerWin>
         template<class State>
         static auto value(State const& /*p*/) -> int
         {
-                return win_min();//(p.distance_to_root() % 2) ? loss_min() : win_min();
+                return win_min(); //(p.distance_to_root() % 2) ? loss_min() : win_min();
         }
 };
 
@@ -136,12 +133,10 @@ auto is_draw(State const& s) -> bool
         return is_cycle(s) or is_no_progress(s);
 }
 
-template
-<
+template<
         class TerminalDetection = NoActionsLeft,
-        class TerminalScoring = Regular,
-        class CycleScoring = HeuristicDraw
->
+        class TerminalScoring   = Regular,
+        class CycleScoring      = HeuristicDraw>
 struct GameObjective
 {
         template<class State, class Actions>
@@ -160,6 +155,5 @@ struct GameObjective
 };
 
 } // namespace dctl::algo::search
-
 
 #endif // DCTL_ALGO_SEARCH_OBJECTIVE_HPP

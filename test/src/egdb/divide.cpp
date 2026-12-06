@@ -6,10 +6,9 @@
 #include <dctl/core.hpp>
 #include <dctl/egdb/divide.hpp>
 #include <dctl/util/type_traits.hpp> // position_t
-#include <cstdlib> // EXIT_FAILURE
-#include <exception> // exception
-#include <iostream> // cerr
-
+#include <cstdlib>                   // EXIT_FAILURE
+#include <exception>                 // exception
+#include <iostream>                  // cerr
 
 using namespace dctl::core;
 using namespace dctl::egdb;

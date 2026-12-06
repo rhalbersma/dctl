@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_MODEL_CONTAINER_HPP
 #define DCTL_CORE_MODEL_CONTAINER_HPP
 
-#include <boost/container/small_vector.hpp>     // small_vector
+#include <boost/container/small_vector.hpp> // small_vector
 
 namespace dctl::core {
 
@@ -14,6 +14,6 @@ namespace dctl::core {
 template<class Action>
 using default_container = boost::container::small_vector<Action, Action::board_type::squares()>;
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_MODEL_CONTAINER_HPP

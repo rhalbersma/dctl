@@ -5,7 +5,7 @@
 
 #include <dctl/algo/search/ply.hpp>
 #include <dctl/algo/search/score.hpp>
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_LT, BOOST_AUTO_TEST_SUITE_END
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_LT, BOOST_AUTO_TEST_SUITE_END
 
 using namespace dctl::algo::search;
 
@@ -83,15 +83,15 @@ BOOST_AUTO_TEST_CASE(MinMaxDistance)
 {
         BOOST_CHECK_EQUAL(loss_min(), loss_value(0));
         BOOST_CHECK_EQUAL(loss_max(), loss_value(MAX_MATE_MOVES));
-        BOOST_CHECK_EQUAL( win_min(),  win_value(0));
-        BOOST_CHECK_EQUAL( win_max(),  win_value(MAX_MATE_MOVES));
+        BOOST_CHECK_EQUAL(win_min(), win_value(0));
+        BOOST_CHECK_EQUAL(win_max(), win_value(MAX_MATE_MOVES));
 }
 
 BOOST_AUTO_TEST_CASE(PlyValueInverse)
 {
         for (auto i = 0; i < MAX_MATE_MOVES; ++i) {
                 BOOST_CHECK_EQUAL(i, loss_ply(loss_value(i)));
-                BOOST_CHECK_EQUAL(i,  win_ply( win_value(i)));
+                BOOST_CHECK_EQUAL(i, win_ply(win_value(i)));
         }
 }
 
@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE(Stretch)
         // loss and win values are "stretched" one step towards the edges of the [-INF, +INF] interval
         for (auto i = 1; i < MAX_MATE_MOVES; ++i) {
                 BOOST_CHECK_EQUAL(loss_value(i - 1), stretch(loss_value(i)));
-                BOOST_CHECK_EQUAL( win_value(i - 1), stretch( win_value(i)));
+                BOOST_CHECK_EQUAL(win_value(i - 1), stretch(win_value(i)));
         }
 
         // heuristic scores are invariant
@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(Stretch)
 
         // infinite scores are invariant
         BOOST_CHECK_EQUAL(-infinity(), stretch(loss_value(0)));
-        BOOST_CHECK_EQUAL( infinity(), stretch( win_value(0)));
+        BOOST_CHECK_EQUAL(infinity(), stretch(win_value(0)));
 }
 
 BOOST_AUTO_TEST_CASE(Squeeze)
@@ -117,7 +117,7 @@ BOOST_AUTO_TEST_CASE(Squeeze)
         // loss and win values are "squeezed" one step towards the center of the [-INF, +INF] interval
         for (auto i = 0; i < MAX_MATE_MOVES; ++i) {
                 BOOST_CHECK_EQUAL(loss_value(i + 1), squeeze(loss_value(i)));
-                BOOST_CHECK_EQUAL( win_value(i + 1), squeeze( win_value(i)));
+                BOOST_CHECK_EQUAL(win_value(i + 1), squeeze(win_value(i)));
         }
 
         // heuristic scores are invariant
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(Squeeze)
 
         // infinite scores are invariant
         BOOST_CHECK_EQUAL(-infinity(), squeeze(-infinity()));
-        BOOST_CHECK_EQUAL( infinity(), squeeze( infinity()));
+        BOOST_CHECK_EQUAL(infinity(), squeeze(infinity()));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

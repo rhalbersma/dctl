@@ -17,12 +17,12 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(DXPParser)
 
-        BOOST_FIXTURE_TEST_CASE(MesanderMessageExamples, Fixture)
-        {
-                // Examples of DXP messages (Layer 2 protocol description)
-                // http://www.mesander.nl/damexchange/edxplg2.htm
+BOOST_FIXTURE_TEST_CASE(MesanderMessageExamples, Fixture)
+{
+        // Examples of DXP messages (Layer 2 protocol description)
+        // http://www.mesander.nl/damexchange/edxplg2.htm
 
-                std::vector<std::string> const messages =
+        std::vector<std::string> const messages =
                 {
                         "R01Tornado voor Windows 4.0        W060065A",
                         "ATornado voor Windows 4.0        0",
@@ -34,22 +34,22 @@ BOOST_AUTO_TEST_SUITE(DXPParser)
                         "K1"
                 };
 
-                for (auto const& m : messages) {
-                        auto value = parse(m);
-                        BOOST_CHECK_EQUAL(std::visit([](auto const& v){ return v.str(); }, value), m);
-                }
-                BOOST_CHECK_THROW(parse("This is not a valid DXP message"), std::invalid_argument);
-/*
-                auto const initial = basic_state<international, basic_board<tabula::draughts::international>>::initial();
-                auto gamereq = parse(messages[0]);
-                BOOST_CHECK_EQUAL(std::visit(to_state, gamereq), initial);
-                for (auto it = std::next(messages.begin()); it != messages.end(); ++it) {
-                        auto value = parse(*it);
-                        BOOST_CHECK_THROW(std::visit(to_state, value), std::invalid_argument);
-                }
-*/
+        for (auto const& m : messages) {
+                auto value = parse(m);
+                BOOST_CHECK_EQUAL(std::visit([](auto const& v) { return v.str(); }, value), m);
         }
+        BOOST_CHECK_THROW(parse("This is not a valid DXP message"), std::invalid_argument);
+        /*
+                        auto const initial = basic_state<international, basic_board<tabula::draughts::international>>::initial();
+                        auto gamereq = parse(messages[0]);
+                        BOOST_CHECK_EQUAL(std::visit(to_state, gamereq), initial);
+                        for (auto it = std::next(messages.begin()); it != messages.end(); ++it) {
+                                auto value = parse(*it);
+                                BOOST_CHECK_THROW(std::visit(to_state, value), std::invalid_argument);
+                        }
+        */
+}
 
 BOOST_AUTO_TEST_SUITE_END()
 
-}       // namespace
+} // namespace

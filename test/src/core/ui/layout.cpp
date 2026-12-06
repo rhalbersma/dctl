@@ -8,12 +8,12 @@
 #include <dctl/util/type_traits.hpp> // board_t, set_t, square_t
 #include <core/board/sequence.hpp>
 #include <dctl/core/action.hpp>
-#include <dctl/core/board.hpp>          // basic_board
+#include <dctl/core/board.hpp> // basic_board
 #include <dctl/core/rules.hpp>
 #include <dctl/core/state.hpp>
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
-#include <tuple>                        // tuple
+#include <tuple> // tuple
 
 namespace {
 
@@ -21,8 +21,7 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(SetupLayout)
 
-using RSequence = std::tuple
-<
+using RSequence = std::tuple<
         checkers,
         czech,
         frisian,
@@ -31,8 +30,7 @@ using RSequence = std::tuple
         pool,
         russian,
         spanish,
-        thai
->;
+        thai>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(initial, T, BoardSequence)
 {
@@ -66,4 +64,4 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(StateSize, T, RSequence)
 
 BOOST_AUTO_TEST_SUITE_END()
 
-}       // namespace
+} // namespace

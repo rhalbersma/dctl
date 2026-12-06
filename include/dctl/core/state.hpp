@@ -7,6 +7,6 @@
 #define DCTL_CORE_STATE_HPP
 
 #include <dctl/core/state/basic_state.hpp> // IWYU pragma: export
-#include <dctl/core/state/ostream.hpp> // IWYU pragma: export
+#include <dctl/core/state/ostream.hpp>     // IWYU pragma: export
 
 #endif // DCTL_CORE_STATE_HPP

@@ -6,14 +6,12 @@
 #ifndef DCTL_CORE_STATE_COLOR_HPP
 #define DCTL_CORE_STATE_COLOR_HPP
 
-#include <type_traits>  // integral_constant
-#include <utility>      // to_underlying
+#include <type_traits> // integral_constant
+#include <utility>     // to_underlying
 
 namespace dctl::core {
 
-enum struct color
-:
-        unsigned char
+enum struct color : unsigned char
 {
         black,
         white,
@@ -46,6 +44,6 @@ template<color C>
         return color_c<not C>;
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_STATE_COLOR_HPP

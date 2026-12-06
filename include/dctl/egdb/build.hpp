@@ -8,14 +8,14 @@
 
 #include <dctl/core/state/color.hpp> // black_c, color, white_c
 #include <dctl/core/state/piece.hpp> // king_c, pawn_c
-#include <dctl/egdb/index.hpp> // subdivision
+#include <dctl/egdb/index.hpp>       // subdivision
 #include <dctl/util/type_traits.hpp> // board_t, position_t
-#include <array> // array
-#include <chrono> // duration, system_clock
-#include <cstddef> // size_t
-#include <iostream> // cout
-#include <ratio> // micro
-#include <vector> // vector
+#include <array>                     // array
+#include <chrono>                    // duration, system_clock
+#include <cstddef>                   // size_t
+#include <iostream>                  // cout
+#include <ratio>                     // micro
+#include <vector>                    // vector
 
 namespace dctl::egdb {
 
@@ -23,7 +23,7 @@ template<class State, class Successor>
 class build
 {
         using position_type = core::position_t<State>;
-        using subdb_type = subdivision<position_type>;
+        using subdb_type    = subdivision<position_type>;
         subdb_type m_subdb;
 
         std::vector<int> btm_dtm, wtm_dtm;
@@ -34,16 +34,15 @@ class build
 
         static constexpr auto illegal = -2;
         static constexpr auto unknown = -1;
-        static constexpr auto win = 0;
-        static constexpr auto loss = 1;
-        static constexpr auto draw = 2;
+        static constexpr auto win     = 0;
+        static constexpr auto loss    = 1;
+        static constexpr auto draw    = 2;
 
 public:
         explicit build(subdb_type const& subdb)
-        :
-                m_subdb{subdb},
-                btm_dtm(size(), unknown),
-                wtm_dtm(size(), unknown)
+                : m_subdb{subdb}
+                , btm_dtm(size(), unknown)
+                , wtm_dtm(size(), unknown)
         {}
 
         auto init()
@@ -54,7 +53,7 @@ public:
 
                 for (std::size_t index = 0; index < size(); ++index) {
                         auto const p = unrank_position(index);
-                        if ( not p) {
+                        if (not p) {
                                 btm_dtm[index] = illegal;
                                 wtm_dtm[index] = illegal;
                                 ++num_illegal;
@@ -62,22 +61,22 @@ public:
                         }
                         num_legal += (rank_position(p.value()) == index);
 
-                        if ( not Successor{}.detect(State{p.value(), core::color::black})) {
+                        if (not Successor{}.detect(State{p.value(), core::color::black})) {
                                 btm_dtm[index] = 0;
                                 ++btm_wld[loss];
                         }
-                        if ( not Successor{}.detect(State{p.value(), core::color::white})) {
+                        if (not Successor{}.detect(State{p.value(), core::color::white})) {
                                 wtm_dtm[index] = 0;
                                 ++wtm_wld[loss];
                         }
                 }
 
                 auto const dt = system_clock::now() - t0;
-                auto const  s = duration<double>(dt);
+                auto const s  = duration<double>(dt);
                 auto const us = duration<double, std::micro>(dt);
                 std::cout << "Size = " << size() << " nodes, ";
                 std::cout << s.count() << "s, ";
-                std::cout << size()/us.count() << "Mnps" << "\n";
+                std::cout << size() / us.count() << "Mnps" << "\n";
                 print_wld();
         }
 
@@ -89,17 +88,19 @@ public:
 
                 auto num_pos = 0UZ;
                 for (std::size_t index = 0; index < size(); ++index) {
-                        if (btm_dtm[index] == illegal) { continue; }
+                        if (btm_dtm[index] == illegal) {
+                                continue;
+                        }
                         auto const p = unrank_position(index);
                         num_pos += (rank_position(p.value()) == index);
                 }
 
                 auto const dt = system_clock::now() - t0;
-                auto const  s = duration<double>(dt);
+                auto const s  = duration<double>(dt);
                 auto const us = duration<double, std::micro>(dt);
                 std::cout << "Size = " << size() << " nodes, ";
                 std::cout << s.count() << "s, ";
-                std::cout << size()/us.count() << "Mnps" << "\n";
+                std::cout << size() / us.count() << "Mnps" << "\n";
                 print_wld();
         }
 
@@ -150,9 +151,8 @@ public:
                 std::cout << "L = " << wtm_wld[loss] << ", ";
                 std::cout << "D = " << wtm_wld[draw] << "\n";
         }
-
 };
 
-}       // namespace dctl::egdb
+} // namespace dctl::egdb
 
 #endif // DCTL_EGDB_BUILD_HPP

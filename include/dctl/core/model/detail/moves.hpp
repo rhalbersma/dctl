@@ -6,11 +6,11 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_MOVES_HPP
 #define DCTL_CORE_MODEL_DETAIL_MOVES_HPP
 
-#include <dctl/core/model/detail/king_moves.hpp>        // king_moves
-#include <dctl/core/model/detail/pawn_moves.hpp>        // pawn_moves
-#include <dctl/core/state/color.hpp>                    // color, color_
-#include <dctl/core/state/piece.hpp>                    // empty_c, king_c, pawn_c
-#include <dctl/util/type_traits.hpp>                    // board_t, rules_t
+#include <dctl/core/model/detail/king_moves.hpp> // king_moves
+#include <dctl/core/model/detail/pawn_moves.hpp> // pawn_moves
+#include <dctl/core/state/color.hpp>             // color, color_
+#include <dctl/core/state/piece.hpp>             // empty_c, king_c, pawn_c
+#include <dctl/util/type_traits.hpp>             // board_t, rules_t
 
 namespace dctl::core::detail {
 
@@ -20,25 +20,24 @@ class moves;
 template<color Side, class ReverseGenerator>
 class moves<color_<Side>, ReverseGenerator>
 {
-        template<class State> using pawn_moves = detail::pawn_moves<rules_t<State>, board_t<State>, color_<Side>, ReverseGenerator>;
-        template<class State> using king_moves = detail::king_moves<rules_t<State>, board_t<State>                                >;
+        template<class State>
+        using pawn_moves = detail::pawn_moves<rules_t<State>, board_t<State>, color_<Side>, ReverseGenerator>;
+        template<class State>
+        using king_moves = detail::king_moves<rules_t<State>, board_t<State>>;
+
 public:
         template<class State>
         [[nodiscard]] static constexpr auto detect(State const& s) noexcept
         {
-                return
-                        pawn_moves<State>::detect(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) or
-                        king_moves<State>::detect(s.pieces(color_c<Side>, king_c), s.pieces(empty_c))
-                ;
+                return pawn_moves<State>::detect(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) or
+                       king_moves<State>::detect(s.pieces(color_c<Side>, king_c), s.pieces(empty_c));
         }
 
         template<class State>
         [[nodiscard]] static constexpr auto count(State const& s) noexcept
         {
-                return
-                        pawn_moves<State>::count(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) +
-                        king_moves<State>::count(s.pieces(color_c<Side>, king_c), s.pieces(empty_c))
-                ;
+                return pawn_moves<State>::count(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) +
+                       king_moves<State>::count(s.pieces(color_c<Side>, king_c), s.pieces(empty_c));
         }
 
         template<class State>
@@ -49,6 +48,6 @@ public:
         }
 };
 
-}       // namespace dctl::core::detail
+} // namespace dctl::core::detail
 
 #endif // DCTL_CORE_MODEL_DETAIL_MOVES_HPP

@@ -6,9 +6,9 @@
 #ifndef DCTL_CORE_UI_DIAGRAM_HPP
 #define DCTL_CORE_UI_DIAGRAM_HPP
 
-#include <iomanip>              // setw
-#include <sstream>              // stringstream
-#include <string>               // string
+#include <iomanip> // setw
+#include <sstream> // stringstream
+#include <string>  // string
 
 namespace dctl::core {
 
@@ -33,6 +33,6 @@ struct diagram
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_UI_DIAGRAM_HPP

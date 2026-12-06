@@ -7,6 +7,6 @@
 #define DCTL_CORE_MODEL_HPP
 
 #include <dctl/core/model/basic_model.hpp> // IWYU pragma: export
-#include <dctl/core/model/result.hpp> // IWYU pragma: export
+#include <dctl/core/model/result.hpp>      // IWYU pragma: export
 
 #endif // DCTL_CORE_MODEL_HPP

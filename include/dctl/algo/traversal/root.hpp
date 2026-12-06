@@ -9,7 +9,7 @@
 #include <dctl/core.hpp>
 #include <dctl/util/stopwatch.hpp>
 #include <algorithm> // sort
-#include <chrono> // milliseconds
+#include <chrono>    // milliseconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -21,8 +21,15 @@ template<bool IsBulk>
 [[nodiscard]] constexpr auto depth_limited_count(auto const& state, int depth, auto const& model) noexcept
         -> std::size_t
 {
-        if constexpr(IsBulk) { if (depth == 1) { return model.count(state); } }
-        else                 { if (depth == 0) { return 1;                  } }
+        if constexpr (IsBulk) {
+                if (depth == 1) {
+                        return model.count(state);
+                }
+        } else {
+                if (depth == 0) {
+                        return 1;
+                }
+        }
 
         auto const actions = model.generate(state);
         return std::accumulate(actions.cbegin(), actions.cend(), 0UZ, [&](auto sum, auto const& action) {
@@ -54,7 +61,7 @@ void report(int depth, std::size_t leafs, auto const& stopwatch)
         std::cout << "info";
 
         std::cout << " depth ";
-        std::cout << std::setw( 2) << depth;
+        std::cout << std::setw(2) << depth;
 
         std::cout << " leafs ";
         constexpr auto leafs_width = 12;
@@ -68,11 +75,11 @@ void report(int depth, std::size_t leafs, auto const& stopwatch)
         auto const knps = static_cast<double>(leafs) / static_cast<double>(std::chrono::duration_cast<std::chrono::milliseconds>(lap).count());
         std::cout << " " << knps << " knps";
 
-/*
-        double const hashfull = 1000 * (static_cast<double>(e.handle_->TT_.size()) / static_cast<double>(e.handle_->TT_.capacity()));
-        std::cout << " hashfull ";
-        std::cout << std::setw( 4) << std::right << hashfull;
-*/
+        /*
+                double const hashfull = 1000 * (static_cast<double>(e.handle_->TT_.size()) / static_cast<double>(e.handle_->TT_.capacity()));
+                std::cout << " hashfull ";
+                std::cout << std::setw( 4) << std::right << hashfull;
+        */
         std::cout << '\n';
 }
 
@@ -117,6 +124,6 @@ auto divide(auto const& state, int depth, auto const& model)
         return leaf_nodes;
 }
 
-}       // namespace dctl::algo::traversal
+} // namespace dctl::algo::traversal
 
 #endif // DCTL_ALGO_TRAVERSAL_ROOT_HPP

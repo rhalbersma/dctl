@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_ORIENTATION_HPP
 #define DCTL_CORE_MODEL_DETAIL_ORIENTATION_HPP
 
-#include <dctl/core/board/direction.hpp>        // direction, reverse
+#include <dctl/core/board/direction.hpp> // direction, reverse
 
 namespace dctl::core {
 
@@ -25,6 +25,6 @@ template<bool IsReversed>
         return IsReversed ? reverse(d) : d;
 }
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_MODEL_DETAIL_ORIENTATION_HPP

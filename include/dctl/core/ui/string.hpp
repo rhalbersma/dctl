@@ -6,8 +6,8 @@
 #ifndef DCTL_CORE_UI_STRING_HPP
 #define DCTL_CORE_UI_STRING_HPP
 
-#include <ranges>       // iota
-#include <sstream>      // stringstream
+#include <ranges>  // iota
+#include <sstream> // stringstream
 
 namespace dctl::core {
 
@@ -25,6 +25,6 @@ struct string
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_UI_STRING_HPP

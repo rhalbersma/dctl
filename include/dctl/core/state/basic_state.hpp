@@ -10,15 +10,17 @@
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/state/position.hpp>
-#include <dctl/util/type_traits.hpp> // set_t
+#include <dctl/util/type_traits.hpp>                         // set_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
-#include <xstd/misc/type_traits/no_unique_address.hpp> // XSTD_NO_UNIQUE_ADDRESS
-#include <cassert> // assert
-#include <utility> // forward
+#include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
+#include <cassert>                                           // assert
+#include <utility>                                           // forward
 
 namespace dctl::core {
 
-struct nullmove_t {};
+struct nullmove_t
+{};
+
 inline constexpr auto nullmove = nullmove_t{};
 
 template<class Board>
@@ -34,15 +36,18 @@ class basic_state
         static_assert(not is_orthogonal_jumps_v<Rules> or Board::padded_width - Board::embedding::grid.width >= 2);
 
 public:
-        using    rules_type = Rules;
-        using    board_type = Board;
+        using rules_type    = Rules;
+        using board_type    = Board;
         using position_type = bwk::position<Board>;
-        using     mask_type = mask_t<position_type>;
-        using      set_type =  set_t<mask_type>;
+        using mask_type     = mask_t<position_type>;
+        using set_type      = set_t<mask_type>;
 
 private:
         position_type m_position;
-        struct most_recently_pushed_king_tag {};
+
+        struct most_recently_pushed_king_tag
+        {};
+
         [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_restricted_king_move_v<Rules>, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
         color m_color;
 
@@ -58,10 +63,9 @@ private:
 
 public:
         [[nodiscard]] constexpr basic_state(position_type const& p, color c) noexcept
-        :
-                m_position(p),
-                m_mrpk(),
-                m_color(c)
+                : m_position(p)
+                , m_mrpk()
+                , m_color(c)
         {
                 assert_invariants();
         }
@@ -71,12 +75,9 @@ public:
         [[nodiscard]] static constexpr auto initial(int separation = initial_position_gap_v<Rules> + (Board::height % 2)) noexcept
                 -> basic_state
         {
-                return
-                {
-                        {
-                                mask_type::initial(black_c, separation),
-                                mask_type::initial(white_c, separation)
-                        },
+                return {
+                        {mask_type::initial(black_c, separation),
+                         mask_type::initial(white_c, separation)},
                         color::white
                 };
         }
@@ -122,6 +123,6 @@ public:
         }
 };
 
-}       // namespace dctl::core
+} // namespace dctl::core
 
 #endif // DCTL_CORE_STATE_BASIC_STATE_HPP

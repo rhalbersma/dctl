@@ -10,7 +10,7 @@
 using namespace dctl::algo;
 using namespace dctl::core;
 
-using F = search::Fixture< basic_state<international, basic_board<tabula::draughts::international>>, search::DefaultObjective >;
+using F = search::Fixture<basic_state<international, basic_board<tabula::draughts::international>>, search::DefaultObjective>;
 
 BOOST_AUTO_TEST_SUITE(SearchInitialInternational)
 

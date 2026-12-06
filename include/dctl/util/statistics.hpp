@@ -11,22 +11,22 @@
 #include <boost/accumulators/statistics/max.hpp>
 #include <boost/accumulators/statistics/mean.hpp>
 #include <boost/accumulators/statistics/stats.hpp>
-#include <cstddef>                                      // size_t
+#include <cstddef> // size_t
 
 namespace dctl {
 
 class Statistics
 {
 public:
-        using NodeStats = boost::accumulators::accumulator_set<std::size_t, boost::accumulators::stats<boost::accumulators::tag::count> >;
-        using PlyStats = boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::max> >;
+        using NodeStats = boost::accumulators::accumulator_set<std::size_t, boost::accumulators::stats<boost::accumulators::tag::count>>;
+        using PlyStats  = boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::max>>;
 
         // modifiers
 
         void reset()
         {
                 nodes_ = NodeStats();
-                ply_ = PlyStats();
+                ply_   = PlyStats();
         }
 
         void collect(int ply)
@@ -54,6 +54,6 @@ private:
         PlyStats ply_;
 };
 
-}       // namespace dctl
+} // namespace dctl
 
 #endif // DCTL_UTIL_STATISTICS_HPP
