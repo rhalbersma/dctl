@@ -60,7 +60,7 @@ if(NOT tabula_FOUND)
     FetchContent_Declare(
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG 7ed242e0ea83a444e06678cc078fb79dcc78260b # main
+        GIT_TAG 7713a18bb98cf27c7e31a705bd8995fb4f9f8ae5 # main
         SYSTEM
     )
     FetchContent_MakeAvailable(tabula)
