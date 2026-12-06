@@ -22,11 +22,5 @@ on:
   workflow_call:
 
 jobs:
-  # Two rungs, not three: VS 2022 is the 17.x line, in maintenance, and will never receive the 18.7.0 fix below.
-  #
-  # Expected red until the runner image carries VS 18.7.0: cl rejects tabula's basic_compass<chequer{...}> on an
-  # ambiguous partial specialization it reports fixed there (actions/runner-images#14130). Not a required check.
   msvc:
     uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
-    with:
-      tiers: qualification,development

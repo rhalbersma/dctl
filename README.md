@@ -59,7 +59,7 @@ These header-only libraries depend on the C++ Standard Library, [Boost](http://b
 
 ### Continuously tested toolchains
 
-dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required except MSVC 2026 and 2026-Preview, which fail on an ambiguous partial specialization of tabula's `basic_compass<chequer{...}>` until the runner image carries VS 18.7.0. The Perft workflow runs every perft suite in Release on GCC 15.
+dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required. The Perft workflow runs every perft suite in Release on GCC 15.
 
 | Platform | Compiler | Standard Library | Stable | Qualification | Development | CI |
 | :------- | :------- | :--------------- | :----- | :------------ | :---------- | :- |
@@ -69,7 +69,7 @@ dctl is continuously tested with the compilers below, on the same three channels
 | Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang-libc++](https://github.com/rhalbersma/dctl/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-libc%2B%2B.yml) |
 | macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/dctl/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/apple-clang.yml) |
 | Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml) |
-| Windows | MSVC | MSVC | — | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml) |
+| Windows | MSVC | MSVC | 2022 | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml) |
 
 ## Installation
 
