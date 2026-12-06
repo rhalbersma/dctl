@@ -6,10 +6,8 @@
 #ifndef DCTL_CORE_RULES_POOL_HPP
 #define DCTL_CORE_RULES_POOL_HPP
 
-#include <dctl/core/board/board.hpp>       // board, boards
 #include <dctl/core/rules/basic_rules.hpp> // basic_rules
 #include <dctl/core/rules/rules.hpp>       // rules
-#include <dctl/core/rules/type_traits.hpp> // rules_board_v
 
 namespace dctl::core {
 namespace rule_sets {
@@ -30,9 +28,6 @@ inline constexpr auto pool = rules{
 } // namespace rule_sets
 
 using pool = basic_rules<rule_sets::pool>;
-
-template<>
-inline constexpr board rules_board_v<pool> = boards::checkers; // 1, 2 (and 4)
 
 } // namespace dctl::core
 

@@ -29,6 +29,8 @@ class basic_board :
         using Board = tabula::basic_board<tabula::board(B)>;
 
 public:
+        static constexpr auto spec = B;
+
         using type        = basic_board;
         using square_type = tabula::basic_square<Board::grid>;
 

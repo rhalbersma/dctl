@@ -6,10 +6,7 @@
 #ifndef DCTL_CORE_RULES_KILLER_HPP
 #define DCTL_CORE_RULES_KILLER_HPP
 
-#include <dctl/core/board/board.hpp>       // board
-#include <dctl/core/rules/basic_rules.hpp> // basic_rules
-#include <dctl/core/rules/rules.hpp>       // rules
-#include <dctl/core/rules/type_traits.hpp> // rules_board_v
+#include <dctl/core/rules/rules.hpp> // rules
 
 namespace dctl::core {
 
@@ -20,14 +17,6 @@ namespace dctl::core {
         parent.is_halt_behind_king = true;
         return parent;
 }
-
-template<class Parent>
-struct killer :
-        basic_rules<with_halt_behind_king(Parent::spec)>
-{};
-
-template<class Parent>
-inline constexpr board rules_board_v<killer<Parent>> = rules_board_v<Parent>;
 
 } // namespace dctl::core
 

@@ -16,11 +16,9 @@ using namespace dctl::algo;
 
 auto main() -> int
 {
-        using Rules = international;
-        using Board = basic_board<boards::international>;
-        using State = basic_state<Rules, Board>;
+        using State = basic_state<variants::international>;
 
-        auto initial = pdn::read<Rules, Board>{}("B:BK17,K24:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46");
+        auto initial = pdn::read<variants::international>{}("B:BK17,K24:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46");
 
         std::stack<State> game;
         game.push(initial);

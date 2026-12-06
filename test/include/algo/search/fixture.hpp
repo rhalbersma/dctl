@@ -36,16 +36,14 @@ public:
                 root_.resize_hash(64_MiB);
         }
 
-        using Test       = std::pair<std::string, int>;
-        using rules_type = core::rules_t<State>;
-        using board_type = core::board_t<State>;
+        using Test = std::pair<std::string, int>;
 
         template<class Range>
         void run(Range const& tests)
         {
                 for (auto const& t : tests) {
                         root_.clear_hash();
-                        auto const position = core::pdn::read<rules_type, board_type>{}(t.first);
+                        auto const position = core::pdn::read<State::spec>{}(t.first);
                         auto const value    = root_.analyze(core::drop_duplicates_gen, position, t.second);
                         BOOST_WARN_EQUAL(win_value(t.second), value);
                 }

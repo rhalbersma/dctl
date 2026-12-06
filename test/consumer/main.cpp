@@ -8,7 +8,7 @@
 auto main() -> int
 {
         using namespace dctl::core;
-        auto const state = basic_state<international, basic_board<boards::international>>::initial();
+        auto const state = basic_state<variants::international>::initial();
         // Each side opens international draughts with nine moves.
         return drop_duplicates_gen.count(state) == 9 ? 0 : 1;
 }

@@ -13,7 +13,7 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(SearchEGDBfrisian)
 
-using F = search::Fixture<basic_state<frisian, basic_board<boards::frisian>>, search::DefaultObjective>;
+using F = search::Fixture<basic_state<variants::frisian>, search::DefaultObjective>;
 
 BOOST_FIXTURE_TEST_CASE(Walinga, F)
 {

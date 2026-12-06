@@ -4,6 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <core/rules/precedence.hpp>       // is_strictly_sorted
+#include <dctl/core/board/basic_board.hpp> // basic_board
+#include <dctl/core/board/board.hpp>       // boards
 #include <dctl/core/rules/frisian.hpp>     // frisian
 #include <dctl/core/rules/type_traits.hpp> // to_precedence
 #include <dctl/core/state/piece.hpp>       // king, pawn
@@ -35,7 +37,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
         struct Action
         {
                 using rules_type [[maybe_unused]] = T;
-                using board_type [[maybe_unused]] = default_board_t<T>;
+                using board_type [[maybe_unused]] = basic_board<boards::frisian>;
                 std::size_t m_num_captured_pieces;
                 std::size_t m_num_captured_kings;
                 piece m_with;

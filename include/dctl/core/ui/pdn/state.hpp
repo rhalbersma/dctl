@@ -6,13 +6,15 @@
 #ifndef DCTL_CORE_UI_PDN_STATE_HPP
 #define DCTL_CORE_UI_PDN_STATE_HPP
 
+#include <dctl/core/board/basic_board.hpp> // basic_board
 #include <dctl/core/board/mask.hpp>        // basic_mask
-#include <dctl/core/rules/type_traits.hpp> // default_board_t
+#include <dctl/core/rules/basic_rules.hpp> // basic_rules
 #include <dctl/core/state/basic_state.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/ui/basic_token_set.hpp> // basic_token_set
 #include <dctl/core/ui/color.hpp>           // read_color, write_color
+#include <dctl/core/variant.hpp>            // variant
 #include <dctl/util/type_traits.hpp>        // set_t
 #include <array>                            // array
 #include <cassert>                          // assert
@@ -32,11 +34,14 @@ struct token_set :
         static constexpr auto comma = ',';
 };
 
-template<class Rules, class Board = default_board_t<Rules>, class Token = token_set>
+template<variant const& V, class Token = token_set>
 struct read
 {
+        using Rules = basic_rules<V.rules>;
+        using Board = basic_board<V.board>;
+
         constexpr auto operator()(std::string const& s) const
-                -> basic_state<Rules, Board>
+                -> basic_state<V>
         {
                 using set_type      = set_t<basic_mask<Board>>;
                 auto by_color_piece = std::array<std::array<set_type, 2>, 2>{};

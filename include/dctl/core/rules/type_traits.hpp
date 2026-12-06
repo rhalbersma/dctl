@@ -7,20 +7,12 @@
 #define DCTL_CORE_RULES_TYPE_TRAITS_HPP
 
 #include <dctl/core/board/basic_board.hpp> // basic_board
-#include <dctl/core/board/board.hpp>       // board, boards
 #include <dctl/util/type_traits.hpp>       // rules_t
 #include <algorithm>                       // min, max
 #include <type_traits>                     // false_type, true_type
 #include <utility>                         // forward
 
 namespace dctl::core {
-
-// The board a rules type is played on, else the 8x8 board that most rules are played on.
-template<class Rules>
-inline constexpr board rules_board_v = boards::checkers;
-
-template<class Rules>
-using default_board_t = basic_board<rules_board_v<Rules>>;
 
 template<class Board>
 inline constexpr auto is_placeable_v = std::min(Board::width, Board::height) >= 1 and (Board::parity() or std::max(Board::width, Board::height) > 1);

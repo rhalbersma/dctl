@@ -147,6 +147,7 @@ target_sources(
         include/dctl/core/rules/thai.hpp
         include/dctl/core/rules/type_traits.hpp
         include/dctl/core/state.hpp
+        include/dctl/core/variant.hpp
         include/dctl/core/state/basic_state.hpp
         include/dctl/core/state/color.hpp
         include/dctl/core/state/ostream.hpp

@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <core/variants.hpp> // test_variants
 #include <dctl/core.hpp>
 #include <dctl/egdb/divide.hpp>
 #include <dctl/util/type_traits.hpp> // position_t
@@ -13,7 +14,7 @@
 using namespace dctl::core;
 using namespace dctl::egdb;
 
-using state_type = basic_state<international, basic_board<boards::micro>>;
+using state_type = basic_state<test_variants::international_06x06>;
 
 auto main() -> int
 {

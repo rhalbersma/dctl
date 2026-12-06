@@ -6,10 +6,8 @@
 #ifndef DCTL_CORE_RULES_INTERNATIONAL_HPP
 #define DCTL_CORE_RULES_INTERNATIONAL_HPP
 
-#include <dctl/core/board/board.hpp>       // board, boards
 #include <dctl/core/rules/basic_rules.hpp> // basic_rules
 #include <dctl/core/rules/rules.hpp>       // rules
-#include <dctl/core/rules/type_traits.hpp> // rules_board_v
 
 namespace dctl::core {
 namespace rule_sets {
@@ -35,14 +33,6 @@ inline constexpr auto international = rules{
 } // namespace rule_sets
 
 using international = basic_rules<rule_sets::international>;
-
-using brazilian  = international;
-using philippine = international;
-using canadian   = international;
-using srilankan  = international;
-
-template<>
-inline constexpr board rules_board_v<international> = boards::international; // 2.1, 2.4
 
 } // namespace dctl::core
 

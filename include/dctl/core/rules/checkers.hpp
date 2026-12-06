@@ -6,10 +6,8 @@
 #ifndef DCTL_CORE_RULES_CHECKERS_HPP
 #define DCTL_CORE_RULES_CHECKERS_HPP
 
-#include <dctl/core/board/board.hpp>       // board, boards
 #include <dctl/core/rules/basic_rules.hpp> // basic_rules
 #include <dctl/core/rules/rules.hpp>       // rules
-#include <dctl/core/rules/type_traits.hpp> // rules_board_v
 
 namespace dctl::core {
 namespace rule_sets {
@@ -31,9 +29,6 @@ inline constexpr auto checkers = rules{
 } // namespace rule_sets
 
 using checkers = basic_rules<rule_sets::checkers>;
-
-template<>
-inline constexpr board rules_board_v<checkers> = boards::checkers; // 1.1, 1.4
 
 } // namespace dctl::core
 

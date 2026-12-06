@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <core/variants.hpp>         // test_variants
 #include <dctl/core.hpp>             // state, international, board
 #include <dctl/egdb/index.hpp>       // subdatabase
 #include <dctl/util/type_traits.hpp> // position_t
@@ -18,7 +19,7 @@ BOOST_AUTO_TEST_SUITE(Index)
 
 BOOST_AUTO_TEST_CASE(NumeralIsInverseOfPosition)
 {
-        using state_type = basic_state<international, basic_board<boards::micro>>;
+        using state_type = basic_state<test_variants::international_06x06>;
 
         using subdivision_type  = subdivision<position_t<state_type>>;
         auto const subdivisions = std::vector<subdivision_type>{

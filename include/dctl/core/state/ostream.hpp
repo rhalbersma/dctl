@@ -10,6 +10,8 @@
 #include <dctl/core/ui/content.hpp> // content
 #include <dctl/core/ui/diagram.hpp> // diagram
 #include <dctl/core/ui/pdn/state.hpp>
+#include <dctl/core/variant.hpp>     // variant
+#include <dctl/util/type_traits.hpp> // board_t
 #include <cassert>
 #include <cstdint>   // uint8_t
 #include <ios>       // ios_base
@@ -43,12 +45,12 @@ inline auto getstateformat(std::ios_base& str)
 
 } // namespace detail
 
-template<class CharT, class Traits, class Rules, class Board>
-auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<Rules, Board> const& s) -> auto&
+template<class CharT, class Traits, variant const& V>
+auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<V> const& s) -> auto&
 {
         switch (detail::getstateformat(ostr)) {
                 case detail::stateformat::diag:
-                        return ostr << diagram<Board>{}([&](auto const n) { return content<pdn::token_set>(s, n); });
+                        return ostr << diagram<board_t<basic_state<V>>>{}([&](auto const n) { return content<pdn::token_set>(s, n); });
                 case detail::stateformat::fen:
                         return ostr << pdn::write<>{}(s);
                 default:

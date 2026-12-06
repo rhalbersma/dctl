@@ -16,7 +16,7 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(ActionsItalian)
 
-using F = Fixture<italian>;
+using F = Fixture<variants::italian>;
 
 BOOST_AUTO_TEST_SUITE(ItalianOfficialVersion)
 

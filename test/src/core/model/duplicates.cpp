@@ -16,7 +16,7 @@ using namespace dctl::core;
 auto check_captures(char const* const fen, std::size_t with_duplicates, std::size_t without_duplicates)
         -> void
 {
-        auto const state = pdn::read<international>{}(fen);
+        auto const state = pdn::read<variants::international>{}(fen);
         BOOST_CHECK_EQUAL(keep_duplicates_gen.count(state), with_duplicates);
         BOOST_CHECK_EQUAL(drop_duplicates_gen.count(state), without_duplicates);
 }

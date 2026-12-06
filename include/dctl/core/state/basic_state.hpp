@@ -6,9 +6,12 @@
 #ifndef DCTL_CORE_STATE_BASIC_STATE_HPP
 #define DCTL_CORE_STATE_BASIC_STATE_HPP
 
+#include <dctl/core/board/basic_board.hpp> // basic_board
+#include <dctl/core/rules/basic_rules.hpp> // basic_rules
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/state/position.hpp>
+#include <dctl/core/variant.hpp>                             // variant
 #include <dctl/util/type_traits.hpp>                         // set_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
 #include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
@@ -28,13 +31,18 @@ struct most_recently_pushed_king
         auto operator==(most_recently_pushed_king const&) const -> bool = default;
 };
 
-template<class Rules, class Board>
+template<variant const& V>
 class basic_state
 {
+        using Rules = basic_rules<V.rules>;
+        using Board = basic_board<V.board>;
+
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
         static_assert(not Rules::is_orthogonal_jumps or Board::padded_width - Board::embedding::grid.width >= 2);
 
 public:
+        static constexpr auto const& spec = V;
+
         using rules_type    = Rules;
         using board_type    = Board;
         using position_type = bwk::position<Board>;
