@@ -9,14 +9,13 @@
 #include <dctl/core/board/mask.hpp>            // basic_mask
 #include <dctl/core/model/detail/index_of.hpp> // index_of
 #include <dctl/core/model/detail/stride.hpp>   // find_first, advance, next
-#include <dctl/core/rules/type_traits.hpp>
-#include <dctl/util/type_traits.hpp> // set_t
-#include <tabula/tuple.hpp>          // transform_to_array
-#include <array>                     // array
-#include <cassert>                   // assert
-#include <cstddef>                   // size_t
-#include <tuple>                     // tuple_size_v
-#include <type_traits>               // bool_constant
+#include <dctl/util/type_traits.hpp>           // set_t
+#include <tabula/tuple.hpp>                    // transform_to_array
+#include <array>                               // array
+#include <cassert>                             // assert
+#include <cstddef>                             // size_t
+#include <tuple>                               // tuple_size_v
+#include <type_traits>                         // bool_constant
 
 namespace dctl::core::detail {
 
@@ -107,19 +106,19 @@ public:
 };
 
 template<class Rules>
-using king_jump_directions_t = std::decay_t<decltype(king_jump_directions_v<Rules>)>;
+using king_jump_directions_t = std::decay_t<decltype(Rules::king_jump_directions)>;
 
 template<class Rules, class Board>
-using basic_king_slide = board_scan_sq_dir<Board, king_jump_directions_t<Rules>, is_long_ranged_king_v<Rules>, false, true>;
+using basic_king_slide = board_scan_sq_dir<Board, king_jump_directions_t<Rules>, Rules::is_long_ranged_king, false, true>;
 
 template<class Rules, class Board>
-using basic_king_jump = board_scan_sq_dir<Board, king_jump_directions_t<Rules>, is_long_ranged_king_v<Rules>, false, false>;
+using basic_king_jump = board_scan_sq_dir<Board, king_jump_directions_t<Rules>, Rules::is_long_ranged_king, false, false>;
 
 template<class Rules, class Board>
 using basic_blocker_and_beyond = board_scan_dir_sq<Board, king_jump_directions_t<Rules>, true, true, true>;
 
 template<class Rules, class Direction>
-inline constexpr auto jump_index = index_of<Direction>(king_jump_directions_v<Rules>);
+inline constexpr auto jump_index = index_of<Direction>(Rules::king_jump_directions);
 
 template<class Rules, class Board, class Direction>
 constexpr auto king_slide(std::size_t sq) noexcept
@@ -130,7 +129,7 @@ constexpr auto king_slide(std::size_t sq) noexcept
 template<class Rules, class Board, class Direction>
 constexpr auto blocker_and_beyond(std::size_t sq) noexcept
 {
-        static_assert(is_long_ranged_king_v<Rules>);
+        static_assert(Rules::is_long_ranged_king);
         return basic_blocker_and_beyond<Rules, Board>{}(sq, jump_index<Rules, Direction>);
 }
 
@@ -139,7 +138,7 @@ constexpr auto king_slide(std::size_t sq, Set const& empty) noexcept
         -> Set
 {
         assert(Board::is_onboard(sq));
-        if constexpr (is_long_ranged_king_v<Rules>) {
+        if constexpr (Rules::is_long_ranged_king) {
                 auto targets = king_slide<Rules, Board, Direction>(sq);
                 if (auto const blockers = targets - empty; not blockers.empty()) {
                         targets ^= blocker_and_beyond<Rules, Board, Direction>(find_first<Board, Direction>(blockers));

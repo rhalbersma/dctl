@@ -3,10 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/rules.hpp>             // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <dctl/core/rules/type_traits.hpp> // is_backward_pawn_jump, is_superior_rank_jump, is_orthogonal_jumps, is_passing_capture
-#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
-#include <tuple>                           // tuple
+#include <dctl/core/rules.hpp>      // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                    // tuple
 
 namespace {
 
@@ -19,7 +18,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_backward_pawn_jump_v<T>);
+        static_assert(not T::is_backward_pawn_jump);
 }
 
 using VariantsTrue = std::tuple<
@@ -27,7 +26,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_backward_pawn_jump_v<T>);
+        static_assert(T::is_backward_pawn_jump);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -39,7 +38,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_orthogonal_jumps_v<T>);
+        static_assert(not T::is_orthogonal_jumps);
 }
 
 using VariantsTrue = std::tuple<
@@ -47,7 +46,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_orthogonal_jumps_v<T>);
+        static_assert(T::is_orthogonal_jumps);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -59,7 +58,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsTrue)
 {
-        static_assert(not is_superior_rank_jump_v<T>);
+        static_assert(not T::is_superior_rank_jump);
 }
 
 using VariantsFalse = std::tuple<
@@ -67,7 +66,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsFalse)
 {
-        static_assert(is_superior_rank_jump_v<T>);
+        static_assert(T::is_superior_rank_jump);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -79,7 +78,7 @@ using VariantsStoppedJumpRemovalTag = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsStoppedJumpRemovalTag, T, VariantsStoppedJumpRemovalTag)
 {
-        static_assert(not is_passing_capture_v<T>);
+        static_assert(not T::is_passing_capture);
 }
 
 using VariantsPassingJumpRemovalTag = std::tuple<
@@ -87,7 +86,7 @@ using VariantsPassingJumpRemovalTag = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsPassingJumpRemovalTag, T, VariantsPassingJumpRemovalTag)
 {
-        static_assert(is_passing_capture_v<T>);
+        static_assert(T::is_passing_capture);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

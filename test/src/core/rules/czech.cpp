@@ -5,7 +5,7 @@
 
 #include <core/rules/precedence.hpp>       // is_strictly_sorted
 #include <dctl/core/rules/czech.hpp>       // czech
-#include <dctl/core/rules/type_traits.hpp> // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, jumpsep, is_absolute_modality, to_precedence
+#include <dctl/core/rules/type_traits.hpp> // to_precedence
 #include <dctl/core/state/piece.hpp>       // king, pawn
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <ranges>                          // transform
@@ -21,13 +21,13 @@ using T = czech;
 
 BOOST_AUTO_TEST_CASE(RuleTraits)
 {
-        static_assert(not is_backward_pawn_jump_v<T>);
-        static_assert(is_long_ranged_king_v<T>);
+        static_assert(not T::is_backward_pawn_jump);
+        static_assert(T::is_long_ranged_king);
 
-        static_assert(jumpsep_v<T> == ':');
+        static_assert(T::jumpsep == ':');
 
-        static_assert(not is_trivial_precedence_v<T>);
-        static_assert(is_modality_precedence_v<T>);
+        static_assert(not T::is_trivial_precedence);
+        static_assert(T::is_modality_precedence);
 
         struct Action
         {

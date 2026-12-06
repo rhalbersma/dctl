@@ -49,7 +49,7 @@ public:
         {}
 
         constexpr auto toggle_king_targets() noexcept
-                requires is_superior_rank_jump_v<rules_type>
+                requires rules_type::is_superior_rank_jump
         {
                 m_initial_targets ^= m_state.pieces(not to_move_c, king_c);
         }
@@ -68,14 +68,14 @@ public:
         constexpr auto capture(std::size_t const sq)
         {
                 m_candidate_action.capture(sq, is_king(sq));
-                if constexpr (is_passing_capture_v<rules_type>) {
+                if constexpr (rules_type::is_passing_capture) {
                         m_empty.insert(sq);
                 }
         }
 
         constexpr auto release(std::size_t const sq)
         {
-                if constexpr (is_passing_capture_v<rules_type>) {
+                if constexpr (rules_type::is_passing_capture) {
                         m_empty.erase(sq);
                 }
                 m_candidate_action.release(sq, is_king(sq));
@@ -160,7 +160,7 @@ private:
         constexpr auto precedence_duplicates() const
                 -> void
         {
-                if constexpr (is_trivial_precedence_v<rules_type>) {
+                if constexpr (rules_type::is_trivial_precedence) {
                         add_with_equal_precedence();
                 } else {
                         add_by_precedence();
@@ -209,7 +209,7 @@ private:
 
         [[nodiscard]] constexpr auto is_small() const noexcept
         {
-                return m_candidate_action.num_captured_pieces() < large_jump_v<rules_type>;
+                return m_candidate_action.num_captured_pieces() < rules_type::large_jump;
         }
 
         [[nodiscard]] constexpr auto is_unique() const noexcept

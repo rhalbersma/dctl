@@ -5,7 +5,7 @@
 
 #include <core/rules/precedence.hpp>       // is_strictly_sorted
 #include <dctl/core/rules/italian.hpp>     // italian
-#include <dctl/core/rules/type_traits.hpp> // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, is_superior_rank_jump, is_ordering, to_precedence
+#include <dctl/core/rules/type_traits.hpp> // to_precedence
 #include <dctl/core/state/piece.hpp>       // king, pawn
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <cstddef>                         // size_t
@@ -22,16 +22,16 @@ using T = italian;
 
 BOOST_AUTO_TEST_CASE(RuleTraits)
 {
-        static_assert(not is_backward_pawn_jump_v<T>);
-        static_assert(not is_long_ranged_king_v<T>);
+        static_assert(not T::is_backward_pawn_jump);
+        static_assert(not T::is_long_ranged_king);
 
-        static_assert(is_superior_rank_jump_v<T>);
+        static_assert(T::is_superior_rank_jump);
 
-        static_assert(not is_trivial_precedence_v<T>);
-        static_assert(is_quantity_precedence_v<T>);
-        static_assert(is_modality_precedence_v<T>);
-        static_assert(is_contents_precedence_v<T>);
-        static_assert(is_ordering_precedence_v<T>);
+        static_assert(not T::is_trivial_precedence);
+        static_assert(T::is_quantity_precedence);
+        static_assert(T::is_modality_precedence);
+        static_assert(T::is_contents_precedence);
+        static_assert(T::is_ordering_precedence);
 
         struct Action
         {

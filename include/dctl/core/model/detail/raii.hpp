@@ -6,7 +6,6 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_RAII_HPP
 #define DCTL_CORE_MODEL_DETAIL_RAII_HPP
 
-#include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/piece.hpp> // pawn, king
 #include <dctl/util/type_traits.hpp> // rules_t
 #include <cassert>                   // assert
@@ -63,7 +62,7 @@ public:
         ~king_targets() = default;
 
         constexpr ~king_targets() noexcept
-                requires is_superior_rank_jump_v<rules_t<Builder>>
+                requires rules_t<Builder>::is_superior_rank_jump
         {
                 m_builder.toggle_king_targets();
         }
@@ -71,7 +70,7 @@ public:
         explicit constexpr king_targets(Builder& b)
                 : m_builder(b)
         {
-                if constexpr (is_superior_rank_jump_v<rules_t<Builder>>) {
+                if constexpr (rules_t<Builder>::is_superior_rank_jump) {
                         m_builder.toggle_king_targets();
                 }
         }

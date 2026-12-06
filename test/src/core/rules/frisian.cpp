@@ -5,7 +5,7 @@
 
 #include <core/rules/precedence.hpp>       // is_strictly_sorted
 #include <dctl/core/rules/frisian.hpp>     // frisian
-#include <dctl/core/rules/type_traits.hpp> // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, is_orthogonal_jumps, to_precedence
+#include <dctl/core/rules/type_traits.hpp> // to_precedence
 #include <dctl/core/state/piece.hpp>       // king, pawn
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <cstddef>                         // size_t
@@ -22,15 +22,15 @@ using T = frisian;
 
 BOOST_AUTO_TEST_CASE(RuleTraits)
 {
-        static_assert(is_backward_pawn_jump_v<T>);
-        static_assert(is_long_ranged_king_v<T>);
+        static_assert(T::is_backward_pawn_jump);
+        static_assert(T::is_long_ranged_king);
 
-        static_assert(is_orthogonal_jumps_v<T>);
+        static_assert(T::is_orthogonal_jumps);
 
-        static_assert(not is_trivial_precedence_v<T>);
-        static_assert(is_quantity_precedence_v<T>);
-        static_assert(is_contents_precedence_v<T>);
-        static_assert(is_modality_precedence_v<T>);
+        static_assert(not T::is_trivial_precedence);
+        static_assert(T::is_quantity_precedence);
+        static_assert(T::is_contents_precedence);
+        static_assert(T::is_modality_precedence);
 
         struct Action
         {

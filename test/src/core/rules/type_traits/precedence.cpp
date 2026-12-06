@@ -3,10 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/rules.hpp>             // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <dctl/core/rules/type_traits.hpp> // is_trivial, is_ordering, is_absolute_modality
-#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
-#include <tuple>                           // tuple
+#include <dctl/core/rules.hpp>      // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                    // tuple
 
 namespace {
 
@@ -19,7 +18,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_trivial_precedence_v<T>);
+        static_assert(T::is_trivial_precedence);
 }
 
 using VariantsFalse = std::tuple<
@@ -27,7 +26,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_trivial_precedence_v<T>);
+        static_assert(not T::is_trivial_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -39,7 +38,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_quantity_precedence_v<T>);
+        static_assert(not T::is_quantity_precedence);
 }
 
 using VariantsTrue = std::tuple<
@@ -47,7 +46,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_quantity_precedence_v<T>);
+        static_assert(T::is_quantity_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -59,7 +58,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_contents_precedence_v<T>);
+        static_assert(not T::is_contents_precedence);
 }
 
 using VariantsTrue = std::tuple<
@@ -67,7 +66,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_contents_precedence_v<T>);
+        static_assert(T::is_contents_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -79,7 +78,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_modality_precedence_v<T>);
+        static_assert(not T::is_modality_precedence);
 }
 
 using VariantsTrue = std::tuple<
@@ -87,7 +86,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_modality_precedence_v<T>);
+        static_assert(T::is_modality_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -99,7 +98,7 @@ using VariantsFalse = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not is_ordering_precedence_v<T>);
+        static_assert(not T::is_ordering_precedence);
 }
 
 using VariantsTrue = std::tuple<
@@ -107,7 +106,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(is_ordering_precedence_v<T>);
+        static_assert(T::is_ordering_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -119,7 +118,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert((is_quantity_precedence_v<T> or is_contents_precedence_v<T> or is_modality_precedence_v<T> or is_ordering_precedence_v<T>) == not is_trivial_precedence_v<T>);
+        static_assert((T::is_quantity_precedence or T::is_contents_precedence or T::is_modality_precedence or T::is_ordering_precedence) == not T::is_trivial_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -77,7 +77,7 @@ class jumps<color_<Side>, DuplicatesPolicy>
         using pawn_jumps = detail::pawn_jumps<rules_t<State>, board_t<State>, to_move_>;
 
         template<class State>
-        static constexpr bool MSVC_WORKAROUND = is_trivial_precedence_v<rules_t<State>> and std::same_as<DuplicatesPolicy, keep_duplicates_tag>;
+        static constexpr bool MSVC_WORKAROUND = rules_t<State>::is_trivial_precedence and std::same_as<DuplicatesPolicy, keep_duplicates_tag>;
 
         template<class State, class Action>
         using container_type = std::conditional_t<

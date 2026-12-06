@@ -6,7 +6,6 @@
 #ifndef DCTL_CORE_STATE_BASIC_STATE_HPP
 #define DCTL_CORE_STATE_BASIC_STATE_HPP
 
-#include <dctl/core/rules/type_traits.hpp> // is_orthogonal_jumps_v, is_restricted_king_move_v
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/state/position.hpp>
@@ -33,7 +32,7 @@ template<class Rules, class Board>
 class basic_state
 {
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
-        static_assert(not is_orthogonal_jumps_v<Rules> or Board::padded_width - Board::embedding::grid.width >= 2);
+        static_assert(not Rules::is_orthogonal_jumps or Board::padded_width - Board::embedding::grid.width >= 2);
 
 public:
         using rules_type    = Rules;
@@ -48,7 +47,7 @@ private:
         struct most_recently_pushed_king_tag
         {};
 
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_restricted_king_move_v<Rules>, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_restricted_king_move, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
         color m_color;
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
@@ -72,7 +71,7 @@ public:
 
         auto operator==(basic_state const&) const -> bool = default;
 
-        [[nodiscard]] static constexpr auto initial(int separation = initial_position_gap_v<Rules> + (Board::height % 2)) noexcept
+        [[nodiscard]] static constexpr auto initial(int separation = Rules::initial_position_gap + (Board::height % 2)) noexcept
                 -> basic_state
         {
                 return {
@@ -110,7 +109,7 @@ public:
         [[nodiscard]] constexpr auto targets(auto c, auto p) const noexcept
                 requires is_integral_constant_v<decltype(c), color> and is_integral_constant_v<decltype(p), piece>
         {
-                if constexpr (p == pawn_c and is_superior_rank_jump_v<Rules>) {
+                if constexpr (p == pawn_c and Rules::is_superior_rank_jump) {
                         return pieces(not c, pawn_c);
                 } else {
                         return pieces(not c);

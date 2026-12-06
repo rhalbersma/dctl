@@ -112,6 +112,7 @@ target_sources(
         include/dctl/core/action/ostream.hpp
         include/dctl/core/board.hpp
         include/dctl/core/board/basic_board.hpp
+        include/dctl/core/board/board.hpp
         include/dctl/core/board/direction.hpp
         include/dctl/core/board/mask.hpp
         include/dctl/core/model.hpp
@@ -132,6 +133,7 @@ target_sources(
         include/dctl/core/model/detail/tables.hpp
         include/dctl/core/model/result.hpp
         include/dctl/core/rules.hpp
+        include/dctl/core/rules/basic_rules.hpp
         include/dctl/core/rules/checkers.hpp
         include/dctl/core/rules/czech.hpp
         include/dctl/core/rules/frisian.hpp
@@ -139,6 +141,7 @@ target_sources(
         include/dctl/core/rules/italian.hpp
         include/dctl/core/rules/killer.hpp
         include/dctl/core/rules/pool.hpp
+        include/dctl/core/rules/rules.hpp
         include/dctl/core/rules/russian.hpp
         include/dctl/core/rules/spanish.hpp
         include/dctl/core/rules/thai.hpp
@@ -182,7 +185,6 @@ target_sources(
         include/dctl/util/hash/replace.hpp
         include/dctl/util/statistics.hpp
         include/dctl/util/stopwatch.hpp
-        include/dctl/util/tti.hpp
         include/dctl/util/type_traits.hpp
         include/dctl/util/units.hpp
         include/dctl/util/zobrist/accumulate.hpp

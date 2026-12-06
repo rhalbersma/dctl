@@ -13,7 +13,6 @@
 #include <dctl/core/model/detail/pattern.hpp>     // jump_from, jump_targets
 #include <dctl/core/model/detail/raii.hpp>        // capture, lift
 #include <dctl/core/model/detail/stride.hpp>      // next, prev
-#include <dctl/core/rules/type_traits.hpp>        // is_superior_rank_jump_t, is_promotion_en_passant_t
 #include <dctl/core/state/color.hpp>              // color, color_
 #include <dctl/core/state/piece.hpp>              // pawn_, king_
 #include <dctl/util/type_traits.hpp>              // action_t, board_t, rules_t, set_t
@@ -35,7 +34,7 @@ class pawn_jumps<Rules, Board, color_<Side>>
         using set_type   = set_t<mask_type>;
         using king_jumps = detail::king_jumps<rules_type, board_type, color_<Side>>;
 
-        static constexpr auto pawn_jump_directions = tabula::transform(pawn_jump_directions_v<rules_type>, [](auto dir) {
+        static constexpr auto pawn_jump_directions = tabula::transform(rules_type::pawn_jump_directions, [](auto dir) {
                 return direction_c<oriented<Side == color::black>(dir)>{};
         });
 
@@ -66,7 +65,7 @@ private:
                 -> void
         {
                 raii::capture const guard1{prev<board_type, Direction>{}(sq), builder};
-                if constexpr (is_passing_promotion_v<rules_type>) {
+                if constexpr (rules_type::is_passing_promotion) {
                         if (mask_type::promotion(Side).contains(sq)) {
                                 raii::king_targets guard2{builder};
                                 if (not king_jumps::template next_target_passing_promotion<Direction>(sq, builder)) {

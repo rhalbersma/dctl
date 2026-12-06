@@ -6,6 +6,8 @@
 #ifndef DCTL_CORE_RULES_HPP
 #define DCTL_CORE_RULES_HPP
 
+#include <dctl/core/rules/rules.hpp>         // IWYU pragma: export
+#include <dctl/core/rules/basic_rules.hpp>   // IWYU pragma: export
 #include <dctl/core/rules/checkers.hpp>      // IWYU pragma: export
 #include <dctl/core/rules/czech.hpp>         // IWYU pragma: export
 #include <dctl/core/rules/frisian.hpp>       // IWYU pragma: export
