@@ -6,9 +6,9 @@
 #ifndef DCTL_CORE_RULES_FRISIAN_HPP
 #define DCTL_CORE_RULES_FRISIAN_HPP
 
+#include <dctl/core/board/board.hpp>     // boards
 #include <dctl/core/board/direction.hpp> // direction, directions_c
 #include <dctl/util/type_traits.hpp>     // board_t, set_t
-#include <tabula/games/draughts.hpp>     // draughts
 #include <tuple>                         // make_tuple
 #include <type_traits>                   // decay_t
 
@@ -18,7 +18,7 @@ namespace block_adl {
 // http://www.friesdammen.nl/dam/pagefr.php?articleID=20
 struct frisian
 {
-        using board = tabula::draughts::frisian;
+        static constexpr auto board = boards::frisian;
 
         static constexpr auto is_backward_pawn_jump = true;
         static constexpr auto is_long_ranged_king   = true;

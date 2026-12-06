@@ -22,7 +22,7 @@ BOOST_AUTO_TEST_SUITE(TraversalInitialBoard10x10)
 
 BOOST_AUTO_TEST_CASE(International)
 {
-        auto const state = basic_state<international, basic_board<tabula::draughts::international>>::initial();
+        auto const state = basic_state<international, basic_board<boards::international>>::initial();
         auto const leafs = std::vector<std::vector<std::size_t>>{
                 {9, 81, 658, 4'265, 27'117, 167'140, 1'049'442, 6'483'971, 41'022'614, 258'935'682, 1'666'207'133, 10'752'899'471},
                 {9, 81, 658, 4'265, 27'117, 167'140, 1'049'442, 6'483'961, 41'022'423, 258'895'763, 1'665'861'398}
@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(International)
 
 BOOST_AUTO_TEST_CASE(Killer)
 {
-        auto const state = basic_state<killer<international>, basic_board<tabula::draughts::international>>::initial();
+        auto const state = basic_state<killer<international>, basic_board<boards::international>>::initial();
         auto const leafs = std::vector<std::vector<std::size_t>>{
                 {9, 81, 658, 4'265, 27'117, 167'140, 1'049'442, 6'483'971, 41'022'614, 258'935'682, 1'666'207'133, 10'752'899'471},
                 {9, 81, 658, 4'265, 27'117, 167'140, 1'049'442, 6'483'961, 41'022'423, 258'895'763, 1'665'861'398}
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE(Killer)
 
 BOOST_AUTO_TEST_CASE(Frisian)
 {
-        auto const state = basic_state<frisian, basic_board<tabula::draughts::frisian>>::initial();
+        auto const state = basic_state<frisian, basic_board<boards::frisian>>::initial();
         auto const leafs = std::vector<std::vector<std::size_t>>{
                 {9, 81, 658, 3'880, 21'345, 103'584, 550'314, 2'907'905, 16'204'497, 90'161'025, 521'287'205},
                 {9, 81, 658, 3'874, 21'265, 102'431, 540'126, 2'825'779, 15'605'069, 85'817'725, 491'186'430}

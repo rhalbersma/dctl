@@ -17,7 +17,7 @@ auto main() -> int
             traversal::depth_limited_count<true>( // perft with bulk-counting
               basic_state<
                 international,
-                basic_board<tabula::draughts::international>
+                basic_board<boards::international>
               >::initial(),                       // the starting position in International Draughts
               7,                                  // depth = 7
               drop_duplicates_gen                 // no duplicate captures

@@ -6,24 +6,28 @@
 #ifndef DCTL_CORE_BOARD_BASIC_BOARD_HPP
 #define DCTL_CORE_BOARD_BASIC_BOARD_HPP
 
-#include <tabula/square.hpp> // basic_square
-#include <algorithm>         // min
-#include <array>             // array
-#include <cassert>           // assert
-#include <cstddef>           // size_t
-#include <iomanip>           // setfill, setw
-#include <ranges>            // iota
-#include <sstream>           // stringstream
-#include <string>            // string
+#include <dctl/core/board/board.hpp> // board
+#include <tabula/board.hpp>          // basic_board
+#include <tabula/square.hpp>         // basic_square
+#include <algorithm>                 // min
+#include <array>                     // array
+#include <cassert>                   // assert
+#include <cstddef>                   // size_t
+#include <iomanip>                   // setfill, setw
+#include <ranges>                    // iota
+#include <sstream>                   // stringstream
+#include <string>                    // string
 
 namespace dctl::core {
 namespace block_adl {
 
 // A tabula board, whose embedding numbers the bits, with the tables that relate those bits to square numbers.
-template<class Board>
+template<board B>
 class basic_board :
-        public Board
+        public tabula::basic_board<tabula::board(B)>
 {
+        using Board = tabula::basic_board<tabula::board(B)>;
+
 public:
         using type        = basic_board;
         using square_type = tabula::basic_square<Board::grid>;
@@ -63,7 +67,7 @@ private:
                 auto first = Board::padded_size;
                 for (auto const index : squares_in_grid) {
                         if (auto const square = square_at(index); Board::is_valid(square)) {
-                                first = std::min(first, Board::embedded(square));
+                                first = std::min(first, Board::to_embedded(square));
                         }
                 }
                 return first;
@@ -72,7 +76,7 @@ private:
         static constexpr auto number(square_type const square) noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(Board::numeric(square) - 1);
+                return static_cast<std::size_t>(Board::to_numeric(square) - 1);
         }
 
 public:
@@ -80,7 +84,7 @@ public:
         static constexpr auto bit(square_type const square) noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(Board::embedded(square) - first_embedded);
+                return static_cast<std::size_t>(Board::to_embedded(square) - first_embedded);
         }
 
 private:
@@ -162,7 +166,7 @@ public:
         static auto algebraic_from_bit(std::size_t const n)
                 -> std::string
         {
-                return Board::algebraic(square(n));
+                return Board::to_algebraic(square(n));
         }
 };
 

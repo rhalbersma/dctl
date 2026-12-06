@@ -7,10 +7,10 @@
 #define DCTL_CORE_RULES_TYPE_TRAITS_HPP
 
 #include <dctl/core/board/basic_board.hpp> // basic_board
+#include <dctl/core/board/board.hpp>       // board, boards
 #include <dctl/core/board/direction.hpp>   // direction, directions_c
 #include <dctl/util/tti.hpp>               // PP_TTI_STATIC_MEMBER
 #include <dctl/util/type_traits.hpp>       // rules_t
-#include <tabula/games/draughts.hpp>       // draughts
 #include <algorithm>                       // min, max
 #include <concepts>                        // same_as
 #include <cstdint>                         // uint8_t
@@ -22,20 +22,14 @@ namespace dctl::core {
 
 // The board a rules type names, else the 8x8 board that most rules are played on.
 template<class Rules>
-struct rules_board
-{
-        using type = tabula::draughts::checkers;
-};
+inline constexpr board rules_board_v = boards::checkers;
 
 template<class Rules>
-        requires requires { typename Rules::board; }
-struct rules_board<Rules>
-{
-        using type = Rules::board;
-};
+        requires requires { Rules::board; }
+inline constexpr board rules_board_v<Rules> = Rules::board;
 
 template<class Rules>
-using default_board_t = basic_board<typename rules_board<Rules>::type>;
+using default_board_t = basic_board<rules_board_v<Rules>>;
 
 PP_TTI_STATIC_MEMBER(is_orthogonal_jumps, false)
 

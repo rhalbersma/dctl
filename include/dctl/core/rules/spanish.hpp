@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_RULES_SPANISH_HPP
 #define DCTL_CORE_RULES_SPANISH_HPP
 
-#include <tabula/games/draughts.hpp> // draughts
+#include <dctl/core/board/board.hpp> // boards
 #include <tuple>                     // make_tuple
 
 namespace dctl::core {
@@ -16,7 +16,7 @@ namespace block_adl {
 struct spanish
 {
         // 2.1 NOMENCLATURA DO TABULEIRO
-        using board = tabula::draughts::spanish; // 2.1.2, 2.1.5
+        static constexpr auto board = boards::spanish; // 2.1.2, 2.1.5
 
         static constexpr auto is_long_ranged_king   = true;
         static constexpr auto is_backward_pawn_jump = false;

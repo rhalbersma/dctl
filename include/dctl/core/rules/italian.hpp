@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_RULES_ITALIAN_HPP
 #define DCTL_CORE_RULES_ITALIAN_HPP
 
-#include <tabula/games/draughts.hpp> // draughts
+#include <dctl/core/board/board.hpp> // boards
 #include <tuple>                     // make_tuple
 
 namespace dctl::core {
@@ -16,7 +16,7 @@ namespace block_adl {
 struct italian
 {
         // Art. 2 - Il materiale
-        using board = tabula::draughts::italian; // 2.1, 2.3
+        static constexpr auto board = boards::italian; // 2.1, 2.3
 
         // Art. 4 - Gli spostamenti semplici
         static constexpr auto is_long_ranged_king = false; // 4.7

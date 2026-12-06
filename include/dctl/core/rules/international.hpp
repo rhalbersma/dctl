@@ -6,8 +6,8 @@
 #ifndef DCTL_CORE_RULES_INTERNATIONAL_HPP
 #define DCTL_CORE_RULES_INTERNATIONAL_HPP
 
+#include <dctl/core/board/board.hpp>     // boards
 #include <dctl/core/board/direction.hpp> // direction, directions_c
-#include <tabula/games/draughts.hpp>     // draughts
 
 namespace dctl::core {
 namespace block_adl {
@@ -16,8 +16,8 @@ namespace block_adl {
 struct international
 {
         // 2. The material
-        using board                                = tabula::draughts::international; // 2.1, 2.4
-        static constexpr auto initial_position_gap = 2;                               // 2.8
+        static constexpr auto board                = boards::international; // 2.1, 2.4
+        static constexpr auto initial_position_gap = 2;                     // 2.8
 
         // 3. The movement of the piece
         static constexpr auto is_long_ranged_king = true; // 3.9

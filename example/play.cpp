@@ -17,7 +17,7 @@ using namespace dctl::algo;
 auto main() -> int
 {
         using Rules = international;
-        using Board = basic_board<tabula::draughts::international>;
+        using Board = basic_board<boards::international>;
         using State = basic_state<Rules, Board>;
 
         auto initial = pdn::read<Rules, Board>{}("B:BK17,K24:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46");

@@ -6,8 +6,8 @@
 #ifndef DCTL_CORE_RULES_POOL_HPP
 #define DCTL_CORE_RULES_POOL_HPP
 
+#include <dctl/core/board/board.hpp>     // boards
 #include <dctl/core/board/direction.hpp> // direction, directions_c
-#include <tabula/games/draughts.hpp>     // draughts
 
 namespace dctl::core {
 namespace block_adl {
@@ -15,8 +15,8 @@ namespace block_adl {
 // http://americanpoolcheckers.us/americanpoolcheckers/index.php/history/apca-tournament-rules-of-play
 struct pool
 {
-        using board                                = tabula::draughts::checkers; // 1, 2 (and 4)
-        static constexpr auto initial_position_gap = 2;                          // 5
+        static constexpr auto board                = boards::checkers; // 1, 2 (and 4)
+        static constexpr auto initial_position_gap = 2;                // 5
 
         static constexpr auto is_backward_pawn_jump  = true;  // 14
         static constexpr auto is_long_ranged_king    = true;  // 15

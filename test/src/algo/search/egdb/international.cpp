@@ -6,6 +6,7 @@
 #include <algo/search/fixture.hpp>
 #include <dctl/core.hpp>
 #include <boost/test/unit_test.hpp>
+#include <tabula/region.hpp> // rect
 #include <vector>
 
 using namespace dctl::algo;
@@ -13,7 +14,7 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(SearchEGDBInternational)
 
-using F = search::Fixture<basic_state<international, basic_board<tabula::basic_draughts<10, 10>>>, search::DefaultObjective>;
+using F = search::Fixture<basic_state<international, basic_board<board{.region = tabula::rect(10, 10)}>>, search::DefaultObjective>;
 
 BOOST_FIXTURE_TEST_CASE(DavidGoliath, F)
 {

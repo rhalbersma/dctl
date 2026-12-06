@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_RULES_CZECH_HPP
 #define DCTL_CORE_RULES_CZECH_HPP
 
-#include <tabula/games/draughts.hpp> // draughts
+#include <dctl/core/board/board.hpp> // boards
 
 namespace dctl::core {
 namespace block_adl {
@@ -15,8 +15,8 @@ namespace block_adl {
 
 struct czech
 {
-        using board                                 = tabula::draughts::czech; // 2.1, 2.4
-        static constexpr auto is_algebraic_notation = true;                    // 2.6
+        static constexpr auto board                 = boards::czech; // 2.1, 2.4
+        static constexpr auto is_algebraic_notation = true;          // 2.6
         static constexpr auto jumpsep               = ':';
 
         static constexpr auto is_long_ranged_king    = true;  // 3.9
