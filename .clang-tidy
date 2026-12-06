@@ -6,6 +6,7 @@
 ---
 # Static analysis for the public headers, run by the Clang-Tidy workflow over the generated header self-sufficiency
 # translation units and the test sources.
+# misc-no-recursion is off because a multi-jump capture is found by depth-first search, which recurses by design.
 Checks: >
   bugprone-*,
   clang-analyzer-*,
@@ -14,6 +15,7 @@ Checks: >
   performance-*,
   portability-*,
   readability-*,
+  -misc-no-recursion,
   -misc-non-private-member-variables-in-classes,
   -readability-avoid-nested-conditional-operator,
   -readability-identifier-length,
