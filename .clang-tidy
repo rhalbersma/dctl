@@ -30,6 +30,8 @@ FormatStyle: none
 CheckOptions:
   # A literal shift count or width such as 1ULL << 30 is signed int, yet cannot sign-extend anything.
   bugprone-signed-bitwise.IgnorePositiveIntegerLiterals: true
+  # A final comma makes clang-format break a list one item per line, and the tests group legal moves one king ray per row.
+  readability-trailing-comma.MultiLineCommaPolicy: Ignore
   # Prefer alternative tokens for logical operators.
   readability-operators-representation.BinaryOperators: 'not;and;or'
   # No Boost library ships IWYU pragmas, so nothing there is attributable to a header a consumer names.
