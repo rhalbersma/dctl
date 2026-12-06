@@ -1,0 +1,33 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Clang-CL
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+  # canary.yml calls this weekly, so the stub stays callable itself.
+  workflow_call:
+
+jobs:
+  # The same Visual Studio ladder as msvc.yml, with clang-cl in front of the
+  # MSVC STL instead of cl. Its own cache prefix, since the two callers build
+  # the dependencies with different compilers.
+  clang_cl:
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    with:
+      toolset: ClangCL,host=x64
+      preview_toolset_prefix: "ClangCL,"
+      cache_prefix: clang-cl

@@ -1,12 +1,22 @@
-#          Copyright Rein Halbersma 2010-2023.
+#          Copyright Rein Halbersma 2010-2026.
 # Distributed under the Boost Software License, Version 1.0.
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-find_package(Boost CONFIG REQUIRED COMPONENTS unit_test_framework)
+add_library(dctl_test_options INTERFACE)
+option(DCTL_WARNINGS_AS_ERRORS "Treat warnings as errors in dctl tests" ${PROJECT_IS_TOP_LEVEL})
+# A perft or search suite runs for minutes in Release and for hours in Debug, so only a build that asks for them has them.
+option(DCTL_BUILD_SLOW_TESTS "Build the perft and search suites under test/src/algo" OFF)
+
+# clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style driver flags, not GNU-style ones.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    set(dctl_is_clang_cl ON)
+else()
+    set(dctl_is_clang_cl OFF)
+endif()
 
 set(cxx_compile_definitions
-    BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE
+    BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE  # https://github.com/boostorg/config/issues/207
     BOOST_ALL_NO_LIB
     BOOST_TEST_MAIN
     $<$<CXX_COMPILER_ID:MSVC>:
@@ -18,97 +28,145 @@ set(cxx_compile_options_warnings
     $<$<CXX_COMPILER_ID:MSVC>:
         /W4
         /permissive-
-        /WX
+        /bigobj
         /wd4244                             # triggered by 32/64 bit incompatibilities
         /wd4458                             # triggered by types hiding data members
         /wd4459                             # triggered by Boost.Accumulators
         /wd4805                             # triggered by bit-wise XOR on booleans
     >
-    $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>:
-        -Werror
-        -pedantic-errors
-    >    
     $<$<CXX_COMPILER_ID:Clang>:
         -Weverything
         -Wno-unknown-warning-option         # forward compatibility for new Clang warnings
         -Wno-c++98-compat
         -Wno-c++98-compat-pedantic
+        -Wno-c++20-extensions
         -Wno-bitwise-instead-of-logical
         -Wno-covered-switch-default
         -Wno-ctad-maybe-unsupported
+        -Wno-padded
         -Wno-unsafe-buffer-usage
+        -Wno-nrvo                           # constexpr IIFE table init: no runtime cost either way
+        -Wno-c2y-extensions                 # triggered by Boost.Test's use of __COUNTER__
         -Wno-disabled-macro-expansion       # triggered by Boost.Test
-        -Wno-c2y-extensions                 # triggered by Boost.Test
         -Wno-global-constructors            # triggered by Boost.Test
         -Wno-used-but-marked-unused         # triggered by Boost.Test
         -Wno-zero-as-null-pointer-constant  # triggered by Boost.Test
-        -Wno-padded                         # only affects performance
     >
     $<$<CXX_COMPILER_ID:GNU>:
         -Wall
         -Wextra
         -Wpedantic
         -Wconversion
-        -Wnrvo
         -Wshadow
         -Wsign-compare
         -Wsign-conversion
         -Wsign-promo
         -Wno-maybe-uninitialized            # triggered by Boost.Graph
     >
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${dctl_is_clang_cl}>>>:
+        -pedantic-errors
+    >
 )
 
-set(cxx_compile_options_optimization
-    # Not on Windows, whose x64 ABI aligns the stack to 16 bytes, which GCC's 32-byte AVX spills to fixed frame slots assume it exceeds.
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<PLATFORM_ID:Windows>>>:
-        -march=native
-    >
+target_compile_definitions(
+    dctl_test_options INTERFACE
+    ${cxx_compile_definitions}
+)
+target_compile_options(
+    dctl_test_options INTERFACE
+    ${cxx_compile_options_warnings}
+    $<$<AND:$<BOOL:${DCTL_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
+    $<$<AND:$<BOOL:${DCTL_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
+    # Pre-empts MinGW's 32-byte aligned stores to a 16-byte aligned stack, which bite the moment AVX is enabled.
+    $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:-Wa$<COMMA>-muse-unaligned-vector-move>
+    $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:-Wa$<COMMA>-mbig-obj>
+)
+
+# The perft and search suites measure the move generator, so they build for the machine they run on.
+add_library(dctl_slow_test_options INTERFACE)
+target_compile_options(
+    dctl_slow_test_options INTERFACE
+    # Not on Windows, whose x64 ABI aligns the stack to 16 bytes, which GCC's 32-byte AVX spills assume it exceeds.
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<PLATFORM_ID:Windows>>>:-march=native>
     # A perft unit inlines past GCC's default budget: at the default, GCC 15 runs board_large 1.9 times slower.
-    $<$<CXX_COMPILER_ID:GNU>:
-        --param=inline-unit-growth=200
-    >
+    $<$<CXX_COMPILER_ID:GNU>:--param=inline-unit-growth=200>
 )
 
-set(cxx_compile_options_mbig_obj
-    $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:
-	    -Wa,-mbig-obj
-    >
+# Each public header is compiled as its own translation unit, with the unit tests' warnings, proving it self-sufficient.
+set(public_header_dir ${PROJECT_SOURCE_DIR}/include)
+file(
+    GLOB_RECURSE public_headers
+    CONFIGURE_DEPENDS
+    RELATIVE ${public_header_dir}
+    ${public_header_dir}/dctl/*.hpp
+)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency)
+
+foreach(h ${public_headers})
+    string(REPLACE "/" "." header_test_id ${h})
+    string(REGEX REPLACE "[.]hpp$" "" header_test_id ${header_test_id})
+    set(header_test_source ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency/${header_test_id}.cpp)
+    # An IWYU pragma because misc-include-cleaner sees the one include as unused; a trailing return type for main.
+    file(
+        WRITE ${header_test_source}
+        "#include <${h}> // IWYU pragma: keep\nauto main() -> int {}\n"
+    )
+
+    add_executable(header.${header_test_id} ${header_test_source})
+    target_link_libraries(
+        header.${header_test_id} PRIVATE
+        ${PROJECT_NAME}::${PROJECT_NAME}
+        dctl_test_options
+    )
+    add_test(NAME header.${header_test_id} COMMAND header.${header_test_id})
+endforeach()
+
+if(NOT DEFINED Boost_USE_STATIC_LIBS)
+    set(Boost_USE_STATIC_LIBS ON)
+endif()
+
+find_package(
+    Boost CONFIG REQUIRED COMPONENTS
+    unit_test_framework
 )
 
 set(current_include_dir ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(current_source_dir ${CMAKE_CURRENT_SOURCE_DIR}/src)
-file(GLOB_RECURSE targets RELATIVE ${current_source_dir} *.cpp)
+file(
+    GLOB_RECURSE targets
+    CONFIGURE_DEPENDS
+    RELATIVE ${current_source_dir}
+    ${current_source_dir}/*.cpp
+)
 
 foreach(t ${targets})
-    get_filename_component(target_path ${t} PATH)
-    get_filename_component(target_name_we ${t} NAME_WE)
+    cmake_path(GET t PARENT_PATH target_path)
+    cmake_path(GET t STEM target_name_we)
     string(REPLACE "/" "." target_id ${target_path}/${target_name_we})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
-    add_executable(${target_id} src/${t})
+    set(is_slow OFF)
+    if(target_id MATCHES "^algo[.]")
+        set(is_slow ON)
+    endif()
+    if(is_slow AND NOT DCTL_BUILD_SLOW_TESTS)
+        continue()
+    endif()
 
-    target_link_libraries(
-        ${target_id} PRIVATE
-        ${CMAKE_PROJECT_NAME}
-        Boost::unit_test_framework
-    )
+    add_executable(${target_id} src/${t})
 
     target_include_directories(
         ${target_id} PRIVATE
         ${current_include_dir}
     )
 
-    target_compile_definitions(
+    target_link_libraries(
         ${target_id} PRIVATE
-        ${cxx_compile_definitions}
+        ${PROJECT_NAME}::${PROJECT_NAME}
+        Boost::unit_test_framework
+        dctl_test_options
+        $<$<BOOL:${is_slow}>:dctl_slow_test_options>
     )
 
-    target_compile_options(
-        ${target_id} PRIVATE
-        ${cxx_compile_options_warnings}
-        ${cxx_compile_options_optimization}
-        ${cxx_compile_options_mbig_obj}
-    )
-
-    add_test(${target_id} ${target_id})
+    add_test(NAME ${target_id} COMMAND ${target_id})
 endforeach()

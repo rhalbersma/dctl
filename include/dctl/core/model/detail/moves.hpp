@@ -8,6 +8,7 @@
 #include <dctl/core/model/detail/king_moves.hpp>        // king_moves
 #include <dctl/core/model/detail/pawn_moves.hpp>        // pawn_moves
 #include <dctl/core/state/color.hpp>                    // color, color_
+#include <dctl/core/state/piece.hpp>                    // empty_c, king_c, pawn_c
 #include <dctl/util/type_traits.hpp>                    // board_t, rules_t
 
 namespace dctl::core::detail {

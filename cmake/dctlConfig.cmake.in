@@ -1,0 +1,17 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(xstd-ints 0.2.2 CONFIG)
+find_dependency(xstd-misc 0.2.0 CONFIG)
+find_dependency(xstd-bits CONFIG)
+find_dependency(tabula CONFIG)
+find_dependency(Boost 1.83 CONFIG)
+
+include("${CMAKE_CURRENT_LIST_DIR}/dctlTargets.cmake")
+
+check_required_components(dctl)

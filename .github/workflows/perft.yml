@@ -1,0 +1,29 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Perft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  # The perft suites check the move generator against published counts, and run for minutes each only in Release.
+  perft:
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    with:
+      tiers: stable
+      build_types: Release
+      cmake_args: -DDCTL_BUILD_SLOW_TESTS=ON

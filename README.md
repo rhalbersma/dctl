@@ -1,8 +1,18 @@
 # DCTL: Draughts and Checkers Template Library
 
 [![Language](https://img.shields.io/badge/language-C++-blue.svg)](https://isocpp.org/)
-[![Standard](https://img.shields.io/badge/c%2B%2B-23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
+[![Standard](https://img.shields.io/badge/c%2B%2B-26-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
 [![License](https://img.shields.io/badge/license-Boost-blue.svg)](https://opensource.org/licenses/BSL-1.0)
+[![GCC](https://github.com/rhalbersma/dctl/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/gcc.yml)
+[![MinGW](https://github.com/rhalbersma/dctl/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/mingw.yml)
+[![Clang](https://github.com/rhalbersma/dctl/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang.yml)
+[![Clang-libc++](https://github.com/rhalbersma/dctl/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-libc%2B%2B.yml)
+[![Apple Clang](https://github.com/rhalbersma/dctl/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/apple-clang.yml)
+[![Clang-CL](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml)
+[![MSVC](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml)
+[![Perft](https://github.com/rhalbersma/dctl/actions/workflows/perft.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/perft.yml)
+[![Coverage](https://codecov.io/gh/rhalbersma/dctl/branch/master/graph/badge.svg)](https://codecov.io/gh/rhalbersma/dctl)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/dctl/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/dctl)
 [![Lines of Code](https://tokei.rs/b1/github/rhalbersma/dctl?category=code)](https://github.com/rhalbersma/dctl)
 
 A [C++](http://isocpp.org) template library for the games of [draughts](http://en.wikipedia.org/wiki/Draughts) and [checkers](http://en.wikipedia.org/wiki/Checkers_(disambiguation)), supporting almost all known rules variations, board sizes and game objectives.
@@ -45,12 +55,21 @@ The DCTL does not yet provide a fully functioning game engine that can be plugge
 
 ## Requirements
 
-These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and four sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits) and [tabula](https://github.com/rhalbersma/tabula), which supplies the board geometry. They require C++26 and are tested with the following compilers:
+These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and four sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits) and [tabula](https://github.com/rhalbersma/tabula), which supplies the board geometry. They require C++26 and CMake 3.30 or later.
 
-| Platform | Compiler   | Versions     | Build |
-| :------- | :-------   | :-------     | :---- |
-| Linux    | GCC        | $\geq$ 15    | CI currently being ported to GitHub Actions |
-| Linux    | Clang      | $\geq$ 22    | CI currently being ported to GitHub Actions |
+### Continuously tested toolchains
+
+dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required except MSVC 2026 and 2026-Preview, which fail on an ambiguous partial specialization of tabula's `basic_compass<chequer{...}>` until the runner image carries VS 18.7.0. The Perft workflow runs every perft suite in Release on GCC 15.
+
+| Platform | Compiler | Standard Library | Stable | Qualification | Development | CI |
+| :------- | :------- | :--------------- | :----- | :------------ | :---------- | :- |
+| Linux | GCC | libstdc++ | 15 | 16 | 17-SVN | [![GCC](https://github.com/rhalbersma/dctl/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/gcc.yml) |
+| Windows | MinGW | libstdc++ | 15 | 16 | 17-SVN | [![MinGW](https://github.com/rhalbersma/dctl/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/mingw.yml) |
+| Linux | Clang | libstdc++ | 22 (libstdc++ 15) | 23 (libstdc++ 16) | 24-SVN (libstdc++ 17-SVN) | [![Clang](https://github.com/rhalbersma/dctl/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang.yml) |
+| Linux | Clang | libc++ | 22 | 23 | 24-SVN | [![Clang-libc++](https://github.com/rhalbersma/dctl/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-libc%2B%2B.yml) |
+| macOS | Apple Clang | libc++ | 17.0.0 (Xcode 16.4) | 21.0.0 (Xcode 26.6) | — | [![Apple Clang](https://github.com/rhalbersma/dctl/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/apple-clang.yml) |
+| Windows | Clang-CL | MSVC | 19.1.5 (VS 2022) | 20.1.8 (VS 2026) | 20.1.8 (VS 2026-Preview) | [![Clang-CL](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml) |
+| Windows | MSVC | MSVC | — | 2026 | 2026-Preview | [![MSVC](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml) |
 
 ## Installation
 
@@ -65,15 +84,14 @@ CMake takes xstd-ints, xstd-misc, xstd-bits and tabula from an installed package
 
 ### Test-suite
 
-To make sure that your build environment is compatible with the DCTL requirements, the DCTL comes with an extensive suite of unit tests, placed in the `dctl/test` sub-directory. To build and run the test-suite, follow the requirements (in particular: compile Boost.Test), and type (where `-j N` builds on `N` cores in parallel)
+The unit tests live under `test/`. To build and run them (where `-j N` builds on `N` cores in parallel):
 
       cd dctl
-      mkdir build && cd build
-      cmake ..
-      cmake --build . -j N
-      ctest -E "search|traversal"
+      cmake -S . -B build
+      cmake --build build -j N
+      ctest --test-dir build
 
-The build will take less than a minute on a 3.5 GHz Intel i7 (and longer for systems with less parallelism). The test-suite itself takes a second to run. Note that the `ctest` command excludes all unit tests that do a tree search or traversal (these tests will take several minutes to hours to run, respectively). If you do not see any errors, the tests succeeded. Congratulations: your system supports the DCTL, and you are now ready to start coding!
+The perft and search suites under `test/src/algo/` run for minutes each in Release and for hours in Debug, so they are built only on request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how, and what a pull request must pass.
 
 ## Contribute
 
@@ -85,6 +103,6 @@ Special thanks to Aart Bik, Ed Gilbert, Fabien Letouzey, Walter Thoen and Wieger
 
 ## License
 
-Copyright Rein Halbersma 2010-2023.
+Copyright Rein Halbersma 2010-2026.
 Distributed under the [Boost Software License, Version 1.0](http://www.boost.org/users/license.html).
 (See accompanying file LICENSE_1_0.txt or copy at [http://www.boost.org/LICENSE_1_0.txt](http://www.boost.org/LICENSE_1_0.txt))

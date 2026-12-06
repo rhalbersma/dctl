@@ -1,0 +1,36 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+---
+# Static analysis for the public headers, run by the Clang-Tidy workflow over the generated header self-sufficiency
+# translation units and the test sources.
+Checks: >
+  bugprone-*,
+  clang-analyzer-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -misc-non-private-member-variables-in-classes,
+  -readability-avoid-nested-conditional-operator,
+  -readability-identifier-length,
+  -readability-named-parameter,
+  -readability-simplify-boolean-expr
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'include/dctl/.*'
+FormatStyle: none
+CheckOptions:
+  # Prefer alternative tokens for logical operators.
+  readability-operators-representation.BinaryOperators: 'not;and;or'
+  # No Boost library ships IWYU pragmas, so nothing there is attributable to a header a consumer names.
+  misc-include-cleaner.IgnoreHeaders: 'boost/.*'
+  # A lambda already writes its return type after the parameter list, which is
+  # the whole of what this check is for, so for a generic one its suggestion is
+  # the vacuous "-> auto". A lambda whose deduced type is concrete is still
+  # required to name it. clang-tidy 21 began transforming lambdas; 20 silently
+  # accepts the option and does nothing with it, having said nothing about
+  # lambdas in the first place.
+  modernize-use-trailing-return-type.TransformLambdas: all_except_auto

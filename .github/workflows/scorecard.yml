@@ -1,0 +1,37 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Scorecard
+
+# Read-only at workflow level. The write grants the analysis needs are on the
+# job below rather than here: the OpenSSF webapp that ingests published results
+# verifies a workflow file first, and for a job that calls a reusable workflow
+# the path in the OIDC certificate names the shared workflow, not this stub --
+# so this placement is least privilege rather than a requirement. cpp-ci moved
+# its own grants off the workflow level in v0.3.1, which is what unblocked
+# publishing; this keeps the caller's side in the same shape, as xstd's is.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [ master ]
+  branch_protection_rule:
+  schedule:
+    - cron: '30 4 * * 1'
+  workflow_dispatch:
+
+jobs:
+  scorecard:
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write
+      actions: read
+    uses: rhalbersma/cpp-ci/.github/workflows/scorecard.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0

@@ -10,6 +10,7 @@
 #include <cassert>      // assert
 #include <cstddef>      // size_t
 #include <type_traits>  // is_integral
+#include <utility>      // unreachable
 
 namespace dctl::egdb {
 namespace detail {
@@ -84,6 +85,10 @@ public:
                 auto const j = std::min(k, n - k);
                 assert(n <= N);
                 assert(j <= K);
+                // GCC 15 at -O3 otherwise reads choose(n, n + 1) as a subscript of SIZE_MAX, from an n that wraps.
+                if (n > N) {
+                        std::unreachable();
+                }
                 return pascal_triangle[n][j];
         }
 };

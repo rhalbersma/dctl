@@ -1,0 +1,31 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Clang-Format
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The style is the xstd family's .clang-format, the same file xstd-misc, xstd-ints and xstd-bits carry.
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  # Its own tier, deliberately left at stable: a formatter release reformats
+  # the code base, which is not something a compiler bump should decide.
+  clang_format:
+    uses: rhalbersma/cpp-ci/.github/workflows/clang-format.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    with:
+      # example/ too: the shared default is "include test", but this
+      # repository hand-writes a tree of examples as well.
+      paths: include test example
