@@ -19,19 +19,19 @@ using T = czech;
 
 BOOST_AUTO_TEST_CASE(RuleTraits)
 {
-        static_assert(!is_backward_pawn_jump_v<T>);
+        static_assert( not is_backward_pawn_jump_v<T>);
         static_assert(is_long_ranged_king_v<T>);
 
         static_assert(jumpsep_v<T> == ':');
 
-        static_assert(!is_trivial_precedence_v<T>);
+        static_assert( not is_trivial_precedence_v<T>);
         static_assert(is_modality_precedence_v<T>);
 
         struct Action
         {
                 using rules_type [[maybe_unused]] = T;
                 piece m_with;
-                constexpr auto is_with_king() const noexcept { return m_with == piece::king; }
+                [[nodiscard]] constexpr auto is_with_king() const noexcept { return m_with == piece::king; }
         };
 
         auto const jumps = std::vector<Action>

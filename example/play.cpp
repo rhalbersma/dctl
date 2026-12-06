@@ -14,7 +14,7 @@
 using namespace dctl::core;
 using namespace dctl::algo;
 
-int main()
+auto main() -> int
 {
         using Rules = international;
         using Board = basic_board<tabula::draughts::international>;
@@ -31,7 +31,7 @@ int main()
                 std::cout << fen << state;
                 //std::cout << "[" << p.reversible_actions() << "]\n";
 
-                auto actions = drop_duplicates_gen.generate(state);
+                auto actions = dctl::core::basic_model<dctl::core::drop_duplicates_tag, std::integral_constant<bool, false>>::generate(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                         return str_numeric(lhs) < str_numeric(rhs);
                 });
@@ -52,7 +52,7 @@ int main()
                         std::ranges::transform(input, input.begin(), ::tolower);
 
                         if (actions.empty()) {
-                                if (input.empty() || input == "u") {
+                                if (input.empty() or input == "u") {
                                         choice = -2;
                                 } else if (input == "s") {
                                         choice = -1;
@@ -62,7 +62,7 @@ int main()
                                 }
                         } else {
                                 std::stringstream sstr(input);
-                                if (!(sstr >> choice)) {
+                                if (not (sstr >> choice)) {
                                         if (input.empty()) {
                                                 choice = 0;
                                         } else if (input == "s") {

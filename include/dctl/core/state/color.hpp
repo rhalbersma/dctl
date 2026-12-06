@@ -32,7 +32,7 @@ using black_ = color_<color::black>;
 using white_ = color_<color::white>;
 
 template<class Color>
-using not_ = color_<!Color::value>;
+using not_ = color_<not Color::value>;
 
 template<color C>
 inline constexpr auto color_c = color_<C>();
@@ -43,7 +43,7 @@ inline constexpr auto white_c = color_c<color::white>;
 template<color C>
 [[nodiscard]] constexpr auto operator!(color_<C>) noexcept
 {
-        return color_c<!C>;
+        return color_c<not C>;
 }
 
 }       // namespace dctl::core

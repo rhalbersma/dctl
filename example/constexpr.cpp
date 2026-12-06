@@ -9,7 +9,7 @@
 using namespace dctl::algo;
 using namespace dctl::core;
 
-int main()
+auto main() -> int
 {
 /*
 #ifdef __cpp_lib_constexpr_vector

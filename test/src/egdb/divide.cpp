@@ -12,7 +12,7 @@ using namespace dctl::egdb;
 
 using state_type = basic_state<international, basic_board<tabula::draughts::micro>>;
 
-int main()
+auto main() -> int
 {
         dependencies<position_t<state_type>> db(6,6);
         db.print_vertices();

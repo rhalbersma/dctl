@@ -14,7 +14,7 @@ namespace dctl::core {
 template<class Board, class Set>
 [[nodiscard]] constexpr auto is_off_board_pieces(Set const& occupied) noexcept
 {
-        return !(occupied - basic_mask<Board>::squares).empty();
+        return not (occupied - basic_mask<Board>::squares).empty();
 }
 
 template<class Board, class Set>
@@ -46,9 +46,9 @@ template<class Board, class Set>
 [[nodiscard]] constexpr auto is_legal(Set const& black_pawns, Set const& white_pawns, Set const& black_kings, Set const& white_kings) noexcept
 {
         return
-                !is_off_board_pieces<Board>(black_pawns | white_pawns | black_kings | white_kings) and
-                !is_promoted_pawns<Board>(black_pawns, white_pawns) and
-                !is_overlapping_pieces(black_pawns, white_pawns, black_kings, white_kings)
+                not is_off_board_pieces<Board>(black_pawns | white_pawns | black_kings | white_kings) and
+                not is_promoted_pawns<Board>(black_pawns, white_pawns) and
+                not is_overlapping_pieces(black_pawns, white_pawns, black_kings, white_kings)
         ;
 }
 
@@ -56,9 +56,9 @@ template<class Board, class Set>
 [[nodiscard]] constexpr auto is_legal(Set const& black_pawns, Set const& white_pawns) noexcept
 {
         return
-                !is_off_board_pieces<Board>(black_pawns | white_pawns) and
-                !is_promoted_pawns<Board>(black_pawns, white_pawns) and
-                !is_overlapping_pieces(black_pawns, white_pawns)
+                not is_off_board_pieces<Board>(black_pawns | white_pawns) and
+                not is_promoted_pawns<Board>(black_pawns, white_pawns) and
+                not is_overlapping_pieces(black_pawns, white_pawns)
         ;
 }
 

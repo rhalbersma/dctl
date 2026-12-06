@@ -32,7 +32,7 @@ template<class Rules, class Board>
 class basic_state
 {
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
-        static_assert(!is_orthogonal_jumps_v<Rules> or Board::padded_width - Board::embedding::grid.width >= 2);
+        static_assert(not is_orthogonal_jumps_v<Rules> or Board::padded_width - Board::embedding::grid.width >= 2);
 
 public:
         using    rules_type = Rules;
@@ -54,7 +54,7 @@ private:
 
         constexpr auto pass_turn() noexcept
         {
-                m_color = !m_color;
+                m_color = not m_color;
         }
 
 public:
@@ -111,9 +111,9 @@ public:
                 requires is_integral_constant_v<decltype(c), color> and is_integral_constant_v<decltype(p), piece>
         {
                 if constexpr (p == pawn_c and is_superior_rank_jump_v<Rules>) {
-                        return pieces(!c, pawn_c);
+                        return pieces(not c, pawn_c);
                 } else {
-                        return pieces(!c);
+                        return pieces(not c);
                 }
         }
 

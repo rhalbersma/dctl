@@ -68,10 +68,10 @@ public:
                                         auto const blockers = king_jump<rules_type, board_type, direction_t>(from_sq, builder.pieces(empty_c));
                                         if (blockers.empty()) { return; }
                                         auto const first = find_first<board_type, direction_t>(blockers);
-                                        if (!jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) { return; }
+                                        if (not jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) { return; }
                                         capture<direction_t>(next<board_type, direction_t>{}(first), builder);
                                 } else {
-                                        if (!jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(from_sq)) { return; }
+                                        if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(from_sq)) { return; }
                                         capture<direction_t>(next<board_type, direction_t, 2>{}(from_sq), builder);
                                 }
                         });
@@ -103,17 +103,17 @@ private:
         {
                 raii::capture guard{prev<board_type, Direction>{}(sq), builder};
                 auto const n [[maybe_unused]] = king_slide<rules_type, board_type, Direction>(prev<board_type, Direction>{}(sq), builder.pieces(empty_c)).size();
-                if (!next_target<Direction>(sq, n, builder)) {
-                        if constexpr (is_long_ranged_king_v<rules_type> and !is_land_behind_piece_v<rules_type> and is_halt_behind_king_v<rules_type>) {
+                if (not next_target<Direction>(sq, n, builder)) {
+                        if constexpr (is_long_ranged_king_v<rules_type> and not is_land_behind_piece_v<rules_type> and is_halt_behind_king_v<rules_type>) {
                                 if (builder.is_last_jumped_king(prev<board_type, Direction>{}(sq))) {
                                         return builder.finalize(sq);
                                 }                                         return add_sliding_jumps<Direction>(sq, n, builder);
                                
                         }
-                        if constexpr (is_long_ranged_king_v<rules_type> and !is_land_behind_piece_v<rules_type> and !is_halt_behind_king_v<rules_type>) {
+                        if constexpr (is_long_ranged_king_v<rules_type> and not is_land_behind_piece_v<rules_type> and not is_halt_behind_king_v<rules_type>) {
                                 return add_sliding_jumps<Direction>(sq, n, builder);
                         }
-                        if constexpr (!is_long_ranged_king_v<rules_type> or is_land_behind_piece_v<rules_type>) {
+                        if constexpr (not is_long_ranged_king_v<rules_type> or is_land_behind_piece_v<rules_type>) {
                                 return builder.finalize(sq);
                         }
                 }
@@ -139,7 +139,7 @@ private:
                 });
                 if constexpr (is_reverse_king_jump_v<rules_type>) {
                         return scan(king_jump_directions, sq, builder);
-                } else if constexpr (!is_long_ranged_king_v<rules_type> or is_land_behind_piece_v<rules_type>) {
+                } else if constexpr (not is_long_ranged_king_v<rules_type> or is_land_behind_piece_v<rules_type>) {
                         return scan(king_scan_directions, sq, builder);
                 } else {
                         auto found_next = scan(king_scan_directions, sq, builder);
@@ -161,10 +161,10 @@ private:
                                 auto const blockers = king_jump<rules_type, board_type, direction_t>(sq, builder.pieces(empty_c));
                                 if (blockers.empty()) { return false; }
                                 auto const first = find_first<board_type, direction_t>(blockers);
-                                if (!jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) { return false; }
+                                if (not jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) { return false; }
                                 capture<direction_t>(next<board_type, direction_t>{}(first), builder);
                         } else {
-                                if (!jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) { return false; }
+                                if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) { return false; }
                                 capture<direction_t>(next<board_type, direction_t, 2>{}(sq), builder);
                         }
                         return true;

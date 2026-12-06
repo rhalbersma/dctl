@@ -140,7 +140,7 @@ constexpr auto king_slide(std::size_t sq, Set const& empty) noexcept
         assert(Board::is_onboard(sq));
         if constexpr (is_long_ranged_king_v<Rules>) {
                 auto targets = king_slide<Rules, Board, Direction>(sq);
-                if (auto const blockers = targets - empty; !blockers.empty()) {
+                if (auto const blockers = targets - empty; not blockers.empty()) {
                         targets ^= blocker_and_beyond<Rules, Board, Direction>(find_first<Board, Direction>(blockers));
                 }
                 return targets;

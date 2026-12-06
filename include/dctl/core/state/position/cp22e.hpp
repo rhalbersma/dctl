@@ -57,8 +57,8 @@ public:
         [[nodiscard]] constexpr auto make(color c, auto const& a) noexcept
         {
                 if (a.is_jump()) {
-                        pieces(!c, pawn_c) -= a.captured_pieces();
-                        pieces(!c, king_c) -= a.captured_pieces();
+                        pieces(not c, pawn_c) -= a.captured_pieces();
+                        pieces(not c, king_c) -= a.captured_pieces();
                         m_empty ^= a.captured_pieces();
                 }
 

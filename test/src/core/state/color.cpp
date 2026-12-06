@@ -16,8 +16,8 @@ BOOST_AUTO_TEST_CASE(ColorsAreDifferent)
         static_assert(color::black != color::white);
         static_assert(color::white != color::black);
 
-        static_assert(!std::same_as<black_, white_>);
-        static_assert(!std::same_as<white_, black_>);
+        static_assert( not std::same_as<black_, white_>);
+        static_assert( not std::same_as<white_, black_>);
 
         static_assert(black_c != white_c);
         static_assert(white_c != black_c);
@@ -25,14 +25,14 @@ BOOST_AUTO_TEST_CASE(ColorsAreDifferent)
 
 BOOST_AUTO_TEST_CASE(ColorsAreNegativelyRelated)
 {
-        static_assert((!color::black) == color::white);
-        static_assert((!color::white) == color::black);
+        static_assert((not color::black) == color::white);
+        static_assert((not color::white) == color::black);
 
         static_assert(std::same_as<not_<black_>, white_>);
         static_assert(std::same_as<not_<white_>, black_>);
 
-        static_assert((!black_c) == white_c);
-        static_assert((!white_c) == black_c);
+        static_assert((not black_c) == white_c);
+        static_assert((not white_c) == black_c);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

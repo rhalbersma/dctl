@@ -19,7 +19,7 @@ constexpr auto compass = std::array{
 
 BOOST_AUTO_TEST_CASE(ReverseIsAnInvolutionWithoutFixedPoints)
 {
-        static_assert(std::ranges::all_of(compass, [](auto d) { return reverse(reverse(d)) == d && reverse(d) != d; }));
+        static_assert(std::ranges::all_of(compass, [](auto d) { return reverse(reverse(d)) == d and reverse(d) != d; }));
         BOOST_CHECK(true);
 }
 

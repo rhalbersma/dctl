@@ -20,12 +20,12 @@ using T = italian;
 
 BOOST_AUTO_TEST_CASE(RuleTraits)
 {
-        static_assert(!is_backward_pawn_jump_v<T>);
-        static_assert(!is_long_ranged_king_v<T>);
+        static_assert( not is_backward_pawn_jump_v<T>);
+        static_assert( not is_long_ranged_king_v<T>);
 
         static_assert(is_superior_rank_jump_v<T>);
 
-        static_assert(!is_trivial_precedence_v<T>);
+        static_assert( not is_trivial_precedence_v<T>);
         static_assert(is_quantity_precedence_v<T>);
         static_assert(is_modality_precedence_v<T>);
         static_assert(is_contents_precedence_v<T>);
@@ -39,10 +39,10 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
                 piece m_with;
                 std::vector<int> m_piece_order;
 
-                auto num_captured_pieces() const noexcept { return m_num_captured_pieces;  }
-                auto num_captured_kings()  const noexcept { return m_num_captured_kings;   }
-                auto is_with_king()        const noexcept { return m_with == piece::king; }
-                auto const& piece_order()  const noexcept { return m_piece_order;          }
+                [[nodiscard]] auto num_captured_pieces() const noexcept { return m_num_captured_pieces;  }
+                [[nodiscard]] auto num_captured_kings()  const noexcept { return m_num_captured_kings;   }
+                [[nodiscard]] auto is_with_king()        const noexcept { return m_with == piece::king; }
+                [[nodiscard]] auto piece_order()  const noexcept -> auto const& { return m_piece_order;          }
         };
 
         auto const jumps = std::vector<Action>

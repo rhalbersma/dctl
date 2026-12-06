@@ -19,7 +19,7 @@ BOOST_AUTO_TEST_SUITE(IsBackwardPawnJump)
 
         BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
         {
-                static_assert(!is_backward_pawn_jump_v<T>);
+                static_assert( not is_backward_pawn_jump_v<T>);
         }
 
         using VariantsTrue = std::tuple
@@ -43,7 +43,7 @@ BOOST_AUTO_TEST_SUITE(IsOrthogonalJumps)
 
         BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
         {
-                static_assert(!is_orthogonal_jumps_v<T>);
+                static_assert( not is_orthogonal_jumps_v<T>);
         }
 
         using VariantsTrue = std::tuple
@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_SUITE(IsPawnsJumpKings)
 
         BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsTrue)
         {
-                static_assert(!is_superior_rank_jump_v<T>);
+                static_assert( not is_superior_rank_jump_v<T>);
         }
 
         using VariantsFalse = std::tuple
@@ -91,7 +91,7 @@ BOOST_AUTO_TEST_SUITE(JumpRemovalCategory)
 
         BOOST_AUTO_TEST_CASE_TEMPLATE(IsStoppedJumpRemovalTag, T, VariantsStoppedJumpRemovalTag)
         {
-                static_assert(!is_passing_capture_v<T>);
+                static_assert( not is_passing_capture_v<T>);
         }
 
         using VariantsPassingJumpRemovalTag = std::tuple

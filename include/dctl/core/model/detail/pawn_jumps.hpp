@@ -45,7 +45,7 @@ public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& targets, set_type const& empty) noexcept
         {
                 return tabula::any_of(pawn_jump_directions, [&](auto dir) {
-                        return !jump_targets<board_type, decltype(dir)>{}(pawns, targets, empty).empty();
+                        return not jump_targets<board_type, decltype(dir)>{}(pawns, targets, empty).empty();
                 });
         }
 
@@ -70,7 +70,7 @@ private:
                 if constexpr (is_passing_promotion_v<rules_type>) {
                         if (mask_type::promotion(Side).contains(sq)) {
                                 raii::king_targets guard2{builder};
-                                if (!king_jumps::template next_target_passing_promotion<Direction>(sq, builder)) {
+                                if (not king_jumps::template next_target_passing_promotion<Direction>(sq, builder)) {
                                         builder.finalize(sq, piece::king);
                                 }
                         } else  {
@@ -92,7 +92,7 @@ private:
 
                 return tabula::any_of_all(tabula::remove_if(pawn_jump_directions, is_reverse), [&](auto dir) {
                         using direction_t = decltype(dir);
-                        if (!jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) { return false; }
+                        if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) { return false; }
                         capture<direction_t>(next<board_type, direction_t, 2>{}(sq), builder);
                         return true;
                 });

@@ -32,7 +32,7 @@ public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& empty) noexcept
         {
                 return tabula::any_of(pawn_move_directions, [&](auto dir) {
-                        return !move_dest<Board, decltype(dir)>{}(pawns, empty).empty();
+                        return not move_dest<Board, decltype(dir)>{}(pawns, empty).empty();
                 });
         }
 

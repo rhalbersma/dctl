@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 
         static_assert(is_orthogonal_jumps_v<T>);
 
-        static_assert(!is_trivial_precedence_v<T>);
+        static_assert( not is_trivial_precedence_v<T>);
         static_assert(is_quantity_precedence_v<T>);
         static_assert(is_contents_precedence_v<T>);
         static_assert(is_modality_precedence_v<T>);
@@ -39,9 +39,9 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
                 std::size_t m_num_captured_kings;
                 piece m_with;
 
-                constexpr auto num_captured_pieces() const noexcept { return m_num_captured_pieces; }
-                constexpr auto num_captured_kings()  const noexcept { return m_num_captured_kings;  }
-                constexpr auto is_with_king()        const noexcept { return m_with == piece::king; }
+                [[nodiscard]] constexpr auto num_captured_pieces() const noexcept { return m_num_captured_pieces; }
+                [[nodiscard]] constexpr auto num_captured_kings()  const noexcept { return m_num_captured_kings;  }
+                [[nodiscard]] constexpr auto is_with_king()        const noexcept { return m_with == piece::king; }
         };
 
         auto const jumps = std::vector<Action>

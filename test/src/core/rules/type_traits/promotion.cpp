@@ -19,7 +19,7 @@ using VariantsStoppedpromotionTag = std::tuple
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsStoppedpromotionTag, T, VariantsStoppedpromotionTag)
 {
-        static_assert(!is_passing_promotion_v<T>);
+        static_assert( not is_passing_promotion_v<T>);
 }
 
 using VariantsPassingpromotionTag = std::tuple

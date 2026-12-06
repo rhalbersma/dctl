@@ -43,7 +43,7 @@ public:
         constexpr builder(State const& s, SequenceContainer& actions)
         :
                 m_state{s},
-                m_initial_targets(m_state.pieces(!to_move_c)),
+                m_initial_targets(m_state.pieces(not to_move_c)),
                 m_empty(m_state.pieces(empty_c)),
                 m_actions{actions}
         {}
@@ -51,7 +51,7 @@ public:
         constexpr auto toggle_king_targets() noexcept
                 requires is_superior_rank_jump_v<rules_type>
         {
-                m_initial_targets ^= m_state.pieces(!to_move_c, king_c);
+                m_initial_targets ^= m_state.pieces(not to_move_c, king_c);
         }
 
         constexpr auto lift(std::size_t const sq) noexcept
@@ -105,54 +105,54 @@ public:
                 precedence_duplicates();
         }
 
-        constexpr auto pieces(auto&&... args) const noexcept
+        [[nodiscard]] [[nodiscard]] [[nodiscard]] [[nodiscard]] [[nodiscard]] constexpr auto pieces(auto&&... args) const noexcept
                 requires (sizeof...(args) <= 2)
         {
                 return m_state.pieces(std::forward<decltype(args)>(args)...);
         }
 
-        constexpr auto pieces(empty_) const noexcept
+        [[nodiscard]] constexpr auto pieces(empty_) const noexcept
         {
                 return m_empty;
         }
 
-        constexpr auto pieces(occup_) const noexcept
+        [[nodiscard]] constexpr auto pieces(occup_) const noexcept
         {
                 return board_type::squares ^ m_empty;
         }
 
-        constexpr auto targets() const noexcept
+        [[nodiscard]] constexpr auto targets() const noexcept
         {
                 return m_initial_targets - m_candidate_action.captured_pieces();
         }
 
-        constexpr auto is_last_jumped_king(std::size_t const sq) const noexcept
+        [[nodiscard]] constexpr auto is_last_jumped_king(std::size_t const sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
         }
 
-        constexpr auto with() const noexcept
+        [[nodiscard]] constexpr auto with() const noexcept
         {
                 return m_candidate_action.with();
         }
 
-        constexpr auto into() const noexcept
+        [[nodiscard]] constexpr auto into() const noexcept
         {
                 return m_candidate_action.into();
         }
 
-        constexpr auto is_promotion() const noexcept
+        [[nodiscard]] constexpr auto is_promotion() const noexcept
         {
                 return with() == piece::pawn and into() != piece::pawn;
         }
 
-        constexpr auto to_move() const noexcept
+        [[nodiscard]] constexpr auto to_move() const noexcept
         {
                 return m_state.to_move();
         }
 
 private:
-        constexpr auto is_king(std::size_t sq) const noexcept
+        [[nodiscard]] constexpr auto is_king(std::size_t sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
         }
@@ -176,7 +176,7 @@ private:
                         }
                 }
                 if constexpr (
-                        !is_trivial_precedence_v<rules_type> and
+                        not is_trivial_precedence_v<rules_type> and
                         std::same_as<DuplicatesPolicy, keep_duplicates_tag>
                 ) {
                         if (m_actions.empty()) {
@@ -191,7 +191,7 @@ private:
                         }
                 }
                 if constexpr (
-                        !is_trivial_precedence_v<rules_type> and
+                        not is_trivial_precedence_v<rules_type> and
                         std::same_as<DuplicatesPolicy, drop_duplicates_tag>
                 ) {
                         if (m_actions.empty()) {
@@ -209,15 +209,15 @@ private:
                 }
         }
 
-        constexpr auto is_small() const noexcept
+        [[nodiscard]] constexpr auto is_small() const noexcept
         {
                 return m_candidate_action.num_captured_pieces() < large_jump_v<rules_type>;
         }
 
-        constexpr auto is_unique() const noexcept
+        [[nodiscard]] constexpr auto is_unique() const noexcept
                 requires std::same_as<DuplicatesPolicy, drop_duplicates_tag>
         {
-                assert(!m_actions.empty());
+                assert(not m_actions.empty());
                 assert((precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
                 return std::ranges::none_of(m_actions, [&](auto const& a) { return a == m_candidate_action; });
         }

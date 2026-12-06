@@ -47,7 +47,7 @@ private:
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
         {
                 assert(m_from != m_dest or is_jump());
-                assert(!is_demotion());
+                assert(not is_demotion());
         }
 
         // The position of the next captured king in the piece order, counted down from the highest bit.
@@ -174,7 +174,7 @@ public:
 
         [[nodiscard]] constexpr auto is_jump() const noexcept
         {
-                return !m_captured_pieces.empty();
+                return not m_captured_pieces.empty();
         }
 
         [[nodiscard]] constexpr auto is_promotion() const noexcept
@@ -184,7 +184,7 @@ public:
 
         [[nodiscard]] constexpr auto is_reversible() const noexcept
         {
-                return is_with_king() and !is_jump();
+                return is_with_king() and not is_jump();
         }
 
         [[nodiscard]] constexpr auto num_captured_kings() const noexcept

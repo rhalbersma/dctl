@@ -101,24 +101,24 @@ public:
                 m_legal{count_legal()}
         {}
 
-        auto size() const noexcept
+        [[nodiscard]] auto size() const noexcept
         {
                 return m_size;
         }
 
-        auto legal() const noexcept
+        [[nodiscard]] auto legal() const noexcept
         {
                 return m_legal;
         }
 
-        auto to_string() const
+        [[nodiscard]] auto to_string() const
         {
                 std::stringstream s;
                 s << "db" << n_count << "-" << b_count << w_count << "-" << bp_count << wp_count;
                 return s.str();
         }
 
-        auto index(position_type const& p) const
+        [[nodiscard]] auto index(position_type const& p) const
         {
                 auto const bp = p.pieces(core::black_c, core::pawn_c);
                 auto const wp = p.pieces(core::white_c, core::pawn_c);
@@ -146,7 +146,7 @@ public:
                 return n;
         }
 
-        auto position(index_type n) const
+        [[nodiscard]] auto position(index_type n) const
                 -> std::optional<position_type>
         {
                 assert(n < size());
@@ -176,7 +176,7 @@ public:
         }
 
 private:
-        auto count_legal() const
+        [[nodiscard]] auto count_legal() const
         {
                 auto const b0_squares = mask_type::promotion(core::white_c).size();
                 auto const w0_squares = mask_type::promotion(core::black_c).size();

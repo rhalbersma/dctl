@@ -22,8 +22,8 @@ constexpr auto compass = std::array{
 BOOST_AUTO_TEST_CASE(UpIsTheThreeNorthernPoints)
 {
         static_assert(std::ranges::count_if(compass, is_up) == 3);
-        static_assert(is_up(direction::NW) && is_up(direction::N) && is_up(direction::NE));
-        static_assert(std::ranges::all_of(compass, [](auto d) { return !(is_up(d) && is_up(reverse(d))); }));
+        static_assert(is_up(direction::NW) and is_up(direction::N) and is_up(direction::NE));
+        static_assert(std::ranges::all_of(compass, [](auto d) { return not (is_up(d) and is_up(reverse(d))); }));
         BOOST_CHECK(true);
 }
 

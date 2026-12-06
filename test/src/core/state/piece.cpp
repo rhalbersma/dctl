@@ -16,8 +16,8 @@ BOOST_AUTO_TEST_CASE(PiecesAreDifferent)
         static_assert(piece::pawn != piece::king);
         static_assert(piece::king != piece::pawn);
 
-        static_assert(!std::same_as<pawn_, king_>);
-        static_assert(!std::same_as<king_, pawn_>);
+        static_assert( not std::same_as<pawn_, king_>);
+        static_assert( not std::same_as<king_, pawn_>);
 
         static_assert(pawn_c != king_c);
         static_assert(king_c != pawn_c);

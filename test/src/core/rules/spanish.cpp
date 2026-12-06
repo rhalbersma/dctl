@@ -19,10 +19,10 @@ using T = spanish;
 
 BOOST_AUTO_TEST_CASE(RuleTraits)
 {
-        static_assert(!is_backward_pawn_jump_v<T>);
+        static_assert( not is_backward_pawn_jump_v<T>);
         static_assert(is_long_ranged_king_v<T>);
 
-        static_assert(!is_trivial_precedence_v<T>);
+        static_assert( not is_trivial_precedence_v<T>);
         static_assert(is_quantity_precedence_v<T>);
         static_assert(is_contents_precedence_v<T>);
 
@@ -31,8 +31,8 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
                 using rules_type [[maybe_unused]] = T;
                 std::size_t m_num_captured_pieces;
                 std::size_t m_num_captured_kings;
-                constexpr auto num_captured_pieces() const noexcept { return m_num_captured_pieces; }
-                constexpr auto num_captured_kings()  const noexcept { return m_num_captured_kings;  }
+                [[nodiscard]] constexpr auto num_captured_pieces() const noexcept { return m_num_captured_pieces; }
+                [[nodiscard]] constexpr auto num_captured_kings()  const noexcept { return m_num_captured_kings;  }
         };
 
         auto const jumps = std::vector<Action>

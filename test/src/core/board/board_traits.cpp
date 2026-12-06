@@ -30,18 +30,18 @@ BOOST_AUTO_TEST_CASE(IsEmpty)
 
 BOOST_AUTO_TEST_CASE(IsPushable)
 {
-        static_assert(!is_pushable_v<basic_board<tabula::basic_draughts<1, 1>>>);
-        static_assert(!is_pushable_v<basic_board<tabula::basic_draughts<2, 1>>>);
-        static_assert(!is_pushable_v<basic_board<tabula::basic_draughts<1, 2>>>);
+        static_assert( not is_pushable_v<basic_board<tabula::basic_draughts<1, 1>>>);
+        static_assert( not is_pushable_v<basic_board<tabula::basic_draughts<2, 1>>>);
+        static_assert( not is_pushable_v<basic_board<tabula::basic_draughts<1, 2>>>);
         static_assert(    is_pushable_v<basic_board<tabula::basic_draughts<2, 2>>>);
 }
 
 BOOST_AUTO_TEST_CASE(IsJumpable)
 {
-        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<2, 2>>>);
-        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<3, 2>>>);
-        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<2, 3>>>);
-        static_assert(!is_jumpable_v<basic_board<tabula::basic_draughts<3, 3, 0>>>);
+        static_assert( not is_jumpable_v<basic_board<tabula::basic_draughts<2, 2>>>);
+        static_assert( not is_jumpable_v<basic_board<tabula::basic_draughts<3, 2>>>);
+        static_assert( not is_jumpable_v<basic_board<tabula::basic_draughts<2, 3>>>);
+        static_assert( not is_jumpable_v<basic_board<tabula::basic_draughts<3, 3, 0>>>);
         static_assert(    is_jumpable_v<basic_board<tabula::basic_draughts<3, 3>>>);
         static_assert(    is_jumpable_v<basic_board<tabula::basic_draughts<4, 3, 0>>>);
         static_assert(    is_jumpable_v<basic_board<tabula::basic_draughts<3, 4, 0>>>);
@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ColumnsEquivalencePartitionSquares, T, BoardSequen
         BOOST_CHECK(
                 std::ranges::all_of(files, [=](auto i) {
                         return std::ranges::all_of(files, [=](auto j) {
-                                return i == j ? true : !xstd::ranges::bit_intersects(mask_type::file(white_c, i), mask_type::file(white_c, j));
+                                return i == j ? true : not xstd::ranges::bit_intersects(mask_type::file(white_c, i), mask_type::file(white_c, j));
                         });
                 })
         );
@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(RowsEquivalencePartitionSquares, T, BoardSequence)
         BOOST_CHECK(
                 std::ranges::all_of(rows, [=](auto i) {
                         return std::ranges::all_of(rows, [=](auto j) {
-                                return i == j ? true : !xstd::ranges::bit_intersects(mask_type::rank(white_c, i), mask_type::rank(white_c, j));
+                                return i == j ? true : not xstd::ranges::bit_intersects(mask_type::rank(white_c, i), mask_type::rank(white_c, j));
                         });
                 })
         );

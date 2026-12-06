@@ -82,7 +82,7 @@ public:
         {
                 // A king of any range has a move exactly where a neighbouring square is empty.
                 return tabula::any_of(king_move_directions, [&](auto dir) {
-                        return !move_dest<Board, decltype(dir)>{}(kings, empty).empty();
+                        return not move_dest<Board, decltype(dir)>{}(kings, empty).empty();
                 });
         }
 

@@ -103,7 +103,7 @@ struct write
                 sstr << write_color<Token>(s.to_move());                                // side to move
                 for (auto i = 0; i < 2; ++i) {
                         auto c = i ? color::white : color::black;
-                        if (!s.pieces(c).empty()) {
+                        if (not s.pieces(c).empty()) {
                                 sstr << Token::colon;                                   // colon
                                 sstr << Token::color[std::to_underlying(c)];            // color tag
                         }
