@@ -42,7 +42,7 @@ if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 32bf9ed1e41d6bacdc471960a244c2ce5395cfe9 # main
+        GIT_TAG 0d11e0790afb6a7a53aa81c4d0f8a551362490d3 # main
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
