@@ -31,12 +31,12 @@ struct scan
         {
                 assert(Board::is_onboard(from));
                 auto const is_within = [&](auto sq) {
-                        return Board::is_onboard(sq) && propagator.contains(sq);
+                        return Board::is_onboard(sq) and propagator.contains(sq);
                 };
                 auto const is_valid = [&](auto sq) {
-                        return is_within(sq) && (IncludesEdge || is_within(next<Board, Direction>{}(sq)));
+                        return is_within(sq) and (IncludesEdge or is_within(next<Board, Direction>{}(sq)));
                 };
-                if constexpr (!IncludesFrom) {
+                if constexpr ( not IncludesFrom) {
                         advance<Board, Direction>{}(from);
                 }
                 set_type targets;

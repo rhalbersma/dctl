@@ -36,7 +36,7 @@ struct next
 
         // A set, but not a square, which a proxy to an element converts to.
         template<class Set>
-                requires (!std::convertible_to<Set, std::size_t>)
+                requires ( not std::convertible_to<Set, std::size_t>)
         [[nodiscard]] constexpr auto operator()(Set const& set) const noexcept
                 -> Set
         {

@@ -23,7 +23,7 @@ constexpr auto read_color(char const c) noexcept
 }
 
 template<class Token>
-constexpr char write_color(color const c) noexcept
+constexpr auto write_color(color const c) noexcept -> char
 {
         return Token::color[std::to_underlying(c)];
 }

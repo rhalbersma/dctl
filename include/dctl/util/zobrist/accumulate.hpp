@@ -10,8 +10,8 @@
 #include <cstddef>      // size_t
 #include <numeric>      // accumulate
 
-namespace dctl {
-namespace zobrist {
+
+namespace dctl::zobrist {
 
 template<class T, std::size_t N, class SinglePassRange>
 auto hash_xor_accumulate(std::array<T, N> const& arr, SinglePassRange const& rng)
@@ -21,7 +21,7 @@ auto hash_xor_accumulate(std::array<T, N> const& arr, SinglePassRange const& rng
         });
 }
 
-}       // namespace zobrist
-}       // namespace dctl
+} // namespace dctl::zobrist
+
 
 #endif // DCTL_UTIL_ZOBRIST_ACCUMULATE_HPP

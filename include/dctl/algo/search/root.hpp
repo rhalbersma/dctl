@@ -28,8 +28,8 @@
 #include <iterator>                     // back_inserter
 #include <vector>                       // vector
 
-namespace dctl::algo {
-namespace search {
+
+namespace dctl::algo::search {
 
 template
 <
@@ -44,19 +44,19 @@ public:
         enum EntryType { ZW, PV };
 
         Root()
-        :
-                interrupted_(false)
+        
+                
         {
         }
 
         template<class Actions>
-        int analyze(Actions successor, State const& s, int depth)
+        auto analyze(Actions successor, State const& s, int depth) -> int
         {
                 auto const n = node_type{s};
                 return iterative_deepening(successor, n, depth);
         }
 
-        int solve(State const& s, int depth)
+        auto solve(State const& s, int depth) -> int
         {
                 return proof_verify(s, depth);
         }
@@ -76,14 +76,14 @@ public:
                 interrupted_ = true;
         }
 
-        bool is_interrupted() const
+        [[nodiscard]] auto is_interrupted() const -> bool
         {
                 return interrupted_;
         }
 
 private:
         template<class Actions, class Node>
-        int iterative_deepening(Actions successor, Node const& n, int depth)
+        auto iterative_deepening(Actions successor, Node const& n, int depth) -> int
         {
                 auto score = -infinity();
 
@@ -105,7 +105,7 @@ private:
         }
 
         template<int NodeType, class Actions, class Node>
-        int pvs(Actions successor, Node const& n, int alpha, int beta, int depth, int ply, Variation& refutation)
+        auto pvs(Actions successor, Node const& n, int alpha, int beta, int depth, int ply, Variation& refutation) -> int
         {
                 statistics_.collect(ply);
 
@@ -114,7 +114,7 @@ private:
                 }
 
                 // -INF <= alpha < beta <= +INF
-                assert(-infinity() <= alpha && alpha < beta && beta <= infinity());
+                assert(-infinity() <= alpha and alpha < beta and beta <= infinity());
 
                 // alpha < beta <= +INF implies alpha <= win_min
                 // with equality, any finite score will fail low
@@ -146,25 +146,25 @@ private:
                 }
 
                 // return evaluation in leaf nodes with valid moves
-                if (depth <= 0 || ply >= MAX_PLY) {
+                if (depth <= 0 or ply >= MAX_PLY) {
                         return eval::score(n.state());
                 }
 
                 // TT cut-off for exact win/loss scores or for deep enough heuristic scores
                 auto TT_entry = TT.find(n);
-                if (TT_entry && (is_mate(TT_entry->value()) || TT_entry->depth() >= depth) && TT_entry->is_cutoff(alpha, beta)) {
+                if (TT_entry and (is_mate(TT_entry->value()) or TT_entry->depth() >= depth) and TT_entry->is_cutoff(alpha, beta)) {
                         return TT_entry->value();
                 }
 
                 // generate moves
                 auto const moves = successor.generate(n.state());
-                assert(!moves.empty());
+                assert( not moves.empty());
 
                 Order move_order;
                 boost::algorithm::iota_n(std::back_inserter(move_order), 0, moves.size()); // generate indices [0, moves.size() - 1]
 
                 // internal iterative deepening (IID)
-                if (!(TT_entry && TT_entry->has_move())) {
+                if ( not (TT_entry and TT_entry->has_move())) {
                         auto const IID_depth = is_pv(NodeType) ? depth - 2 : depth / 2;
                         if (IID_depth > 0) {
                                 pvs<NodeType>(successor, n, alpha, beta, IID_depth, ply, refutation);
@@ -174,7 +174,7 @@ private:
                 }
 
                 // move ordering
-                if (TT_entry && TT_entry->has_move()) {
+                if (TT_entry and TT_entry->has_move()) {
                         auto const TT_move = static_cast<std::size_t>(TT_entry->move()) % moves.size();
                         std::swap(move_order[0], move_order[TT_move]);
                 }
@@ -194,13 +194,13 @@ private:
 
                         // TODO: futility pruning
 
-                        if (is_pv(NodeType) && (&i == &move_order[0])) {
+                        if (is_pv(NodeType) and (&i == move_order.data())) {
                                 value = -squeeze(pvs<PV>(successor, q, -stretch(beta), -stretch(alpha), depth - 1, ply + 1, continuation));
                         } else {
                                 // TODO: late move reductions
 
                                 value = -squeeze(pvs<ZW>(successor, q, -stretch(alpha + 1), -stretch(alpha), depth - 1, ply + 1, continuation));
-                                if (is_pv(NodeType) && alpha < value && value < beta) {
+                                if (is_pv(NodeType) and alpha < value and value < beta) {
                                         value = -squeeze(pvs<PV>(successor, q, -stretch(beta), -stretch(alpha), depth - 1, ply + 1, continuation));
                                 }
                         }
@@ -277,9 +277,9 @@ private:
                 auto const depth = static_cast<int>(pv.size()) - ply;
                 if (depth == 0) {
                         assert(
-                                (value == eval::score(n.state())) ||
-                                (value == draw_value() && is_draw(n.state())) ||
-                                (value == loss_min() && !successor.detect(n.state()))
+                                (value == eval::score(n.state())) or
+                                (value == draw_value() and is_draw(n.state())) or
+                                (value == loss_min() and not successor.detect(n.state()))
                                 // NOTE: with endgame databases, delayed losses can occur at the tips of the pv
                         );
                         TT.insert(n, Transposition(value, Bound::exact, depth, Transposition::no_move()));
@@ -302,7 +302,7 @@ private:
         {
                 auto const depth = static_cast<int>(pv.size()) - ply;
                 if (depth == 0) {
-                        std::cout << std::endl /*'\n'*/;
+                        std::cout << '\n' /*'\n'*/;
                         std::cout << core::diag << n.state();
                         return;
                 }
@@ -313,7 +313,7 @@ private:
                 successor.generate(n.state(), moves);
                 auto const best_move = moves[static_cast<std::size_t>(pv[static_cast<std::size_t>(ply)]) % moves.size()];
 
-                if (!(ply % 2)) {
+                if ( not (ply % 2)) {
                         std::cout << std::setw(2) << std::right << ((ply / 2) + 1) << ". ";
                 }
                 std::cout << best_move;
@@ -325,7 +325,7 @@ private:
                 print_pv(successor, q, pv, ply + 1);
         }
 
-        bool is_pv(int node) const
+        [[nodiscard]] auto is_pv(int node) const -> bool
         {
                 return node == PV;
         }
@@ -349,10 +349,10 @@ private:
 
         // representation
         Statistics statistics_;
-        bool interrupted_;
+        bool interrupted_{false};
 };
 
-}       // namespace search
-}       // namespace dctl::algo
+} // namespace dctl::algo::search
+
 
 #endif // DCTL_ALGO_SEARCH_ROOT_HPP

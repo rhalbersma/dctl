@@ -41,12 +41,12 @@ private:
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {
-                return m_with != piece::pawn && m_into == piece::pawn;
+                return m_with != piece::pawn and m_into == piece::pawn;
         }
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
         {
-                assert(m_from != m_dest || is_jump());
+                assert(m_from != m_dest or is_jump());
                 assert(!is_demotion());
         }
 
@@ -59,7 +59,7 @@ private:
 
 public:
         basic_action() = default;
-        bool operator==(basic_action const& other) const = default;
+        auto operator==(basic_action const& other) const -> bool = default;
 
         [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst, bool is_promotion) noexcept
         :
@@ -86,7 +86,7 @@ public:
         [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(board_type::is_onboard(sq));
-                if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
+                if constexpr (is_contents_precedence_v<rules_type> or is_ordering_precedence_v<rules_type>) {
                         if (is_king) {
                                 if constexpr (is_contents_precedence_v<Rules>) {
                                         ++m_num_captured_kings;
@@ -103,7 +103,7 @@ public:
         {
                 assert(board_type::is_onboard(sq));
                 m_captured_pieces.erase(sq);
-                if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
+                if constexpr (is_contents_precedence_v<rules_type> or is_ordering_precedence_v<rules_type>) {
                         if (is_king) {
                                 if constexpr (is_ordering_precedence_v<Rules>) {
                                         m_piece_order.erase(reverse_index());
@@ -179,12 +179,12 @@ public:
 
         [[nodiscard]] constexpr auto is_promotion() const noexcept
         {
-                return m_with == piece::pawn && m_into != piece::pawn;
+                return m_with == piece::pawn and m_into != piece::pawn;
         }
 
         [[nodiscard]] constexpr auto is_reversible() const noexcept
         {
-                return is_with_king() && !is_jump();
+                return is_with_king() and !is_jump();
         }
 
         [[nodiscard]] constexpr auto num_captured_kings() const noexcept

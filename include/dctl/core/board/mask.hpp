@@ -24,7 +24,7 @@ class basic_mask
 public:
         // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
         using    set_type = xstd::bit_align<xstd::bit_least<xstd::bit_fixed_set<Board::bits()>>>;
-        using square_type = typename boost::uint_value_t<set_type::max_size()>::least;
+        using square_type = boost::uint_value_t<set_type::max_size()>::least;
 
         static constexpr auto squares = [] -> set_type {
                 set_type table;
@@ -97,9 +97,9 @@ public:
         }
 
 private:
-        using initial_table_type = std::array<std::array<set_type, Board::height / 2 + 1>, std::to_underlying(color::size)>;
+        using initial_table_type = std::array<std::array<set_type, (Board::height / 2) + 1>, std::to_underlying(color::size)>;
         static constexpr auto initial_table = [] -> initial_table_type {
-                constexpr auto N = Board::height / 2 + 1;
+                constexpr auto N = (Board::height / 2) + 1;
                 initial_table_type table;
                 for (auto&& c : { color::black, color::white }) {
                         for (auto d = 0; d < N; ++d) {

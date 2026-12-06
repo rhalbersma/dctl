@@ -88,7 +88,8 @@ public:
                 std::cout << "---------\n";
 
                 std::cout << "edges(g) = " << boost::num_edges(m_graph) << " = ";
-                boost::graph_traits<Graph>::edge_iterator ei, ei_end;
+                boost::graph_traits<Graph>::edge_iterator ei;
+                boost::graph_traits<Graph>::edge_iterator ei_end;
                 for (boost::tie(ei, ei_end) = boost::edges(m_graph); ei != ei_end; ++ei) {
                         std::cout << "(" << m_vertex_map[boost::source(*ei, m_graph)]
                                   << "," << m_vertex_map[boost::target(*ei, m_graph)] << ") ";

@@ -10,8 +10,8 @@
 #include <chrono>       // duration_cast, steady_clock, milliseconds
 #include <vector>       // vector
 
-namespace dctl {
-namespace util {
+
+namespace dctl::util {
 
 class Stopwatch
 {
@@ -21,11 +21,11 @@ class Stopwatch
         std::vector<clock::time_point> splits;
         bool is_running = false;
 
-        bool invariant() const noexcept
+        [[nodiscard]] auto invariant() const noexcept -> bool
         {
                 return
-                        (!splits.empty()     || !is_running) &&
-                        (    splits.size() != 1 ||     is_running)
+                        ( not splits.empty()     or not is_running) and
+                        (    splits.size() != 1 or     is_running)
                 ;
         }
 
@@ -37,7 +37,7 @@ public:
 
         void start_stop()
         {
-                if (!is_running) {
+                if ( not is_running) {
                         start();
                 } else {
                         stop();
@@ -55,7 +55,7 @@ public:
                 assert(invariant());
         }
 
-        units elapsed_time() const noexcept
+        [[nodiscard]] auto elapsed_time() const noexcept -> units
         {
                 using namespace std::chrono;
                 return
@@ -65,7 +65,7 @@ public:
                 ;
         }
 
-        units split_time() const noexcept
+        [[nodiscard]] auto split_time() const noexcept -> units
         {
                 using namespace std::chrono;
                 auto const N = splits.size();
@@ -76,7 +76,7 @@ public:
                 }
         }
 
-        units lap_time() const noexcept
+        [[nodiscard]] auto lap_time() const noexcept -> units
         {
                 using namespace std::chrono;
                 auto const N = splits.size();
@@ -90,7 +90,7 @@ public:
 private:
         void start()
         {
-                assert(!is_running);
+                assert( not is_running);
                 is_running = true;
                 split();
         }
@@ -110,12 +110,12 @@ private:
 
         void reset()
         {
-                assert(!is_running);
+                assert( not is_running);
                 splits.clear();
         }
 };
 
-}       // namespace util
-}       // namespace dctl
+} // namespace dctl::util
+
 
 #endif // DCTL_UTIL_STOPWATCH_HPP

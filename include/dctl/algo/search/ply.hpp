@@ -8,8 +8,8 @@
 
 #include <cstdint>                      // uint8_t
 
-namespace dctl::algo {
-namespace search {
+
+namespace dctl::algo::search {
 
 using PlyCount = uint8_t;
 
@@ -18,7 +18,7 @@ enum : PlyCount { MAX_MOVES = 128 };
 enum : PlyCount { MAX_PLY = 255 };
 enum : PlyCount { MAX_MATE_MOVES = 255 };
 
-}       // namespace search
-}       // namespace dctl::algo
+} // namespace dctl::algo::search
+
 
 #endif // DCTL_ALGO_SEARCH_PLY_HPP

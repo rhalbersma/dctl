@@ -6,9 +6,9 @@
 #ifndef DCTL_UTIL_UNITS_HPP
 #define DCTL_UTIL_UNITS_HPP
 
-namespace dctl {
-inline namespace literals {
-inline namespace iec_literals {
+
+
+namespace dctl::inline literals::inline iec_literals {
 
 constexpr auto operator""_KiB(unsigned long long n) noexcept
 {
@@ -25,8 +25,8 @@ constexpr auto operator""_GiB(unsigned long long n) noexcept
         return n << 30;
 }
 
-}       // namespace iec_literals
-}       // namespace literals
-}       // namespace dctl
+} // namespace dctl::inline literals::inline iec_literals
+
+
 
 #endif // DCTL_UTIL_UNITS_HPP

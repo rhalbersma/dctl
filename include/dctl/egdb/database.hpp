@@ -45,7 +45,7 @@ public:
         {
                 namespace fs = std::filesystem;
                 try {
-                        if (fs::exists(m_dir_path) && fs::is_directory(m_dir_path)) {
+                        if (fs::exists(m_dir_path) and fs::is_directory(m_dir_path)) {
                                 // TODO: skip directories (should not be present, though)
                                 std::copy(fs::directory_iterator(m_dir_path), fs::directory_iterator(), std::back_inserter(m_files));
                                 std::ranges::sort(m_files);

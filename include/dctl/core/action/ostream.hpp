@@ -26,7 +26,7 @@ public:
                 m_iword{c}
         {}
 
-        auto iword() const noexcept
+        [[nodiscard]] auto iword() const noexcept
         {
                 return m_iword;
         }
@@ -38,9 +38,9 @@ public:
         }
 };
 
-inline auto& operator<<(std::ios_base& str, setpushsep const& manip)
+inline auto operator<<(std::ios_base& str, setpushsep const& manip) -> auto&
 {
-        str.iword(manip.index()) = manip.iword();
+        str.iword(dctl::core::setpushsep::index()) = manip.iword();
         return str;
 }
 
@@ -53,7 +53,7 @@ public:
                 m_iword{c}
         {}
 
-        auto iword() const noexcept
+        [[nodiscard]] auto iword() const noexcept
         {
                 return m_iword;
         }
@@ -65,9 +65,9 @@ public:
         }
 };
 
-inline auto& operator<<(std::ios_base& str, setjumpsep const& manip)
+inline auto operator<<(std::ios_base& str, setjumpsep const& manip) -> auto&
 {
-        str.iword(manip.index()) = manip.iword();
+        str.iword(dctl::core::setjumpsep::index()) = manip.iword();
         return str;
 }
 
@@ -82,12 +82,11 @@ auto separator(std::ios_base& str, Action const& a)
                         return static_cast<char>(iword);
                 }
                 return jumpsep_v<rules_type>;
-        } else {
-                if (auto const iword = str.iword(setpushsep::index()); iword) {
+        }                 if (auto const iword = str.iword(setpushsep::index()); iword) {
                         return static_cast<char>(iword);
                 }
                 return pushsep_v<rules_type>;
-        }
+       
 }
 
 inline auto setnotation()
@@ -107,7 +106,7 @@ auto getnotation(std::ios_base& str, Action const&)
 }
 
 template<class CharT, class Traits, class Action>
-auto& print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
+auto print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a) -> auto&
 {
         using board_type = board_t<Action>;
         ostr << board_type::algebraic_from_bit(a.from());
@@ -117,7 +116,7 @@ auto& print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
 }
 
 template<class CharT, class Traits, class Action>
-auto& print_numeric(std::basic_ostream<CharT, Traits>& ostr, Action const& a)
+auto print_numeric(std::basic_ostream<CharT, Traits>& ostr, Action const& a) -> auto&
 {
         using board_type = board_t<Action>;
         ostr << board_type::numeric_from_bit(a.from());
@@ -145,7 +144,7 @@ auto str_numeric(Action const& a)
 }
 
 template<class CharT, class Traits, class Rules, class Board>
-auto& operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_action<Rules, Board> const& a)
+auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_action<Rules, Board> const& a) -> auto&
 {
         switch (detail::getnotation(ostr, a)) {
         case notation::algebraic: return detail::print_algebraic(ostr, a);
@@ -154,13 +153,13 @@ auto& operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_action<Rules, Bo
         }
 }
 
-inline auto& algebraic(std::ios_base& str)
+inline auto algebraic(std::ios_base& str) -> auto&
 {
         str.iword(detail::setnotation()) = std::to_underlying(notation::algebraic);
         return str;
 }
 
-inline auto& numeric(std::ios_base& str)
+inline auto numeric(std::ios_base& str) -> auto&
 {
         str.iword(detail::setnotation()) = std::to_underlying(notation::numeric);
         return str;

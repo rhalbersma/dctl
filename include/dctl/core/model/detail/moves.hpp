@@ -27,7 +27,7 @@ public:
         [[nodiscard]] static constexpr auto detect(State const& s) noexcept
         {
                 return
-                        pawn_moves<State>::detect(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) ||
+                        pawn_moves<State>::detect(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) or
                         king_moves<State>::detect(s.pieces(color_c<Side>, king_c), s.pieces(empty_c))
                 ;
         }

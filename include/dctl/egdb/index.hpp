@@ -74,9 +74,9 @@ public:
         std::size_t n_count, b_count, w_count;
         std::size_t bp_count, wp_count, bk_count, wk_count;
         std::size_t wk_radix, bk_radix, wp_radix, bp_radix;
-        std::size_t wk_value, bk_value, wp_value, bp_value;
+        std::size_t wk_value{1}, bk_value, wp_value, bp_value;
         std::size_t m_size, m_legal;
-public:
+
         using position_type = Position;
         using index_type = std::size_t;
 
@@ -93,7 +93,7 @@ public:
                 bk_radix{choose(bk_squares, bk_count)},
                 wp_radix{choose(wp_squares, wp_count)},
                 bp_radix{choose(bp_squares, bp_count)},
-                wk_value{1},
+                
                 bk_value{wk_radix * wk_value},
                 wp_value{bk_radix * bk_value},
                 bp_value{wp_radix * wp_value},
@@ -136,10 +136,10 @@ public:
                 assert(wk_digit < wk_radix);
 
                 auto const n =
-                        bp_digit * bp_value +
-                        wp_digit * wp_value +
-                        bk_digit * bk_value +
-                        wk_digit * wk_value
+                        (bp_digit * bp_value) +
+                        (wp_digit * wp_value) +
+                        (bk_digit * bk_value) +
+                        (wk_digit * wk_value)
                 ;
                 assert(wk_value == 1);
                 assert(n < size());
@@ -170,8 +170,8 @@ public:
                         return std::nullopt;
                 }
 
-                assert(!core::is_off_board_pieces<board_type>(bp | wp | bk | wk));
-                assert(!core::is_promoted_pawns<board_type>(bp, wp));
+                assert( not core::is_off_board_pieces<board_type>(bp | wp | bk | wk));
+                assert( not core::is_promoted_pawns<board_type>(bp, wp));
                 return position_type(bp, wp, bk, wk);
         }
 

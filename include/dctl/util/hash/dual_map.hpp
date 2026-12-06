@@ -11,8 +11,8 @@
 #include <dctl/util/hash/map.hpp>
 #include <dctl/util/hash/replace.hpp>
 
-namespace dctl {
-namespace hash {
+
+namespace dctl::hash {
 
 template
 <
@@ -27,13 +27,13 @@ struct dual_set_associative_cache
 {
 private:
         using map_type = Container;
-        using size_type = typename map_type::size_type;
-        using iterator = typename map_type::iterator;
-        using const_iterator = typename map_type::const_iterator;
-        using mapped_pointer = typename map_type::mapped_pointer;
-        using const_mapped_pointer = typename map_type::const_mapped_pointer;
+        using size_type = map_type::size_type;
+        using iterator = map_type::iterator;
+        using const_iterator = map_type::const_iterator;
+        using mapped_pointer = map_type::mapped_pointer;
+        using const_mapped_pointer = map_type::const_mapped_pointer;
 
-private:
+
         std::array<map_type, 2> map_;
 public:
         explicit dual_set_associative_cache(size_type sz)
@@ -48,22 +48,22 @@ public:
 
         // capacity
 
-        bool empty() const
+        [[nodiscard]] auto empty() const -> bool
         {
-                return map_[0].empty() && map_[1].empty();
+                return map_[0].empty() and map_[1].empty();
         }
 
-        size_type size() const
+        auto size() const -> size_type
         {
                 return map_[0].size() + map_[1].size();
         }
 
-        size_type max_size() const
+        auto max_size() const -> size_type
         {
                 return map_[0].max_size() + map_[1].max_size();
         }
 
-        size_type capacity() const
+        auto capacity() const -> size_type
         {
                 return map_[0].capacity() + map_[1].capacity();
         }
@@ -100,7 +100,7 @@ public:
         }
 };
 
-}       // namespace hash
-}       // namespace dctl
+} // namespace dctl::hash
+
 
 #endif // DCTL_UTIL_HASH_DUAL_MAP_HPP

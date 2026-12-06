@@ -14,7 +14,7 @@ namespace dctl::core {
 [[nodiscard]] constexpr auto is_up(direction d) noexcept
         -> bool
 {
-        return d == direction::NW || d == direction::N || d == direction::NE;
+        return d == direction::NW or d == direction::N or d == direction::NE;
 }
 
 // The direction as seen by the side that moves: black faces the other way, as does a generator run backward.

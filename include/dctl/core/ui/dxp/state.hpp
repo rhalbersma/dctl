@@ -21,9 +21,9 @@
 #include <sstream>                              // stringstream
 #include <string>                               // string
 
-namespace dctl::core {
-namespace dxp {
-inline namespace v1 {
+
+
+namespace dctl::core::dxp::inline v1 {
 
 using token_set = basic_token_set<'Z', 'W', 'e'>;
 
@@ -55,13 +55,13 @@ struct read
 
                 for (auto const sq : mask_type::squares) {
                         sstr >> ch;
-                        if (std::islower(ch) && ch == std::tolower(Token::black)) {
+                        if (std::islower(ch) and ch == std::tolower(Token::black)) {
                                 by_color_piece[0][0].insert(sq);
-                        } else if (std::isupper(ch) && ch == std::toupper(Token::black)) {
+                        } else if (std::isupper(ch) and ch == std::toupper(Token::black)) {
                                 by_color_piece[0][1].insert(sq);
-                        } else if (std::islower(ch) && ch == std::tolower(Token::white)) {
+                        } else if (std::islower(ch) and ch == std::tolower(Token::white)) {
                                 by_color_piece[1][0].insert(sq);
-                        } else if (std::isupper(ch) && ch == std::toupper(Token::white)) {
+                        } else if (std::isupper(ch) and ch == std::toupper(Token::white)) {
                                 by_color_piece[1][1].insert(sq);
                         } else if (ch != Token::empty) {
                                 assert(false);
@@ -88,7 +88,7 @@ struct write
 };
 
 }       // inline namespace v1
-}       // namespace dxp
-}       // namespace dctl::core
+
+
 
 #endif // DCTL_CORE_UI_DXP_STATE_HPP

@@ -22,7 +22,7 @@ enum struct color
 
 [[nodiscard]] constexpr auto operator!(color c) noexcept
 {
-        return static_cast<color>(!std::to_underlying(c));
+        return static_cast<color>( not std::to_underlying(c));
 }
 
 template<color C>

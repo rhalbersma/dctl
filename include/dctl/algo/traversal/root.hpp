@@ -78,7 +78,7 @@ void report(int depth, std::size_t leafs, auto const& stopwatch)
         std::cout << " hashfull ";
         std::cout << std::setw( 4) << std::right << hashfull;
 */
-        std::cout << std::endl;
+        std::cout << '\n';
 }
 
 inline void summary(std::size_t leafs)

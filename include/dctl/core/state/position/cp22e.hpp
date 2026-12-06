@@ -36,7 +36,7 @@ private:
 
 public:
         position() = default;
-        bool operator==(position const&) const = default;
+        auto operator==(position const&) const -> bool = default;
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns, set_type black_kings, set_type white_kings) noexcept
         :
@@ -79,7 +79,7 @@ public:
         }
 
 private:
-        [[nodiscard]] constexpr auto& pieces(color c, piece p) noexcept
+        [[nodiscard]] constexpr auto pieces(color c, piece p) noexcept -> auto&
         {
                 return m_color_piece[std::to_underlying(c)][std::to_underlying(p)];
         }

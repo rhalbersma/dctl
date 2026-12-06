@@ -30,7 +30,7 @@ template<class Rules>
         requires requires { typename Rules::board; }
 struct rules_board<Rules>
 {
-        using type = typename Rules::board;
+        using type = Rules::board;
 };
 
 template<class Rules>
@@ -39,13 +39,13 @@ using default_board_t = basic_board<typename rules_board<Rules>::type>;
 PP_TTI_STATIC_MEMBER(is_orthogonal_jumps, false)
 
 template<class Board>
-inline constexpr auto is_placeable_v = std::min(Board::width, Board::height) >= 1 && (Board::parity() || std::max(Board::width, Board::height) > 1);
+inline constexpr auto is_placeable_v = std::min(Board::width, Board::height) >= 1 and (Board::parity() or std::max(Board::width, Board::height) > 1);
 
 template<class Board>
 inline constexpr auto is_pushable_v = std::min(Board::width, Board::height) >= 2;
 
 template<class Board>
-inline constexpr auto is_jumpable_v = std::min(Board::width, Board::height) >= 3 && (Board::parity() || std::max(Board::width, Board::height) > 3);
+inline constexpr auto is_jumpable_v = std::min(Board::width, Board::height) >= 3 and (Board::parity() or std::max(Board::width, Board::height) > 3);
 
 PP_TTI_STATIC_MEMBER(initial_position_gap, 2)
 
@@ -69,19 +69,19 @@ PP_TTI_STATIC_MEMBER(is_passing_promotion, false)
 PP_TTI_STATIC_MEMBER(is_passing_capture, false)
 
 template<class Rules>
-inline constexpr auto is_reverse_king_jump_v = is_long_ranged_king_v<Rules> && is_passing_capture_v<Rules>;
+inline constexpr auto is_reverse_king_jump_v = is_long_ranged_king_v<Rules> and is_passing_capture_v<Rules>;
 
 template<class Rules>
 inline constexpr auto large_jump_v =
-        ((is_orthogonal_jumps_v<Rules> && is_backward_pawn_jump_v<Rules>) ||
-         (is_orthogonal_jumps_v<Rules> && is_reverse_king_jump_v<Rules>) ||
-         (is_reverse_king_jump_v<Rules> && is_backward_pawn_jump_v<Rules>)) ? 3 : 4
+        ((is_orthogonal_jumps_v<Rules> and is_backward_pawn_jump_v<Rules>) or
+         (is_orthogonal_jumps_v<Rules> and is_reverse_king_jump_v<Rules>) or
+         (is_reverse_king_jump_v<Rules> and is_backward_pawn_jump_v<Rules>)) ? 3 : 4
 ;
 
 template<class Rules>
 inline constexpr auto is_unambiguous_pawn_jump_v =
-        !(is_backward_pawn_jump_v<Rules> || is_passing_promotion_v<Rules> ||
-        (is_orthogonal_jumps_v<Rules> && is_reverse_king_jump_v<Rules>))
+        not (is_backward_pawn_jump_v<Rules> or is_passing_promotion_v<Rules> or
+        (is_orthogonal_jumps_v<Rules> and is_reverse_king_jump_v<Rules>))
 ;
 
 PP_TTI_STATIC_MEMBER(is_quantity_precedence, false)

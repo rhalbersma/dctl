@@ -25,14 +25,14 @@ inline constexpr auto nullmove = nullmove_t{};
 template<class Board>
 struct most_recently_pushed_king
 {
-        bool operator==(most_recently_pushed_king const&) const = default;
+        auto operator==(most_recently_pushed_king const&) const -> bool = default;
 };
 
 template<class Rules, class Board>
 class basic_state
 {
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
-        static_assert(!is_orthogonal_jumps_v<Rules> || Board::padded_width - Board::embedding::grid.width >= 2);
+        static_assert(!is_orthogonal_jumps_v<Rules> or Board::padded_width - Board::embedding::grid.width >= 2);
 
 public:
         using    rules_type = Rules;
@@ -49,7 +49,7 @@ private:
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
         {
-                assert(true);
+                static_assert(true);
         }
 
         constexpr auto pass_turn() noexcept
@@ -67,9 +67,9 @@ public:
                 assert_invariants();
         }
 
-        bool operator==(basic_state const&) const = default;
+        auto operator==(basic_state const&) const -> bool = default;
 
-        [[nodiscard]] static constexpr auto initial(int separation = initial_position_gap_v<Rules> + Board::height % 2) noexcept
+        [[nodiscard]] static constexpr auto initial(int separation = initial_position_gap_v<Rules> + (Board::height % 2)) noexcept
                 -> basic_state
         {
                 return
@@ -108,9 +108,9 @@ public:
         }
 
         [[nodiscard]] constexpr auto targets(auto c, auto p) const noexcept
-                requires is_integral_constant_v<decltype(c), color> && is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(c), color> and is_integral_constant_v<decltype(p), piece>
         {
-                if constexpr (p == pawn_c && is_superior_rank_jump_v<Rules>) {
+                if constexpr (p == pawn_c and is_superior_rank_jump_v<Rules>) {
                         return pieces(!c, pawn_c);
                 } else {
                         return pieces(!c);

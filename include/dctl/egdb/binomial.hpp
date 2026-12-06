@@ -102,7 +102,7 @@ constexpr auto choose(std::size_t const n, std::size_t const k) // Throws: Nothi
         // choose(n, k) shall not overflow using 64-bit integers.
         // For n <= 64: all k <= n/2 (e.g. Western chess board).
         // For n <= 90: all k <= 18  (e.g. Chinese chess board).
-        static_assert((N <= 64 && K <= N / 2) || (N <= 90 && K <= 18));
+        static_assert((N <= 64 and K <= N / 2) or (N <= 90 and K <= 18));
         assert(n <= N);
 
         return detail::binomial<N, K, std::size_t>::coefficient(n, k);

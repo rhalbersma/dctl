@@ -22,7 +22,7 @@ template<class Board, class Set>
 {
         using mask_type = basic_mask<Board>;
         return
-                xstd::ranges::bit_intersects(black_pawns, mask_type::promotion(black_c)) ||
+                xstd::ranges::bit_intersects(black_pawns, mask_type::promotion(black_c)) or
                 xstd::ranges::bit_intersects(white_pawns, mask_type::promotion(white_c))
         ;
 }
@@ -31,7 +31,7 @@ template<class Set>
 [[nodiscard]] constexpr auto is_overlapping_pieces(Set const& black_pawns, Set const& white_pawns, Set const& black_kings, Set const& white_kings) noexcept
 {
         return
-                xstd::ranges::bit_intersects(black_pawns | black_kings, white_pawns | white_kings) ||
+                xstd::ranges::bit_intersects(black_pawns | black_kings, white_pawns | white_kings) or
                 xstd::ranges::bit_intersects(black_pawns | white_pawns, black_kings | white_kings)
         ;
 }
@@ -46,8 +46,8 @@ template<class Board, class Set>
 [[nodiscard]] constexpr auto is_legal(Set const& black_pawns, Set const& white_pawns, Set const& black_kings, Set const& white_kings) noexcept
 {
         return
-                !is_off_board_pieces<Board>(black_pawns | white_pawns | black_kings | white_kings) &&
-                !is_promoted_pawns<Board>(black_pawns, white_pawns) &&
+                !is_off_board_pieces<Board>(black_pawns | white_pawns | black_kings | white_kings) and
+                !is_promoted_pawns<Board>(black_pawns, white_pawns) and
                 !is_overlapping_pieces(black_pawns, white_pawns, black_kings, white_kings)
         ;
 }
@@ -56,8 +56,8 @@ template<class Board, class Set>
 [[nodiscard]] constexpr auto is_legal(Set const& black_pawns, Set const& white_pawns) noexcept
 {
         return
-                !is_off_board_pieces<Board>(black_pawns | white_pawns) &&
-                !is_promoted_pawns<Board>(black_pawns, white_pawns) &&
+                !is_off_board_pieces<Board>(black_pawns | white_pawns) and
+                !is_promoted_pawns<Board>(black_pawns, white_pawns) and
                 !is_overlapping_pieces(black_pawns, white_pawns)
         ;
 }

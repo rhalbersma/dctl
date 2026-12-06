@@ -16,8 +16,8 @@
 #include <utility>      // make_pair, pair
 #include <vector>       // vector
 
-namespace dctl {
-namespace hash {
+
+namespace dctl::hash {
 
 template
 <
@@ -34,20 +34,20 @@ class set_associative_cache
 {
 public:
         using key_type          = Key;
-        using tag_type          = typename Tag::result_type;
+        using tag_type          = Tag::result_type;
         using value_type        = std::pair<tag_type, T>;
         using mapped_type       = T;
         using tagger            = Tag;
         using hasher            = Hash;
         using tag_equal         = Pred;
         using allocator_type    = Allocator;
-        using pointer           = typename std::allocator_traits<Allocator>::pointer;
-        using const_pointer     = typename std::allocator_traits<Allocator>::const_pointer;
+        using pointer           = std::allocator_traits<Allocator>::pointer;
+        using const_pointer     = std::allocator_traits<Allocator>::const_pointer;
         using reference         = value_type&;
         using const_reference   = value_type const&;
 
-        using size_type         = typename std::vector<value_type>::size_type;
-        using differrence_type  = typename std::vector<value_type>::difference_type;
+        using size_type         = std::vector<value_type>::size_type;
+        using differrence_type  = std::vector<value_type>::difference_type;
         using mapped_pointer            = mapped_type*;
         using const_mapped_pointer      = mapped_type const*;
 
@@ -143,7 +143,7 @@ private:
         }
 };
 
-}       // namespace hash
-}       // namespace dctl
+} // namespace dctl::hash
+
 
 #endif // DCTL_UTIL_HASH_MAP_HPP

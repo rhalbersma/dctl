@@ -34,8 +34,8 @@ public:
                 using rules_type = core::rules_t<state_type>;
                 using board_type = core::board_t<state_type>;
                 return
-                        Weight<rules_type, board_type>::material[0] * static_cast<int>(state.num_pieces(Color{}, core::pawn_c)) +
-                        Weight<rules_type, board_type>::material[1] * static_cast<int>(state.num_pieces(Color{}, core::king_c))
+                        (Weight<rules_type, board_type>::material[0] * static_cast<int>(state.num_pieces(Color{}, core::pawn_c))) +
+                        (Weight<rules_type, board_type>::material[1] * static_cast<int>(state.num_pieces(Color{}, core::king_c)))
                 ;
         }
 
@@ -64,7 +64,7 @@ public:
                         score += Weight<rules_type, board_type>::center[static_cast<std::size_t>(i)] *
                         (
                                 static_cast<int>((state.pieces(Color{}) & mask_type::file( Color{}, i)).size()) +
-                                static_cast<int>((state.pieces(Color{}) & mask_type::file(!Color{}, i)).size())
+                                static_cast<int>((state.pieces(Color{}) & mask_type::file( not Color{}, i)).size())
                         );
                 }
                 return score;
@@ -81,7 +81,7 @@ public:
                         score += Weight<rules_type, board_type>::balance[static_cast<std::size_t>(i)] *
                         (
                                 static_cast<int>((state.pieces(Color{}) & mask_type::file( Color{}, i)).size()) -
-                                static_cast<int>((state.pieces(Color{}) & mask_type::file(!Color{}, i)).size())
+                                static_cast<int>((state.pieces(Color{}) & mask_type::file( not Color{}, i)).size())
                         );
                 }
                 return -abs(score);

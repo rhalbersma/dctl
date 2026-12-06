@@ -17,9 +17,9 @@
 #include <variant>      // variant
 #include <vector>       // vector
 
-namespace dctl::core {
-namespace dxp {
-inline namespace v1 {
+
+
+namespace dctl::core::dxp::inline v1 {
 
 // The Layer 2 protocol description can be found at:
 // http://www.mesander.nl/damexchange/edxplg2.htm
@@ -100,47 +100,47 @@ public:
                 return s_header;
         }
 
-        auto version() const
+        [[nodiscard]] auto version() const
         {
                 return m_version;
         }
 
-        auto initiator_name() const
+        [[nodiscard]] auto initiator_name() const
         {
                 return m_initiator_name;
         }
 
-        auto follower_color() const
+        [[nodiscard]] auto follower_color() const
         {
                 return m_follower_color;
         }
 
-        auto thinking_time() const
+        [[nodiscard]] auto thinking_time() const
         {
                 return m_thinking_time;
         }
 
-        auto number_of_moves() const
+        [[nodiscard]] auto number_of_moves() const
         {
                 return m_number_of_moves;
         }
 
-        auto starting_position() const
+        [[nodiscard]] auto starting_position() const
         {
                 return m_starting_position;
         }
 
-        auto color_to_move_first() const
+        [[nodiscard]] auto color_to_move_first() const
         {
                 return m_color_to_move_first;
         }
 
-        auto position() const
+        [[nodiscard]] auto position() const
         {
                 return m_position;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -184,17 +184,17 @@ public:
                 return s_header;
         }
 
-        auto follower_name() const
+        [[nodiscard]] auto follower_name() const
         {
                 return m_follower_name;
         }
 
-        auto acceptance_code() const noexcept
+        [[nodiscard]] auto acceptance_code() const noexcept
         {
                 return m_acceptance_code;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -222,7 +222,7 @@ public:
                 m_to_field{std::stoi(message.substr(6, 2))}
         {
                 for (auto i = 0, n = std::stoi(message.substr(8, 2)); i < n; ++i) {
-                        auto const index = static_cast<std::size_t>(10 + 2 * i);
+                        auto const index = static_cast<std::size_t>(10 + (2 * i));
                         m_captured_pieces.push_back(std::stoi(message.substr(index, 2)));
                 }
         }
@@ -240,32 +240,32 @@ public:
                 return s_header;
         }
 
-        auto time() const noexcept
+        [[nodiscard]] auto time() const noexcept
         {
                 return m_time;
         }
 
-        auto from_field() const noexcept
+        [[nodiscard]] auto from_field() const noexcept
         {
                 return m_from_field;
         }
 
-        auto to_field() const noexcept
+        [[nodiscard]] auto to_field() const noexcept
         {
                 return m_to_field;
         }
 
-        auto number_captured() const noexcept
+        [[nodiscard]] auto number_captured() const noexcept
         {
                 return static_cast<int>(m_captured_pieces.size());
         }
 
-        auto captured_pieces() const
+        [[nodiscard]] auto captured_pieces() const
         {
                 return m_captured_pieces;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -306,17 +306,17 @@ public:
                 return s_header;
         }
 
-        auto reason() const noexcept
+        [[nodiscard]] auto reason() const noexcept
         {
                 return m_reason;
         }
 
-        auto stop_code() const noexcept
+        [[nodiscard]] auto stop_code() const noexcept
         {
                 return m_stop_code;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -344,12 +344,12 @@ public:
                 return s_header;
         }
 
-        auto text() const
+        [[nodiscard]] auto text() const
         {
                 return m_text;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -384,17 +384,17 @@ public:
                 return s_header;
         }
 
-        auto move_number() const noexcept
+        [[nodiscard]] auto move_number() const noexcept
         {
                 return m_move_number;
         }
 
-        auto color_to_move() const noexcept
+        [[nodiscard]] auto color_to_move() const noexcept
         {
                 return m_color_to_move;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -427,12 +427,12 @@ public:
                 return s_header;
         }
 
-        auto acceptance_code() const noexcept
+        [[nodiscard]] auto acceptance_code() const noexcept
         {
                 return m_acceptance_code;
         }
 
-        auto str() const
+        [[nodiscard]] auto str() const
         {
                 std::stringstream sstr;
                 sstr << header();
@@ -455,16 +455,15 @@ public:
         {
                 if (auto const it = m_registry.find(arg.substr(0, 1)); it != m_registry.end()) {
                         return (it->second)(arg.substr(1));
-                } else {
-                        throw std::invalid_argument(arg);
-                }
+                }                         throw std::invalid_argument(arg);
+               
         }
 };
 
 using factory = basic_factory<gamereq, gameacc, move, gameend, chat, backreq, backacc>;
 
 }       // inline namespace v1
-}       // namespace dxp
-}       // namespace dctl::core
+
+
 
 #endif // DCTL_CORE_UI_DXP_MESSAGE_HPP

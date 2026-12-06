@@ -31,7 +31,7 @@ class basic_model
         template<class Color>
         static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]]) noexcept
         {
-                assert(count<Color>(state) == actions.size() && detect<Color>(state) == (actions.size() > 0));
+                assert(count<Color>(state) == actions.size() and detect<Color>(state) == (actions.size() > 0));
         }
 
 public:
@@ -43,7 +43,7 @@ public:
         template<class Color>
         [[nodiscard]] static constexpr auto detect(auto const& state) noexcept
         {
-                return moves<Color>::detect(state) || jumps<Color>::detect(state);
+                return moves<Color>::detect(state) or jumps<Color>::detect(state);
         }
 
         [[nodiscard]] static constexpr auto count(auto const& state) noexcept
@@ -56,9 +56,8 @@ public:
         {
                 if (auto const num_jumps = jumps<Color>::count(state); num_jumps != 0) {
                         return num_jumps;
-                } else {
-                        return moves<Color>::count(state);
-                }
+                }                         return moves<Color>::count(state);
+               
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>

@@ -30,7 +30,7 @@ private:
 
 public:
         position() = default;
-        bool operator==(position const&) const = default;
+        auto operator==(position const&) const -> bool = default;
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns, set_type black_kings, set_type white_kings) noexcept
         :
@@ -144,12 +144,12 @@ public:
         }
 
         [[nodiscard]] constexpr auto pieces(auto c, auto p) const noexcept
-                requires is_integral_constant_v<decltype(c), color> && is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(c), color> and is_integral_constant_v<decltype(p), piece>
         {
-                if constexpr (c == black_c && p == pawn_c) { return  m_pawns - m_white;            }
-                if constexpr (c == black_c && p == king_c) { return (m_white | m_pawns) ^ m_occup; }
-                if constexpr (c == white_c && p == pawn_c) { return  m_white & m_pawns;            }
-                if constexpr (c == white_c && p == king_c) { return  m_white - m_pawns;            }
+                if constexpr (c == black_c and p == pawn_c) { return  m_pawns - m_white;            }
+                if constexpr (c == black_c and p == king_c) { return (m_white | m_pawns) ^ m_occup; }
+                if constexpr (c == white_c and p == pawn_c) { return  m_white & m_pawns;            }
+                if constexpr (c == white_c and p == king_c) { return  m_white - m_pawns;            }
         }
 
         [[nodiscard]] constexpr auto pieces(board_) const noexcept

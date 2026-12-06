@@ -19,16 +19,16 @@ class node
         constexpr auto is_root() const noexcept
         {
                 return
-                        !m_parent &&
-                        !m_action
+                        not m_parent and
+                        not m_action
                 ;
         }
 
         constexpr auto is_child() const noexcept
         {
                 return
-                        m_parent &&
-                        m_action &&
+                        m_parent and
+                        m_action and
                         m_state == result(m_parent->m_state, *m_action)
                 ;
         }
@@ -44,7 +44,7 @@ public:
 
         explicit constexpr node(State const& s) noexcept
         :       m_state{s}
-        ,       m_hash{}
+               
         {
                 assert(is_root());
         }
@@ -54,7 +54,7 @@ public:
         ,       m_parent{&n}
         ,       m_action{&a}
         ,       m_cost{n.m_cost + 1}
-        ,       m_hash{}
+               
         {
                 assert(is_child());
         }
@@ -69,9 +69,9 @@ public:
                 return this->tied() <=> other.tied();
         }
 
-        constexpr auto const& state() const noexcept { return m_state; }
+        constexpr auto state() const noexcept -> auto const& { return m_state; }
         auto cost() const { return m_cost; }
-        auto hash() const { return 0ull; }// m_hash; }
+        auto hash() const { return 0ULL; }// m_hash; }
 
         constexpr auto tied() const
         {

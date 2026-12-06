@@ -10,8 +10,8 @@
 #include <limits>       // digits
 #include <type_traits>  // is_integral
 
-namespace dctl {
-namespace extract {
+
+namespace dctl::extract {
 
 struct Hash
 {
@@ -36,7 +36,7 @@ struct ActivePlayer
 struct Material
 {
         template<class Key, class Index>
-        auto const& operator()(Key const& key, Index /* index */) const
+        auto operator()(Key const& key, Index /* index */) const -> auto const&
         {
                 return key.material();
         }
@@ -57,7 +57,7 @@ struct UpperBits
         }
 };
 
-}       // namespace extract
-}       // namespace dctl
+} // namespace dctl::extract
+
 
 #endif // DCTL_UTIL_HASH_EXTRACT_HPP

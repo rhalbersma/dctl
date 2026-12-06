@@ -19,15 +19,13 @@ constexpr auto content(Position const& p, std::size_t const n) noexcept
         if (p.pieces(black_c).contains(n)) {
                 if (p.pieces(king_c).contains(n)) {
                         return Token::kings[std::to_underlying(black_c())];     // black king
-                } else {
-                        return Token::pawns[std::to_underlying(black_c())];     // black pawn
-                }
+                }                         return Token::pawns[std::to_underlying(black_c())];     // black pawn
+               
         } else if (p.pieces(white_c).contains(n)) {
                 if (p.pieces(king_c).contains(n)) {
                         return Token::kings[std::to_underlying(white_c())];     // white king
-                } else {
-                        return Token::pawns[std::to_underlying(white_c())];     // white pawn
-                }
+                }                         return Token::pawns[std::to_underlying(white_c())];     // white pawn
+               
         } else {
                 return Token::empty;                                            // empty square
         }

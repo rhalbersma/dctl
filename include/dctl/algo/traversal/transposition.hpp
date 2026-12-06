@@ -8,8 +8,8 @@
 
 #include <cstdint>      // uint64_t
 
-namespace dctl::algo {
-namespace traversal {
+
+namespace dctl::algo::traversal {
 
 class Transposition
 {
@@ -29,18 +29,18 @@ public:
                 depth_{d & ((1ULL <<  5) - 1)}
         {}
 
-        constexpr auto nodes() const noexcept
+        [[nodiscard]] constexpr auto nodes() const noexcept
         {
                 return nodes_;
         }
 
-        constexpr auto depth() const noexcept
+        [[nodiscard]] constexpr auto depth() const noexcept
         {
                 return depth_;
         }
 };
 
-}       // namespace traversal
-}       // namespace dctl::algo
+} // namespace dctl::algo::traversal
+
 
 #endif // DCTL_ALGO_TRAVERSAL_TRANSPOSITION_HPP

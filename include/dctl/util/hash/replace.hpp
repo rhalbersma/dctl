@@ -10,17 +10,17 @@
 #include <concepts>     // same_as
 #include <iterator>     // iterator_traits
 
-namespace dctl {
-namespace hash {
+
+namespace dctl::hash {
 
 template<class Predicate>
 struct EmptyOldMin
 {
         template<class ForwardIterator, class Value>
                 requires std::same_as<typename std::iterator_traits<ForwardIterator>::value_type, Value>
-        bool operator()(ForwardIterator first, ForwardIterator last, Value const& value) const
+        auto operator()(ForwardIterator first, ForwardIterator last, Value const& value) const -> bool
         {
-                using tag_type = typename Value::first_type;
+                using tag_type = Value::first_type;
 
                 // 1) fill an empty slot or replace an existing entry with the same tag
                 for (auto it = first; it != last; ++it) {
@@ -60,7 +60,7 @@ struct Smallest
         }
 };
 
-}       // namespace hash
-}       // namespace dctl
+} // namespace dctl::hash
+
 
 #endif // DCTL_UTIL_HASH_REPLACE_HPP

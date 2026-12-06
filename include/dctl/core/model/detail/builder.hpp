@@ -143,7 +143,7 @@ public:
 
         constexpr auto is_promotion() const noexcept
         {
-                return with() == piece::pawn && into() != piece::pawn;
+                return with() == piece::pawn and into() != piece::pawn;
         }
 
         constexpr auto to_move() const noexcept
@@ -160,23 +160,23 @@ private:
         constexpr auto precedence_duplicates() const noexcept
         {
                 if constexpr (
-                        is_trivial_precedence_v<rules_type> &&
+                        is_trivial_precedence_v<rules_type> and
                         std::same_as<DuplicatesPolicy, keep_duplicates_tag>
                 ) {
-                        assert(m_actions.empty() || (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
+                        assert(m_actions.empty() or (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
                         m_actions.push_back(m_candidate_action);
                 }
                 if constexpr (
-                        is_trivial_precedence_v<rules_type> &&
+                        is_trivial_precedence_v<rules_type> and
                         std::same_as<DuplicatesPolicy, drop_duplicates_tag>
                 ) {
-                        assert(m_actions.empty() || (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
-                        if (m_actions.empty() || is_small() || is_unique()) {
+                        assert(m_actions.empty() or (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
+                        if (m_actions.empty() or is_small() or is_unique()) {
                                 m_actions.push_back(m_candidate_action);
                         }
                 }
                 if constexpr (
-                        !is_trivial_precedence_v<rules_type> &&
+                        !is_trivial_precedence_v<rules_type> and
                         std::same_as<DuplicatesPolicy, keep_duplicates_tag>
                 ) {
                         if (m_actions.empty()) {
@@ -191,7 +191,7 @@ private:
                         }
                 }
                 if constexpr (
-                        !is_trivial_precedence_v<rules_type> &&
+                        !is_trivial_precedence_v<rules_type> and
                         std::same_as<DuplicatesPolicy, drop_duplicates_tag>
                 ) {
                         if (m_actions.empty()) {
@@ -202,7 +202,7 @@ private:
                                 if (order > 0) {
                                         m_actions.clear();
                                         m_actions.push_back(m_candidate_action);
-                                } else if (is_small() || is_unique()) {
+                                } else if (is_small() or is_unique()) {
                                         m_actions.push_back(m_candidate_action);
                                 }
                         }

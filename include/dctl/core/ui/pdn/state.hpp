@@ -23,8 +23,8 @@
 #include <string>                               // string
 #include <utility>                              // to_underlying
 
-namespace dctl::core {
-namespace pdn {
+
+namespace dctl::core::pdn {
 
 struct token_set
 :
@@ -108,7 +108,7 @@ struct write
                                 sstr << Token::color[std::to_underlying(c)];            // color tag
                         }
                         auto const bs = s.pieces(c);
-                        auto n = std::size_t(0);
+                        auto n = static_cast<std::size_t>(0);
                         for (auto const sq : bs) {
                                 if (s.pieces(king_c).contains(sq)) {
                                         sstr << Token::king;                            // king tag
@@ -125,7 +125,7 @@ struct write
         }
 };
 
-}       // namespace pdn
-}       // namespace dctl::core
+} // namespace dctl::core::pdn
+
 
 #endif // DCTL_CORE_UI_PDN_STATE_HPP

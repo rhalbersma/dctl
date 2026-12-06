@@ -31,7 +31,7 @@ public:
 
         counter_container() = default;
 
-        constexpr auto& back() const
+        constexpr auto back() const -> auto&
         {
                 return m_action;
         }
@@ -73,7 +73,7 @@ class jumps<color_<Side>, DuplicatesPolicy>
         template<class State> using pawn_jumps = detail::pawn_jumps<rules_t<State>, board_t<State>, to_move_>;
 
         template<class State>
-        static constexpr bool MSVC_WORKAROUND = is_trivial_precedence_v<rules_t<State>> && std::same_as<DuplicatesPolicy, keep_duplicates_tag>;
+        static constexpr bool MSVC_WORKAROUND = is_trivial_precedence_v<rules_t<State>> and std::same_as<DuplicatesPolicy, keep_duplicates_tag>;
 
         template<class State, class Action>
         using container_type = std::conditional_t<
@@ -86,7 +86,7 @@ public:
         [[nodiscard]] static constexpr auto detect(State const& state) noexcept
         {
                 return
-                        pawn_jumps<State>::detect(state.pieces(color_c<Side>, pawn_c), state.targets(color_c<Side>, pawn_c), state.pieces(empty_c)) ||
+                        pawn_jumps<State>::detect(state.pieces(color_c<Side>, pawn_c), state.targets(color_c<Side>, pawn_c), state.pieces(empty_c)) or
                         king_jumps<State>::detect(state.pieces(color_c<Side>, king_c), state.targets(color_c<Side>, king_c), state.pieces(empty_c))
                 ;
         }

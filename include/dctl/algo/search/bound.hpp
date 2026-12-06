@@ -29,7 +29,7 @@ struct Bound
                 ;
         }
 
-        static std::string print(unsigned bound)
+        static auto print(unsigned bound) -> std::string
         {
                 std::stringstream sstr;
                 switch (bound) {

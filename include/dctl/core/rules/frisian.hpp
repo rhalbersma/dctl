@@ -37,7 +37,7 @@ struct frisian
                 constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
                 auto const num_captured_kings = a.num_captured_kings();
                 return std::make_tuple(
-                        (a.num_captured_pieces() + num_captured_kings) * max_captured_pieces - num_captured_kings,
+                        ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings,
                         a.is_with_king()
                 );
         };

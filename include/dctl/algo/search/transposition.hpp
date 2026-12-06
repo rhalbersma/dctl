@@ -9,8 +9,8 @@
 #include <dctl/algo/search/bound.hpp>
 #include <dctl/algo/search/score.hpp>
 
-namespace dctl::algo {
-namespace search {
+
+namespace dctl::algo::search {
 
 class Transposition
 {
@@ -31,89 +31,89 @@ public:
         Transposition(int const v, unsigned const t, int const d, int const m)
         :
                 value_{static_cast<short>(v)},
-                type_ {static_cast<unsigned short>(t & ((1u << 2) - 1))},
-                depth_{static_cast<unsigned short>(static_cast<unsigned>(d) & ((1u << 7) - 1))},
-                move_ {static_cast<unsigned short>(static_cast<unsigned>(m) & ((1u << 7) - 1))}
+                type_ {static_cast<unsigned short>(t & ((1U << 2) - 1))},
+                depth_{static_cast<unsigned short>(static_cast<unsigned>(d) & ((1U << 7) - 1))},
+                move_ {static_cast<unsigned short>(static_cast<unsigned>(m) & ((1U << 7) - 1))}
         {}
 
         // value
-        auto value() const
+        [[nodiscard]] auto value() const
         {
                 return static_cast<int>(value_);
         }
 
         // upper or lower bound, or exact
-        auto type() const
+        [[nodiscard]] auto type() const
         {
                 return static_cast<unsigned>(type_);
         }
 
 private:
         // implementation
-        auto has_lower_bound() const
+        [[nodiscard]] auto has_lower_bound() const
         {
                 return (type() & Bound::lower) != 0;
         }
 
-        auto has_upper_bound() const
+        [[nodiscard]] auto has_upper_bound() const
         {
                 return (type() & Bound::upper) != 0;
         }
 
-        auto is_lower_bound() const
+        [[nodiscard]] auto is_lower_bound() const
         {
                 return type() == Bound::lower;
         }
 
-        auto is_upper_bound() const
+        [[nodiscard]] auto is_upper_bound() const
         {
                 return type() == Bound::upper;
         }
 
-        auto is_exact_value() const
+        [[nodiscard]] auto is_exact_value() const
         {
                 return type() == Bound::exact;
         }
 
 public:
         // remaining depth to search
-        auto depth() const
+        [[nodiscard]] auto depth() const
         {
                 return static_cast<int>(depth_);
         }
 
         // index of the best move
-        auto move() const
+        [[nodiscard]] auto move() const
         {
                 return static_cast<int>(move_);
         }
 
         // check for a fail low cutoff
-        auto is_fail_low(int alpha) const
+        [[nodiscard]] auto is_fail_low(int alpha) const
         {
-                return has_upper_bound() && value() <= alpha;
+                return has_upper_bound() and value() <= alpha;
         }
 
         // check for a fail high cutoff
-        auto is_fail_high(int beta) const
+        [[nodiscard]] auto is_fail_high(int beta) const
         {
-                return has_lower_bound() && beta <= value();
+                return has_lower_bound() and beta <= value();
         }
 
         // check for a cutoff against a non-null window
-        auto is_cutoff(int alpha, int beta) const
+        [[nodiscard]] auto is_cutoff(int alpha, int beta) const
         {
-                return is_fail_low(alpha) || is_fail_high(beta);
+                return is_fail_low(alpha) or is_fail_high(beta);
         }
 
         // check for a cutoff against a null window
-        auto is_cutoff(int beta) const
+        [[nodiscard]] auto is_cutoff(int beta) const
         {
                 return is_cutoff(beta - 1, beta);
         }
 
         // refined value
-        auto refined_value(int const score) const
+        [[nodiscard]] auto refined_value(int const score) const
         {
                 return is_cutoff(score) ? value() : score;
         }
@@ -124,13 +124,13 @@ public:
         }
 
         // check for a best move
-        auto has_move() const
+        [[nodiscard]] auto has_move() const
         {
                 return move() != no_move();
         }
 
         // output
-        auto print_move() const
+        [[nodiscard]] auto print_move() const
         {
                 std::stringstream sstr;
                 if (has_move()) {
@@ -142,7 +142,7 @@ public:
         }
 };
 
-}       // namespace search
-}       // namespace dctl::algo
+} // namespace dctl::algo::search
+
 
 #endif // DCTL_ALGO_SEARCH_TRANSPOSITION_HPP

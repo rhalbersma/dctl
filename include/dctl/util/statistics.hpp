@@ -37,12 +37,12 @@ public:
 
         // observers
 
-        NodeStats nodes() const
+        [[nodiscard]] auto nodes() const -> NodeStats
         {
                 return nodes_;
         }
 
-        PlyStats ply() const
+        [[nodiscard]] auto ply() const -> PlyStats
         {
                 return ply_;
         }

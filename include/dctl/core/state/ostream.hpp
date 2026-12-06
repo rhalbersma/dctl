@@ -42,7 +42,7 @@ inline auto getstateformat(std::ios_base& str)
 }       // namespace detail
 
 template<class CharT, class Traits, class Rules, class Board>
-auto& operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<Rules, Board> const& s)
+auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<Rules, Board> const& s) -> auto&
 {
         switch (detail::getstateformat(ostr)) {
         case detail::stateformat::diag: return ostr << diagram<Board>{}([&](auto const n) { return content<pdn::token_set>(s, n); });
@@ -51,13 +51,13 @@ auto& operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<Rules, Boa
         }
 }
 
-inline auto& diag(std::ios_base& str)
+inline auto diag(std::ios_base& str) -> auto&
 {
         str.iword(detail::setstateformat()) = std::to_underlying(detail::stateformat::diag);
         return str;
 }
 
-inline auto& fen(std::ios_base& str)
+inline auto fen(std::ios_base& str) -> auto&
 {
         str.iword(detail::setstateformat()) = std::to_underlying(detail::stateformat::fen);
         return str;
