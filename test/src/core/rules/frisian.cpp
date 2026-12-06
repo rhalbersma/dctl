@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
                 {.m_num_captured_pieces = 3, .m_num_captured_kings = 1, .m_with = piece::pawn},
                 {.m_num_captured_pieces = 3, .m_num_captured_kings = 1, .m_with = piece::king},
                 {.m_num_captured_pieces = 4, .m_num_captured_kings = 0, .m_with = piece::pawn},
-                {.m_num_captured_pieces = 4, .m_num_captured_kings = 0, .m_with = piece::king}
+                {.m_num_captured_pieces = 4, .m_num_captured_kings = 0, .m_with = piece::king},
         };
 
         BOOST_CHECK(is_strictly_sorted(jumps | std::views::transform(to_precedence)));

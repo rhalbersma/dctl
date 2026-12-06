@@ -23,7 +23,7 @@ enum class direction : std::uint8_t
         S,
         SW,
         W,
-        NW
+        NW,
 };
 
 template<direction Direction>

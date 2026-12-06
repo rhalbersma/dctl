@@ -77,7 +77,7 @@ struct read
                                                 sstr.putback(ch);
                                                 sstr >> sq; // read square
                                                 // assert(Board::is_valid(sq - 1));
-                                                auto b = Board::embedding1(sq); // convert square to bit
+                                                auto const b = Board::embedding1(sq); // convert square to bit
                                                 by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(b);
                                         }
                                         setup_piece = piece::pawn;
@@ -99,7 +99,7 @@ struct write
                 std::stringstream sstr;
                 sstr << write_color<Token>(s.to_move()); // side to move
                 for (auto i = 0; i < 2; ++i) {
-                        auto c = i ? color::white : color::black;
+                        auto const c = i ? color::white : color::black;
                         if (not s.pieces(c).empty()) {
                                 sstr << Token::colon;                        // colon
                                 sstr << Token::color[std::to_underlying(c)]; // color tag

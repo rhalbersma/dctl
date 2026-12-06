@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
                 {.m_num_captured_pieces = 1, .m_num_captured_kings = 1},
                 {.m_num_captured_pieces = 2, .m_num_captured_kings = 0},
                 {.m_num_captured_pieces = 2, .m_num_captured_kings = 1},
-                {.m_num_captured_pieces = 2, .m_num_captured_kings = 2}
+                {.m_num_captured_pieces = 2, .m_num_captured_kings = 2},
         };
 
         BOOST_CHECK(is_strictly_sorted(jumps | std::views::transform(to_precedence)));

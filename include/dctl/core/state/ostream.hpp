@@ -24,7 +24,7 @@ enum class stateformat : std::uint8_t
 {
         /* zero is reserved */
         diag = 1,
-        fen  = 2
+        fen  = 2,
 };
 
 inline auto setstateformat()

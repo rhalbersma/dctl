@@ -16,7 +16,7 @@ BOOST_AUTO_TEST_SUITE(Direction)
 
 constexpr auto compass = std::array{
         direction::N, direction::NE, direction::E, direction::SE,
-        direction::S, direction::SW, direction::W, direction::NW
+        direction::S, direction::SW, direction::W, direction::NW,
 };
 
 BOOST_AUTO_TEST_CASE(ReverseIsAnInvolutionWithoutFixedPoints)

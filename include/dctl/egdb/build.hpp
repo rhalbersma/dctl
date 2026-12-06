@@ -126,7 +126,7 @@ public:
         {
                 std::cout << " { ";
                 for (auto const sq : is) {
-                        std::cout << (core::board_t<State>::numeric0(sq)) << ", ";
+                        std::cout << core::board_t<State>::numeric0(sq) << ", ";
                 }
                 std::cout << " } ";
         }

@@ -44,7 +44,7 @@ public:
         enum EntryType
         {
                 ZW,
-                PV
+                PV,
         };
 
         Root() = default;

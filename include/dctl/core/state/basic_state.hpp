@@ -77,8 +77,8 @@ public:
         {
                 return {
                         {mask_type::initial(black_c, separation),
-                         mask_type::initial(white_c, separation)},
-                        color::white
+                         mask_type::initial(white_c, separation),},
+                        color::white,
                 };
         }
 

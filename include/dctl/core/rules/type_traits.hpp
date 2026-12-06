@@ -147,7 +147,7 @@ enum class notation : std::uint8_t
 {
         /* zero is reserved */
         algebraic = 1,
-        numeric   = 2
+        numeric   = 2,
 };
 
 template<class Rules>

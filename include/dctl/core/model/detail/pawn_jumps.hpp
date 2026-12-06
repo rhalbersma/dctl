@@ -53,7 +53,7 @@ public:
                 raii::king_targets const guard1{builder};
                 tabula::for_each(pawn_jump_directions, [&](auto dir) {
                         using direction_t = decltype(dir);
-                        for (auto from_sq : jump_from<board_type, direction_t>{}(builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
+                        for (auto const from_sq : jump_from<board_type, direction_t>{}(builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
                                 raii::lift const guard2{from_sq, builder};
                                 capture<direction_t>(next<board_type, direction_t, 2>{}(from_sq), builder);
                         }

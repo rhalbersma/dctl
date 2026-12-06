@@ -12,8 +12,8 @@ namespace dctl::algo::traversal {
 
 class Transposition
 {
-        static constexpr auto node_bits  = 59;
-        static constexpr auto depth_bits = 5;
+        static constexpr auto node_bits  = 59U;
+        static constexpr auto depth_bits = 5U;
 
         uint64_t nodes_ : node_bits;  // 5.8e17 nodes
         uint64_t depth_ : depth_bits; // 32 ply

@@ -466,7 +466,7 @@ public:
         auto operator()(std::string const& arg) const
         {
                 if (auto const it = m_registry.find(arg.substr(0, 1)); it != m_registry.end()) {
-                        return (it->second)(arg.substr(1));
+                        return it->second(arg.substr(1));
                 }
                 throw std::invalid_argument(arg);
         }

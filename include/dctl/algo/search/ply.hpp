@@ -14,22 +14,22 @@ using PlyCount = uint8_t;
 
 enum : PlyCount
 {
-        AVG_MOVES = 16
+        AVG_MOVES = 16,
 };
 
 enum : PlyCount
 {
-        MAX_MOVES = 128
+        MAX_MOVES = 128,
 };
 
 enum : PlyCount
 {
-        MAX_PLY = 255
+        MAX_PLY = 255,
 };
 
 enum : PlyCount
 {
-        MAX_MATE_MOVES = 255
+        MAX_MATE_MOVES = 255,
 };
 
 } // namespace dctl::algo::search

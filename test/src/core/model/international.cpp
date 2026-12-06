@@ -50,7 +50,7 @@ BOOST_FIXTURE_TEST_CASE(WhiteKingMoveRange, F) // Art. 3.9
                 "28-22", "28-17", "28-11", "28-06",
                 "28-23", "28-19", "28-14", "28-10", "28-05",
                 "28-32", "28-37", "28-41", "28-46",
-                "28-33", "28-39", "28-44", "28-50"
+                "28-33", "28-39", "28-44", "28-50",
         };
         test(fen, legal);
 }
@@ -61,7 +61,7 @@ BOOST_FIXTURE_TEST_CASE(BlackKingMoveRange, F) // Art. 3.9
         auto const legal      = std::vector<std::string>{
                 "01-06",
                 "01-07", "01-12", "01-18", "01-23",
-                "01-29", "01-34", "01-40", "01-45"
+                "01-29", "01-34", "01-40", "01-45",
         };
         test(fen, legal);
 }
@@ -77,7 +77,7 @@ BOOST_FIXTURE_TEST_CASE(KingJumpRange, F) // Art. 4.3
 {
         auto const* const fen = "W:WK46:B23";
         auto const legal      = std::vector<std::string>{
-                "46x19", "46x14", "46x10", "46x05"
+                "46x19", "46x14", "46x10", "46x05",
         };
         test(fen, legal);
 }
@@ -93,7 +93,7 @@ BOOST_FIXTURE_TEST_CASE(KingJumpContinuation, F) // Art. 4.6
 {
         auto const* const fen = "W:WK47:B9,12,33";
         auto const legal      = std::vector<std::string>{
-                "47x17", "47x21", "47x26"
+                "47x17", "47x21", "47x26",
         };
         test(fen, legal);
 }
@@ -126,7 +126,7 @@ BOOST_FIXTURE_TEST_CASE(KingMoveRange, F) // Art. 3.9
                 "23-18", "23-12", "23-07", "23-01",
                 "23-19", "23-14", "23-10", "23-05",
                 "23-28", "23-32", "23-37", "23-41", "23-46",
-                "23-29", "23-34", "23-40", "23-45"
+                "23-29", "23-34", "23-40", "23-45",
         };
         test(fen, legal);
 }

@@ -90,7 +90,7 @@ class board_scan_dir_sq
                 constexpr auto table_for = [](auto dir) -> row_type {
                         using direction_t = decltype(dir);
                         row_type result;
-                        for (auto sq : mask_type::squares) {
+                        for (auto const sq : mask_type::squares) {
                                 result[sq] =
                                         scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
                         }

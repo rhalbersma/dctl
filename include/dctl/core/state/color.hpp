@@ -15,7 +15,7 @@ enum struct color : unsigned char
 {
         black,
         white,
-        size
+        size,
 };
 
 [[nodiscard]] constexpr auto operator!(color c) noexcept

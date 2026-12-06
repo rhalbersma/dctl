@@ -119,7 +119,7 @@ public:
 
         static auto no_move()
         {
-                return (1 << field_bits) - 1;
+                return static_cast<int>((1U << field_bits) - 1);
         }
 
         // check for a best move

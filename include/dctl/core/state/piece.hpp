@@ -14,7 +14,7 @@ enum struct piece : unsigned char
 {
         pawn,
         king,
-        size
+        size,
 };
 
 template<piece P>

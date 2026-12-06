@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 
         auto const jumps = std::vector<Action>{
                 {piece::pawn},
-                {piece::king}
+                {piece::king},
         };
 
         BOOST_CHECK(is_strictly_sorted(jumps | std::views::transform(to_precedence)));

@@ -41,7 +41,7 @@ private:
                 -> set_type
         {
                 set_type filter;
-                for (auto const n : squares) {
+                for (auto const n : set_type{squares}) { // GCC 15 under -fsanitize=null cannot compare the address of a member being initialized to nullptr
                         if (pred(Board::square(n))) {
                                 filter.insert(n);
                         }

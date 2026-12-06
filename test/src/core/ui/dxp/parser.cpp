@@ -31,7 +31,7 @@ BOOST_FIXTURE_TEST_CASE(MesanderMessageExamples, Fixture)
                         "E00",
                         "CWhat do you think about move 35?",
                         "B005Z",
-                        "K1"
+                        "K1",
                 };
 
         for (auto const& m : messages) {

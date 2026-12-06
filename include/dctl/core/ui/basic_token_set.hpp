@@ -20,17 +20,17 @@ struct basic_token_set
 
         static constexpr auto color = std::array{
                 black,
-                white
+                white,
         };
 
         static inline const auto pawns = std::array{
                 static_cast<char>(std::tolower(black)),
-                static_cast<char>(std::tolower(white))
+                static_cast<char>(std::tolower(white)),
         };
 
         static inline const auto kings = std::array{
                 static_cast<char>(std::toupper(black)),
-                static_cast<char>(std::toupper(white))
+                static_cast<char>(std::toupper(white)),
         };
 };
 

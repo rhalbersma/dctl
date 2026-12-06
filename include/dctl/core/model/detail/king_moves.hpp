@@ -95,8 +95,8 @@ public:
 
         static constexpr auto generate(set_type const& kings, set_type const& empty, auto& actions) noexcept
         {
-                for (auto from_sq : kings) {
-                        for (auto dest_sq : attacks(from_sq, empty)) {
+                for (auto const from_sq : kings) {
+                        for (auto const dest_sq : attacks(from_sq, empty)) {
                                 actions.emplace_back(from_sq, dest_sq);
                         }
                 }

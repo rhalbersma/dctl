@@ -19,7 +19,7 @@ struct Bound
         {
                 lower = 1,
                 upper = 2,
-                exact = lower ^ upper
+                exact = lower ^ upper,
         };
 
         static auto type(int value, int alpha, int beta)
