@@ -1,9 +1,10 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef DCTL_CORE_RULES_TYPE_TRAITS_HPP
+#define DCTL_CORE_RULES_TYPE_TRAITS_HPP
 
 #include <dctl/core/board/basic_board.hpp> // basic_board
 #include <dctl/core/board/direction.hpp> // direction, directions_c
@@ -159,3 +160,5 @@ PP_TTI_STATIC_MEMBER(king_move_directions, (directions_c<direction::NE, directio
 PP_TTI_STATIC_MEMBER(king_jump_directions, (directions_c<direction::NE, direction::NW, direction::SW, direction::SE>))
 
 }       // namespace dctl::core
+
+#endif // DCTL_CORE_RULES_TYPE_TRAITS_HPP

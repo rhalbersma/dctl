@@ -1,5 +1,6 @@
 
-#pragma once
+#ifndef DCTL_CORE_UI_DXP_HPP
+#define DCTL_CORE_UI_DXP_HPP
 
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
@@ -8,3 +9,5 @@
 
 #include <dctl/core/ui/dxp/message.hpp> // gamereq, gameacc, move, gameend, chat, backreq, backacc, basic_parser, parser
 #include <dctl/core/ui/dxp/state.hpp>   // token_set, read, write
+
+#endif // DCTL_CORE_UI_DXP_HPP

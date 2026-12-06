@@ -1,9 +1,10 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef DCTL_CORE_STATE_PIECE_HPP
+#define DCTL_CORE_STATE_PIECE_HPP
 
 #include <type_traits>  // integral_constant
 
@@ -39,3 +40,5 @@ inline constexpr auto empty_c = empty_();
 inline constexpr auto occup_c = occup_();
 
 }       // namespace dctl::core
+
+#endif // DCTL_CORE_STATE_PIECE_HPP

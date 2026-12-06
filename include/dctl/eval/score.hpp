@@ -1,9 +1,10 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef DCTL_EVAL_SCORE_HPP
+#define DCTL_EVAL_SCORE_HPP
 
 #include <dctl/eval/delta.hpp>
 #include <dctl/eval/feature.hpp>
@@ -43,3 +44,5 @@ constexpr auto score(auto const& s)
 }
 
 }       // namespace dctl::eval
+
+#endif // DCTL_EVAL_SCORE_HPP

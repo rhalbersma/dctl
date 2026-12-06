@@ -1,9 +1,10 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef DCTL_CORE_RULES_FRISIAN_HPP
+#define DCTL_CORE_RULES_FRISIAN_HPP
 
 #include <dctl/core/board/direction.hpp> // direction, directions_c
 #include <dctl/util/type_traits.hpp>     // board_t, set_t
@@ -47,3 +48,5 @@ struct frisian
 using block_adl::frisian;
 
 }       // namespace dctl::core
+
+#endif // DCTL_CORE_RULES_FRISIAN_HPP

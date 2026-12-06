@@ -1,9 +1,10 @@
-#pragma once
-
 //          Copyright Rein Halbersma 2010-2023.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef DCTL_ALGO_TRAVERSAL_ROOT_HPP
+#define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
 #include <dctl/algo/traversal/transposition.hpp>
 #include <dctl/core.hpp>
@@ -122,3 +123,5 @@ auto divide(auto const& state, int depth, auto const& model)
 }
 
 }       // namespace dctl::algo::traversal
+
+#endif // DCTL_ALGO_TRAVERSAL_ROOT_HPP
