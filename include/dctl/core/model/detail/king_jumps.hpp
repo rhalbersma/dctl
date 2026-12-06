@@ -82,6 +82,7 @@ public:
         {
                 static_assert(is_passing_promotion_v<rules_type>);
                 assert(builder.with() == piece::pawn);
+                builder.into(piece::king);
                 constexpr auto king_scan_directions = tabula::remove_if(king_jump_directions, [](auto dir) {
                         return tabula::bool_c<is_up(rotate(angle{decltype(dir)::value}, bearing_v<board_type, color_<Side>>))>;
                 });
