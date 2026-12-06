@@ -5,7 +5,7 @@
 When adding or changing a public component:
 
 1. Add or update the relevant header under `include/dctl/`.
-2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft and search suites under `test/src/algo/` run for minutes each, so CMake builds them only with `-DDCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release.
+2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/algo/traversal/` run for minutes each, so CMake builds them only with `-DDCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release. The search suites under `test/src/algo/search/` build endgame databases and stay off CI: CMake builds them only with `-DDCTL_BUILD_SEARCH_TESTS=ON`.
 3. Build and test locally (see below).
 4. Update the feature table and examples in [README.md](README.md) when the public API changes.
 

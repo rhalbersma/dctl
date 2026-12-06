@@ -63,7 +63,7 @@ class board_scan_sq_dir
 
         static constexpr auto table = [] -> table_type {
                 table_type result;
-                for (auto sq : mask_type::squares) {
+                for (auto sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[sq] = tabula::transform_to_array(Directions{}, [=](auto dir) {
                                 return scan<Board, decltype(dir), IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
                         });
@@ -90,7 +90,7 @@ class board_scan_dir_sq
                 constexpr auto table_for = [](auto dir) -> row_type {
                         using direction_t = decltype(dir);
                         row_type result;
-                        for (auto const sq : mask_type::squares) {
+                        for (auto const sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                                 result[sq] =
                                         scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
                         }

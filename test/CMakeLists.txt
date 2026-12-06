@@ -5,8 +5,10 @@
 
 add_library(dctl_test_options INTERFACE)
 option(DCTL_WARNINGS_AS_ERRORS "Treat warnings as errors in dctl tests" ${PROJECT_IS_TOP_LEVEL})
-# A perft or search suite runs for minutes in Release and for hours in Debug, so only a build that asks for them has them.
-option(DCTL_BUILD_SLOW_TESTS "Build the perft and search suites under test/src/algo" OFF)
+# A perft suite runs for minutes in Release and for hours in Debug, so only a build that asks for them has them.
+option(DCTL_BUILD_SLOW_TESTS "Build the perft suites under test/src/algo/traversal" OFF)
+# A search suite builds endgame databases, which CI leaves out, so it is built only on request.
+option(DCTL_BUILD_SEARCH_TESTS "Build the search suites under test/src/algo/search" OFF)
 
 # clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style driver flags, not GNU-style ones.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
@@ -154,7 +156,10 @@ foreach(t ${targets})
     if(target_id MATCHES "^algo[.]")
         set(is_slow ON)
     endif()
-    if(is_slow AND NOT DCTL_BUILD_SLOW_TESTS)
+    if(target_id MATCHES "^algo[.]traversal[.]" AND NOT DCTL_BUILD_SLOW_TESTS)
+        continue()
+    endif()
+    if(target_id MATCHES "^algo[.]search[.]" AND NOT DCTL_BUILD_SEARCH_TESTS)
         continue()
     endif()
 

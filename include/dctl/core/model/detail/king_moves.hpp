@@ -51,7 +51,7 @@ class king_moves
 
         static constexpr auto attacks_table = [] -> std::array<set_type, Board::bits()> {
                 std::array<set_type, Board::bits()> result{};
-                for (auto from_sq : mask_type::squares) {
+                for (auto from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[from_sq] =
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
                                         return scan<Board, decltype(dir), is_long_ranged_king_v<Rules>, false, true>{}(from_sq, mask_type::squares);
