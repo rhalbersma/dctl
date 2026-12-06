@@ -5,14 +5,14 @@
 
 #include <dctl/core/rules/type_traits.hpp>      // pushsep, jumpsep
 #include <dctl/core/rules.hpp>                  // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <boost/mpl/vector.hpp>                 // vector
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                                // tuple
 
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(PushSep)
 
-        using VariantsHyphen = boost::mpl::vector
+        using VariantsHyphen = std::tuple
         <
                 checkers, czech, frisian, international, italian, pool, russian, spanish, thai
         >;
@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE(JumpSep)
 
-        using VariantsCross = boost::mpl::vector
+        using VariantsCross = std::tuple
         <
                 checkers, frisian, international, italian, pool, spanish
         >;
@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_SUITE(JumpSep)
                 static_assert(jumpsep_v<T> == 'x');
         }
 
-        using VariantsColon = boost::mpl::vector
+        using VariantsColon = std::tuple
         <
                 czech, russian
         >;
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_SUITE(JumpSep)
                 static_assert(jumpsep_v<T> == ':');
         }
 
-        using VariantsHyphen = boost::mpl::vector
+        using VariantsHyphen = std::tuple
         <
                 thai
         >;

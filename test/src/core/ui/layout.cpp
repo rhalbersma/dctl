@@ -5,18 +5,18 @@
 
 #include <core/board/sequence.hpp>
 #include <dctl/core/action.hpp>
-#include <dctl/core/board.hpp>          // international
+#include <dctl/core/board.hpp>          // basic_board
 #include <dctl/core/rules.hpp>
 #include <dctl/core/state.hpp>
-#include <boost/mpl/vector.hpp>         // vector
 #include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
+#include <tuple>                        // tuple
 
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(SetupLayout)
 
-using RSequence = boost::mpl::vector
+using RSequence = std::tuple
 <
         checkers,
         czech,
@@ -33,28 +33,30 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(initial, T, BoardSequence)
 {
         auto const s = basic_state<international, T>::initial();
         std::cout << diag << s;
-        std::cout << "W = " << T::width << ", H = " << T::height << ", P = " << T::coloring << ", bits = " << T::bits() << "\n\n";
+        std::cout << "W = " << T::width << ", H = " << T::height << ", P = " << T::parity() << ", bits = " << T::bits() << "\n\n";
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(ActionSize, T, RSequence)
 {
-        using A = basic_action<T, basic_board<international>>;
+        using A = basic_action<T, default_board_t<T>>;
         std::cout << "sizeof(Action) = " << sizeof(A) << "\n";
+        if constexpr (!is_contents_precedence_v<T> && !is_ordering_precedence_v<T>) {
+                using mask = basic_mask<default_board_t<T>>;
+                // Both precedence members absent: their two empty types take no room beside the members held.
+                auto const held = sizeof(set_t<mask>) + 2 * sizeof(square_t<mask>) + 2 * sizeof(piece);
+                BOOST_CHECK_EQUAL(sizeof(A), (held + alignof(A) - 1) / alignof(A) * alignof(A));
+        }
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(StateSize, T, RSequence)
 {
-        using state = basic_state<T, basic_board<international>>;
+        using state = basic_state<T, default_board_t<T>>;
         std::cout << "sizeof(state) = " << sizeof(state) << "(" << sizeof(square_t<basic_mask<board_t<state>>>) << ")" << "\n";
-}
-
-BOOST_AUTO_TEST_CASE(Grid)
-{
-        auto const d = detail::dimensions{1,1,0};
-        auto const i = detail::InnerGrid{d};
-        auto const o = detail::bit_layout{i, 2};
-        std::cout << "W = " << i.width() << ", H = " << i.height() << ", P = " << i.coloring() << ", bits = " << i.size() << "\n\n";
-        std::cout << "W = " << o.width() << ", H = " << o.height() << ", P = " << o.coloring() << ", bits = " << o.size() << "\n\n";
+        if constexpr (!is_restricted_king_move_v<T>) {
+                // The king-move counter absent: its empty type takes no room beside the position and the side to move.
+                auto const held = sizeof(typename state::position_type) + sizeof(color);
+                BOOST_CHECK_EQUAL(sizeof(state), (held + alignof(state) - 1) / alignof(state) * alignof(state));
+        }
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -7,12 +7,13 @@
 
 #include <dctl/core/state/color.hpp>    // black_c, white_c
 #include <dctl/core/state/piece.hpp>    // king_c
+#include <cstddef>                      // size_t
 #include <utility>                      // to_underlying
 
 namespace dctl::core {
 
 template<class Token, class Position>
-constexpr auto content(Position const& p, int const n) noexcept
+constexpr auto content(Position const& p, std::size_t const n) noexcept
 {
         if (p.pieces(black_c).contains(n)) {
                 if (p.pieces(king_c).contains(n)) {

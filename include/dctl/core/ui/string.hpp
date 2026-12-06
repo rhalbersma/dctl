@@ -5,6 +5,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <ranges>       // iota
 #include <sstream>      // stringstream
 
 namespace dctl::core {
@@ -16,7 +17,7 @@ struct string
         auto operator()(UnaryFunction fun) const
         {
                 std::stringstream sstr;
-                for (auto sq = 0; sq < Board::size(); ++sq) {
+                for (auto const sq : std::views::iota(0UZ, Board::squares())) {
                         sstr << fun(Board::embedding0(sq));
                 }
                 return sstr.str();

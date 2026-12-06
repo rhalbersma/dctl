@@ -53,29 +53,29 @@ public:
                 m_initial_targets ^= m_state.pieces(!to_move_c, king_c);
         }
 
-        constexpr auto lift(int const sq) noexcept
+        constexpr auto lift(std::size_t const sq) noexcept
         {
                 m_candidate_action.from(sq);
-                m_empty.add(sq);
+                m_empty.insert(sq);
         }
 
-        constexpr auto drop(int const sq) noexcept
+        constexpr auto drop(std::size_t const sq) noexcept
         {
-                m_empty.pop(sq);
+                m_empty.erase(sq);
         }
 
-        constexpr auto capture(int const sq) noexcept
+        constexpr auto capture(std::size_t const sq) noexcept
         {
                 m_candidate_action.capture(sq, is_king(sq));
                 if constexpr (is_passing_capture_v<rules_type>) {
-                        m_empty.add(sq);
+                        m_empty.insert(sq);
                 }
         }
 
-        constexpr auto release(int const sq)
+        constexpr auto release(std::size_t const sq)
         {
                 if constexpr (is_passing_capture_v<rules_type>) {
-                        m_empty.pop(sq);
+                        m_empty.erase(sq);
                 }
                 m_candidate_action.release(sq, is_king(sq));
         }
@@ -90,14 +90,14 @@ public:
                 m_candidate_action.into(p);
         }
 
-        constexpr auto finalize(int const sq, piece const p) noexcept
+        constexpr auto finalize(std::size_t const sq, piece const p) noexcept
         {
                 m_candidate_action.into(p);
                 m_candidate_action.dest(sq);
                 precedence_duplicates();
         }
 
-        constexpr auto finalize(int const sq) noexcept
+        constexpr auto finalize(std::size_t const sq) noexcept
         {
                 assert(into() == piece::king);
                 m_candidate_action.dest(sq);
@@ -125,7 +125,7 @@ public:
                 return m_initial_targets - m_candidate_action.captured_pieces();
         }
 
-        constexpr auto is_last_jumped_king(int const sq) const noexcept
+        constexpr auto is_last_jumped_king(std::size_t const sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
         }
@@ -151,7 +151,7 @@ public:
         }
 
 private:
-        constexpr auto is_king(int sq) const noexcept
+        constexpr auto is_king(std::size_t sq) const noexcept
         {
                 return m_state.pieces(king_c).contains(sq);
         }

@@ -5,16 +5,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <tabula/games/draughts.hpp> // draughts
+
 namespace dctl::core {
 namespace block_adl {
 
 // http://www.usacheckers.com/rulesofcheckers.php
+
 struct checkers
 {
         // THE DRAUGHTBOARD AND ITS ARRANGEMENT
-        static constexpr auto width                     = 8;            // 1.1
-        static constexpr auto height                    = 8;            // 1.1
-        static constexpr auto coloring                  = 1;            // 1.4
+        using board = tabula::draughts::checkers;       // 1.1, 1.4
         static constexpr auto is_algebraic_notation     = false;        // 1.5
 
         // DRAUGHT PIECES AND THEIR ARRANGEMENT

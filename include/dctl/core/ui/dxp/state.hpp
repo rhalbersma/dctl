@@ -5,15 +5,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/basic_board.hpp>
 #include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/board/string.hpp>
+#include <dctl/core/rules/type_traits.hpp>      // default_board_t
 #include <dctl/core/state/basic_state.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/ui/basic_token_set.hpp>     // basic_token_set
 #include <dctl/core/ui/color.hpp>               // read_color, write_color
 #include <dctl/core/ui/content.hpp>             // content
+#include <dctl/core/ui/string.hpp>               // string
 #include <dctl/util/type_traits.hpp>            // set_t
 #include <cassert>                              // assert
 #include <cctype>                               // islower, isupper, tolower, toupper
@@ -26,7 +26,7 @@ inline namespace v1 {
 
 using token_set = basic_token_set<'Z', 'W', 'e'>;
 
-template<class Rules, class Board = basic_board<Rules>, class Token = token_set>
+template<class Rules, class Board = default_board_t<Rules>, class Token = token_set>
 struct read
 {
         auto operator()(std::string const& s) const
@@ -55,13 +55,13 @@ struct read
                 for (auto const sq : mask_type::squares) {
                         sstr >> ch;
                         if (std::islower(ch) && ch == std::tolower(Token::black)) {
-                                by_color_piece[0][0].add(sq);
+                                by_color_piece[0][0].insert(sq);
                         } else if (std::isupper(ch) && ch == std::toupper(Token::black)) {
-                                by_color_piece[0][1].add(sq);
+                                by_color_piece[0][1].insert(sq);
                         } else if (std::islower(ch) && ch == std::tolower(Token::white)) {
-                                by_color_piece[1][0].add(sq);
+                                by_color_piece[1][0].insert(sq);
                         } else if (std::isupper(ch) && ch == std::toupper(Token::white)) {
-                                by_color_piece[1][1].add(sq);
+                                by_color_piece[1][1].insert(sq);
                         } else if (ch != Token::empty) {
                                 assert(false);
                         }

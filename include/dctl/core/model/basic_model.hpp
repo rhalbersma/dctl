@@ -30,7 +30,7 @@ class basic_model
         template<class Color>
         static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]]) noexcept
         {
-                assert(count<Color>(state) == static_cast<int>(actions.size()) && detect<Color>(state) == (actions.size() > 0));
+                assert(count<Color>(state) == actions.size() && detect<Color>(state) == (actions.size() > 0));
         }
 
 public:
@@ -62,6 +62,7 @@ public:
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
         [[nodiscard]] static constexpr auto generate(State const& state) noexcept
+                -> SequenceContainer
         {
                 SequenceContainer actions;
                 generate(state, actions);
@@ -70,6 +71,7 @@ public:
 
         template<class Color, class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
         [[nodiscard]] static constexpr auto generate(State const& state) noexcept
+                -> SequenceContainer
         {
                 SequenceContainer actions;
                 generate<Color>(state, actions);

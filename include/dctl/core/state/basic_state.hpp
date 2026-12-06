@@ -6,12 +6,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/core/board/mask.hpp>
-#include <dctl/core/rules/type_traits.hpp>      // is_restricted_king_move_v
+#include <dctl/core/rules/type_traits.hpp>      // is_orthogonal_jumps_v, is_restricted_king_move_v
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/state/position.hpp>
 #include <dctl/util/type_traits.hpp>            // set_t
-#include <xstd/type_traits.hpp>                 // optional_type
+#include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
+#include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
 #include <cassert>                              // assert
 #include <utility>                              // forward
 
@@ -29,6 +30,9 @@ struct most_recently_pushed_king
 template<class Rules, class Board>
 class basic_state
 {
+        // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
+        static_assert(!is_orthogonal_jumps_v<Rules> || Board::padded_width - Board::embedding::grid.width >= 2);
+
 public:
         using    rules_type = Rules;
         using    board_type = Board;
@@ -38,10 +42,8 @@ public:
 
 private:
         position_type m_position;
-        xstd::optional_type<
-                is_restricted_king_move_v<Rules>,
-                most_recently_pushed_king<Board>
-        > m_mrpk [[no_unique_address]];
+        struct most_recently_pushed_king_tag {};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_restricted_king_move_v<Rules>, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
         color m_color;
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
@@ -105,7 +107,7 @@ public:
         }
 
         [[nodiscard]] constexpr auto targets(auto c, auto p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(c), color> && xstd::is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(c), color> && is_integral_constant_v<decltype(p), piece>
         {
                 if constexpr (p == pawn_c && is_superior_rank_jump_v<Rules>) {
                         return pieces(!c, pawn_c);

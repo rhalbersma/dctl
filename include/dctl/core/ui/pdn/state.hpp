@@ -5,14 +5,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/basic_board.hpp>
 #include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/board/string.hpp>
+#include <dctl/core/rules/type_traits.hpp>      // default_board_t
 #include <dctl/core/state/basic_state.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/ui/basic_token_set.hpp>     // basic_token_set
 #include <dctl/core/ui/color.hpp>               // read_color, write_color
+#include <dctl/core/ui/string.hpp>               // string
 #include <dctl/util/type_traits.hpp>            // set_t
 #include <array>                                // array
 #include <cassert>                              // assert
@@ -34,7 +34,7 @@ struct token_set
         static constexpr auto comma = ',';
 };
 
-template<class Rules, class Board = basic_board<Rules>, class Token = token_set>
+template<class Rules, class Board = default_board_t<Rules>, class Token = token_set>
 struct read
 {
         constexpr auto operator()(std::string const& s) const noexcept
@@ -59,7 +59,7 @@ struct read
 
                 std::stringstream sstr(s);
                 char ch;
-                int sq;
+                std::size_t sq;
 
                 for (sstr >> ch; sstr; sstr >> ch) {
                         switch (std::toupper(ch)) {
@@ -80,7 +80,7 @@ struct read
                                         sstr >> sq;                             // read square
                                         //assert(Board::is_valid(sq - 1));
                                         auto b = Board::embedding1(sq);         // convert square to bit
-                                        by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].add(b);
+                                        by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(b);
                                 }
                                 setup_piece = piece::pawn;
                                 break;

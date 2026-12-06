@@ -5,8 +5,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/rules/type_traits.hpp>      // dir_...
-#include <tabula/tuple.hpp>                     // tuple_c
+#include <dctl/core/board/direction.hpp> // direction, directions_c
+#include <tabula/games/draughts.hpp>     // draughts
 
 namespace dctl::core {
 namespace block_adl {
@@ -14,9 +14,7 @@ namespace block_adl {
 // http://americanpoolcheckers.us/americanpoolcheckers/index.php/history/apca-tournament-rules-of-play
 struct pool
 {
-        static constexpr auto width                     = 8;            // 1
-        static constexpr auto height                    = 8;            // 1
-        static constexpr auto coloring                  = 1;            // 2 (and 4)
+        using board = tabula::draughts::checkers;       // 1, 2 (and 4)
         static constexpr auto initial_position_gap      = 2;            // 5
 
         static constexpr auto is_backward_pawn_jump     = true;         // 14
@@ -26,7 +24,7 @@ struct pool
         static constexpr auto is_passing_capture        = false;        // 19 (and 17 and 18)
         static constexpr auto is_quantity_precedence    = false;        // 20
 
-        static constexpr auto pawn_jump_directions = tabula::tuple_c<int, dir_NE, dir_NW, dir_SW, dir_SE>;
+        static constexpr auto pawn_jump_directions = directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
 
         static constexpr auto max_repetitions           = 3;            // 26
         static constexpr auto max_reversible_moves      = 30;           // 26

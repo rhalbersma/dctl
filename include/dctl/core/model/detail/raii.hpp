@@ -8,6 +8,7 @@
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/piece.hpp>    // pawn, king
 #include <cassert>                      // assert
+#include <cstddef>                      // size_t
 
 namespace dctl::core::raii {
 
@@ -15,14 +16,14 @@ template<class Builder>
 class lift
 {
         Builder& m_builder;
-        int const m_square;
+        std::size_t const m_square;
 public:
         constexpr ~lift() noexcept
         {
                 m_builder.drop(m_square);
         }
 
-        constexpr lift(int const sq, Builder& b) noexcept
+        constexpr lift(std::size_t const sq, Builder& b) noexcept
         :
                 m_builder{b},
                 m_square{sq}
@@ -35,14 +36,14 @@ template<class Builder>
 class capture
 {
         Builder& m_builder;
-        int const m_square;
+        std::size_t const m_square;
 public:
         constexpr ~capture() noexcept
         {
                 m_builder.release(m_square);
         }
 
-        constexpr capture(int const sq, Builder& b) noexcept
+        constexpr capture(std::size_t const sq, Builder& b) noexcept
         :
                 m_builder{b},
                 m_square{sq}
@@ -107,7 +108,7 @@ public:
                 m_builder.leave();
         }
 
-        constexpr Visit(Builder& b, int sq)
+        constexpr Visit(Builder& b, std::size_t sq)
         :
                 m_builder(b)
         {

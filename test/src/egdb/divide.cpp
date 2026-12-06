@@ -11,7 +11,7 @@
 using namespace dctl::core;
 using namespace dctl::egdb;
 
-using state_type = basic_state<international, basic_board<micro>>;
+using state_type = basic_state<international, basic_board<tabula::draughts::micro>>;
 
 int main()
 {

@@ -33,8 +33,8 @@ public:
                 using rules_type = core::rules_t<state_type>;
                 using board_type = core::board_t<state_type>;
                 return
-                        Weight<rules_type, board_type>::material[0] * state.num_pieces(Color{}, core::pawn_c) +
-                        Weight<rules_type, board_type>::material[1] * state.num_pieces(Color{}, core::king_c)
+                        Weight<rules_type, board_type>::material[0] * static_cast<int>(state.num_pieces(Color{}, core::pawn_c)) +
+                        Weight<rules_type, board_type>::material[1] * static_cast<int>(state.num_pieces(Color{}, core::king_c))
                 ;
         }
 
@@ -91,7 +91,7 @@ public:
                 using state_type = std::remove_cvref_t<decltype(state)>;
                 using rules_type = core::rules_t<state_type>;
                 using board_type = core::board_t<state_type>;
-                return Weight<rules_type, board_type>::mobility * core::drop_duplicates_gen.template count<Color>(state);
+                return Weight<rules_type, board_type>::mobility * static_cast<int>(core::drop_duplicates_gen.template count<Color>(state));
         }
 };
 

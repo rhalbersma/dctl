@@ -13,7 +13,7 @@ using namespace dctl::core;
 
 int main()
 {
-        using state = basic_state<international, basic_board<international>>;
+        using state = basic_state<international, basic_board<tabula::draughts::international>>;
 
         auto const states = std::vector<state>{
                 state::initial(),

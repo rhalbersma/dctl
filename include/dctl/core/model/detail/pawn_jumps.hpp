@@ -5,11 +5,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>                    // angle, deg
-#include <dctl/core/board/bearing.hpp>                  // bearing
+#include <dctl/core/board/direction.hpp>                // direction_c, reverse
 #include <dctl/core/board/mask.hpp>                     // basic_mask
 #include <dctl/core/model/detail/builder.hpp>           // builder
 #include <dctl/core/model/detail/king_jumps.hpp>        // promote_en_passant
+#include <dctl/core/model/detail/orientation.hpp>       // oriented
 #include <dctl/core/model/detail/pattern.hpp>           // jump_from, jump_targets
 #include <dctl/core/model/detail/raii.hpp>              // capture, lift
 #include <dctl/core/rules/type_traits.hpp>              // is_superior_rank_jump_t, is_promotion_en_passant_t
@@ -37,7 +37,7 @@ class pawn_jumps<Rules, Board, color_<Side>>
         using king_jumps = detail::king_jumps<rules_type, board_type, color_<Side>>;
 
         static constexpr auto pawn_jump_directions = tabula::transform(pawn_jump_directions_v<rules_type>, [](auto dir) {
-                return tabula::int_c<rotate(angle{dir}, bearing_v<board_type, color_<Side>>).value()>;
+                return direction_c<oriented<Side == color::black>(dir)>{};
         });
 
 public:
@@ -62,7 +62,7 @@ public:
         }
 private:
         template<class Direction>
-        static constexpr auto capture(int sq, auto& builder) noexcept
+        static constexpr auto capture(std::size_t sq, auto& builder) noexcept
                 -> void
         {
                 raii::capture guard1{prev<board_type, Direction>{}(sq), builder};
@@ -83,10 +83,10 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto next_target(int sq, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target(std::size_t sq, auto& builder) noexcept
         {
                 constexpr auto is_reverse = [](auto dir) {
-                        return dir == tabula::int_c<rotate(angle{Direction::value}, 180_deg).value()>;
+                        return dir == direction_c<reverse(Direction::value)>{};
                 };
 
                 return tabula::any_of_all(tabula::remove_if(pawn_jump_directions, is_reverse), [&](auto dir) {

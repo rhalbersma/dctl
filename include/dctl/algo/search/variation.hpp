@@ -5,13 +5,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/model/container.hpp>
+#include <boost/container/small_vector.hpp>     // small_vector
 
 namespace dctl::algo {
 namespace search {
 
-using Order = dctl::core::default_container<int>;
-using Variation = dctl::core::default_container<int>;
+using Order = boost::container::small_vector<int, 128>;
+using Variation = boost::container::small_vector<int, 128>;
 
 inline void update_variation(Variation& line, int move, Variation const& continuation)
 {

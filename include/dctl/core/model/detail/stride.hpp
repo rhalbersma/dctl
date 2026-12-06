@@ -1,56 +1,27 @@
 #pragma once
 
-//          Copyright Rein Halbersma 2010-2023.
+//          Copyright Rein Halbersma 2010-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>
-#include <dctl/util/type_traits.hpp>
-#include <xstd/cstdlib.hpp>             // abs
-#include <cassert>
-#include <concepts>                     // convertible_to
+#include <xstd/bits/bit/shl.hpp>                // shl
+#include <concepts>                             // convertible_to
+#include <cstddef>                              // size_t
+#include <utility>                              // to_underlying
 
 namespace dctl::core {
 
-template<class Board>
-class stride
-{
-        constexpr auto left_down () const noexcept { return (Board::outer_grid.width() + Board::outer_grid.edge()) / 2; }
-        constexpr auto right_down() const noexcept { return left_down() + 1;            }
-        constexpr auto right     () const noexcept { return right_down() - left_down(); }
-        constexpr auto down      () const noexcept { return right_down() + left_down(); }
-        constexpr auto left_up   () const noexcept { return right_down();               }
-        constexpr auto right_up  () const noexcept { return left_down();                }
-        constexpr auto left      () const noexcept { return right();                    }
-        constexpr auto up        () const noexcept { return down();                     }
-public:
-        constexpr auto operator()(angle a) const
-        {
-                switch (a.value()) {
-                case   0: return right()     ;
-                case  45: return right_up()  ;
-                case  90: return up()        ;
-                case 135: return left_up()   ;
-                case 180: return left()      ;
-                case 225: return left_down() ;
-                case 270: return down()      ;
-                case 315: return right_down();
-                default: assert(false); return 0;
-                }
-        }
-};
-
+// The signed bit offset of one step, which is positive where the step reaches a higher bit.
 template<class Board, class Direction>
-inline constexpr auto stride_v = stride<Board>{}(angle{Direction::value});
+inline constexpr auto stride_v = Board::strides[std::to_underlying(Direction::value)];
 
-template<class Direction>
-inline constexpr auto is_left_shift_v = angle{Direction::value} == 0_deg || 180_deg < angle{Direction::value};
-
-template<class Direction>
+// The nearest square of a set, seen from where the step comes from.
+template<class Board, class Direction>
 [[nodiscard]] constexpr auto find_first(auto const& set) noexcept
+        -> std::size_t
 {
-        if constexpr (is_left_shift_v<Direction>) {
+        if constexpr (stride_v<Board, Direction> > 0) {
                 return set.front();
         } else {
                 return set.back();
@@ -58,64 +29,37 @@ template<class Direction>
 }
 
 template<class Board, class Direction, int Distance = 1>
-struct advance
-{
-        template<class Set>
-        constexpr auto operator()(Set& bs) const noexcept
-        {
-                constexpr auto n = xstd::abs(Distance) * stride_v<Board, Direction>;
-                static_assert(0 <= n && n < Set::max_size());
-                if constexpr (!(is_left_shift_v<Direction> ^ (Distance >= 0))) {
-                        bs <<= n;
-                } else {
-                        bs >>= n;
-                }
-        }
-
-        constexpr auto operator()(int& sq) const noexcept
-        {
-                constexpr auto n = Distance * stride_v<Board, Direction>;
-                if constexpr (is_left_shift_v<Direction>) {
-                        sq += n;
-                } else {
-                        sq -= n;
-                }
-        }
-};
-
-template<class Board, class Direction, int Distance = 1>
 struct next
 {
-        template<class Arg>
-                requires (!std::convertible_to<Arg, int>)
-        [[nodiscard]] constexpr auto operator()(Arg arg) const noexcept
+        static constexpr auto offset = Distance * stride_v<Board, Direction>;
+
+        // A set, but not a square, which a proxy to an element converts to.
+        template<class Set>
+                requires (!std::convertible_to<Set, std::size_t>)
+        [[nodiscard]] constexpr auto operator()(Set const& set) const noexcept
+                -> Set
         {
-                advance<Board, Direction, Distance>{}(arg);
-                return arg;
+                return xstd::shl(set, offset);
         }
 
-        [[nodiscard]] constexpr auto operator()(int arg) const noexcept
+        // A step below bit 0 wraps around to a value that is_onboard turns away.
+        [[nodiscard]] constexpr auto operator()(std::size_t sq) const noexcept
+                -> std::size_t
         {
-                advance<Board, Direction, Distance>{}(arg);
-                return arg;
+                return sq + static_cast<std::size_t>(offset);
         }
 };
 
 template<class Board, class Direction, int Distance = 1>
-struct prev
-{
-        template<class Arg>
-                requires (!std::convertible_to<Arg, int>)
-        [[nodiscard]] constexpr auto operator()(Arg arg) const noexcept
-        {
-                advance<Board, Direction, -Distance>{}(arg);
-                return arg;
-        }
+using prev = next<Board, Direction, -Distance>;
 
-        [[nodiscard]] constexpr auto operator()(int arg) const noexcept
+template<class Board, class Direction, int Distance = 1>
+struct advance
+{
+        constexpr auto operator()(auto& arg) const noexcept
+                -> void
         {
-                advance<Board, Direction, -Distance>{}(arg);
-                return arg;
+                arg = next<Board, Direction, Distance>{}(arg);
         }
 };
 

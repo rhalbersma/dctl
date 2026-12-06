@@ -5,13 +5,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <boost/container/small_vector.hpp>
-#include <boost/container/static_vector.hpp>
-#include <vector>
+#include <boost/container/small_vector.hpp>     // small_vector
 
 namespace dctl::core {
 
+// One action per square in place: a position with more spills to the heap, which a regular game rarely reaches.
 template<class Action>
-using default_container = boost::container::small_vector<Action, 128>;
+using default_container = boost::container::small_vector<Action, Action::board_type::squares()>;
 
 }       // namespace dctl::core

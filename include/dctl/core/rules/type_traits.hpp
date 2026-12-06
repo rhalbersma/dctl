@@ -5,10 +5,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>    // dir_...
+#include <dctl/core/board/basic_board.hpp> // basic_board
+#include <dctl/core/board/direction.hpp> // direction, directions_c
 #include <dctl/util/tti.hpp>            // PP_TTI_STATIC_MEMBER
 #include <dctl/util/type_traits.hpp>    // rules_t
-#include <tabula/tuple.hpp>             // tuple_c
+#include <tabula/games/draughts.hpp>    // draughts
 #include <algorithm>                    // min, max
 #include <concepts>                     // same_as
 #include <tuple>                        // make_tuple
@@ -17,19 +18,33 @@
 
 namespace dctl::core {
 
-PP_TTI_STATIC_MEMBER(width, 8)
-PP_TTI_STATIC_MEMBER(height, 8)
-PP_TTI_STATIC_MEMBER(coloring, 1)
+// The board a rules type names, else the 8x8 board that most rules are played on.
+template<class Rules>
+struct rules_board
+{
+        using type = tabula::draughts::checkers;
+};
+
+template<class Rules>
+        requires requires { typename Rules::board; }
+struct rules_board<Rules>
+{
+        using type = typename Rules::board;
+};
+
+template<class Rules>
+using default_board_t = basic_board<typename rules_board<Rules>::type>;
+
 PP_TTI_STATIC_MEMBER(is_orthogonal_jumps, false)
 
-template<class Geometry>
-inline constexpr auto is_placeable_v = std::min(width_v<Geometry>, height_v<Geometry>) >= 1 && (coloring_v<Geometry> || std::max(width_v<Geometry>, height_v<Geometry>) > 1);
+template<class Board>
+inline constexpr auto is_placeable_v = std::min(Board::width, Board::height) >= 1 && (Board::parity() || std::max(Board::width, Board::height) > 1);
 
-template<class Geometry>
-inline constexpr auto is_pushable_v = std::min(width_v<Geometry>, height_v<Geometry>) >= 2;
+template<class Board>
+inline constexpr auto is_pushable_v = std::min(Board::width, Board::height) >= 2;
 
-template<class Geometry>
-inline constexpr auto is_jumpable_v = std::min(width_v<Geometry>, height_v<Geometry>) >= 3 && (coloring_v<Geometry> || std::max(width_v<Geometry>, height_v<Geometry>) > 3);
+template<class Board>
+inline constexpr auto is_jumpable_v = std::min(Board::width, Board::height) >= 3 && (Board::parity() || std::max(Board::width, Board::height) > 3);
 
 PP_TTI_STATIC_MEMBER(initial_position_gap, 2)
 
@@ -138,9 +153,9 @@ inline constexpr auto notation_v =
         notation::numeric
 ;
 
-PP_TTI_STATIC_MEMBER(pawn_move_directions, (tabula::tuple_c<int, dir_NE, dir_NW>))
-PP_TTI_STATIC_MEMBER(pawn_jump_directions, (tabula::tuple_c<int, dir_NE, dir_NW>))
-PP_TTI_STATIC_MEMBER(king_move_directions, (tabula::tuple_c<int, dir_NE, dir_NW, dir_SW, dir_SE>))
-PP_TTI_STATIC_MEMBER(king_jump_directions, (tabula::tuple_c<int, dir_NE, dir_NW, dir_SW, dir_SE>))
+PP_TTI_STATIC_MEMBER(pawn_move_directions, (directions_c<direction::NE, direction::NW>))
+PP_TTI_STATIC_MEMBER(pawn_jump_directions, (directions_c<direction::NE, direction::NW>))
+PP_TTI_STATIC_MEMBER(king_move_directions, (directions_c<direction::NE, direction::NW, direction::SW, direction::SE>))
+PP_TTI_STATIC_MEMBER(king_jump_directions, (directions_c<direction::NE, direction::NW, direction::SW, direction::SE>))
 
 }       // namespace dctl::core

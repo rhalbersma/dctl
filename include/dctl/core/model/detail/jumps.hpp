@@ -16,6 +16,7 @@
 #include <dctl/util/type_traits.hpp>                    // rules_t, board_t
 #include <cassert>                                      // assert
 #include <concepts>                                     // same_as
+#include <cstddef>                                      // size_t
 
 namespace dctl::core::detail {
 
@@ -23,7 +24,7 @@ template<class Action>
 class counter_container
 {
         Action m_action {};
-        int m_count = 0;
+        std::size_t m_count = 0;
 public:
         using value_type = Action;
 
@@ -94,7 +95,7 @@ public:
         {
                 container_type<State, basic_action<rules_t<State>, board_t<State>>> actions;
                 generate(state, actions);
-                return static_cast<int>(actions.size());
+                return actions.size();
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>

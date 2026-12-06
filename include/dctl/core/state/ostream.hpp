@@ -5,10 +5,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/diagram.hpp>
 #include <dctl/core/state/basic_state.hpp>
-#include <dctl/core/ui/pdn/state.hpp>
 #include <dctl/core/ui/content.hpp>             // content
+#include <dctl/core/ui/diagram.hpp>             // diagram
+#include <dctl/core/ui/pdn/state.hpp>
 #include <cassert>
 #include <ios>                                  // ios_base
 #include <ostream>                              // basic_ostream

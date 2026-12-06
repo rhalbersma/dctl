@@ -10,7 +10,6 @@
 #include <dctl/core/state/piece.hpp>            // piece,  pawn_c,  king_c, board_, empty_, occup_
 #include <dctl/core/state/position/legal.hpp>   // is_legal
 #include <dctl/util/type_traits.hpp>            // set_t
-#include <xstd/type_traits.hpp>                 // is_integral_constant
 #include <array>                                // array
 #include <utility>                              // forward, to_underlying
 
@@ -58,13 +57,13 @@ public:
                         m_kings -= a.captured_pieces();
                 }
 
-                pieces(c).pop(a.from());
-                pieces(c).add(a.dest());
+                pieces(c).erase(a.from());
+                pieces(c).insert(a.dest());
                 if (a.with() == piece::king) {
-                        m_kings.pop(a.from());
-                        m_kings.add(a.dest());
+                        m_kings.erase(a.from());
+                        m_kings.insert(a.dest());
                 } else if (a.into() == piece::king) {
-                        m_kings.add(a.dest());
+                        m_kings.insert(a.dest());
                 }
 
                 m_empty = mask_type::squares ^ (pieces(black_c) | pieces(white_c));
@@ -88,7 +87,7 @@ public:
         }
 
         [[nodiscard]] constexpr auto pieces(auto p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(p), piece>
         {
                 if constexpr (p == pawn_c) { return m_kings ^ pieces(occup_c); }
                 if constexpr (p == king_c) { return m_kings;                   }
@@ -100,7 +99,7 @@ public:
         }
 
         [[nodiscard]] constexpr auto pieces(color c, auto p) const noexcept
-                requires xstd::is_integral_constant_v<decltype(p), piece>
+                requires is_integral_constant_v<decltype(p), piece>
         {
                 if constexpr (p == pawn_c) { return pieces(c) - m_kings; }
                 if constexpr (p == king_c) { return pieces(c) & m_kings; }
@@ -124,7 +123,7 @@ public:
         [[nodiscard]] constexpr auto num_pieces(auto&&... args) const noexcept
                 requires (sizeof...(args) <= 2)
         {
-                return static_cast<int>(pieces(std::forward<decltype(args)>(args)...).size());
+                return pieces(std::forward<decltype(args)>(args)...).size();
         }
 };
 

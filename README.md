@@ -45,25 +45,23 @@ The DCTL does not yet provide a fully functioning game engine that can be plugge
 
 ## Requirements
 
-These header-only libraries depend on the C++ Standard Library and [Boost](http://boost.org) and are continuously being tested with the following conforming conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compilers:
+These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and four sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits) and [tabula](https://github.com/rhalbersma/tabula), which supplies the board geometry. They require C++26 and are tested with the following compilers:
 
 | Platform | Compiler   | Versions     | Build |
 | :------- | :-------   | :-------     | :---- |
-| Linux    | GCC        | $\geq$ 14    | CI currently being ported to GitHub Actions |
-| Linux    | Clang      | $\geq$ 18    | CI currently being ported to GitHub Actions |
-| Windows  | Visual C++ | $\geq$ 17.10 | CI currently being ported to GitHub Actions |
+| Linux    | GCC        | $\geq$ 15    | CI currently being ported to GitHub Actions |
+| Linux    | Clang      | $\geq$ 22    | CI currently being ported to GitHub Actions |
 
 ## Installation
 
 ### Download
 
-Clone the `dctl` and the `bit_set`, `tabula` and `xstd` repositories as dependencies to a directory of your choice:
+Clone the `dctl` repository to a directory of your choice:
 
       cd ~/projects/
       git clone https://github.com/rhalbersma/dctl.git
-      git clone https://github.com/rhalbersma/bit_set.git
-      git clone https://github.com/rhalbersma/tabula.git
-      git clone https://github.com/rhalbersma/xstd.git
+
+CMake takes xstd-ints, xstd-misc, xstd-bits and tabula from an installed package where it finds one, and otherwise fetches each at the commit `CMakeLists.txt` pins. To build against a local checkout instead, pass its path as `-DFETCHCONTENT_SOURCE_DIR_<NAME>=<path>`, as in `-DFETCHCONTENT_SOURCE_DIR_TABULA=~/projects/tabula`.
 
 ### Test-suite
 

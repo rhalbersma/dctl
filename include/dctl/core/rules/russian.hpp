@@ -5,8 +5,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/board/angle.hpp>    // dir_...
-#include <tabula/tuple.hpp>             // tuple_c
+#include <dctl/core/board/direction.hpp> // direction, directions_c
 
 namespace dctl::core {
 namespace block_adl {
@@ -19,7 +18,7 @@ struct russian
         static constexpr auto is_backward_pawn_jump = true;     // 1.5.3
         static constexpr auto is_passing_promotion = true;      // 1.5.15
 
-        static constexpr auto pawn_jump_directions = tabula::tuple_c<int, dir_NE, dir_NW, dir_SW, dir_SE>;
+        static constexpr auto pawn_jump_directions = directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
 
         static constexpr auto is_algebraic_notation = true;
         static constexpr auto jumpsep = ':';

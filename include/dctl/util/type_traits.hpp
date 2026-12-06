@@ -5,6 +5,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <type_traits> // integral_constant
+
 namespace dctl::core {
 
 template<class T> using   action_t = typename T::  action_type;
@@ -17,5 +19,11 @@ template<class T> using      set_t = typename T::     set_type;
 template<class T> using   square_t = typename T::  square_type;
 template<class T> using    state_t = typename T::   state_type;
 template<class T> using    value_t = typename T::   value_type;
+
+template<class T, class U>
+inline constexpr auto is_integral_constant_v = false;
+
+template<class U, U N>
+inline constexpr auto is_integral_constant_v<std::integral_constant<U, N>, U> = true;
 
 }       // namespace dctl::core

@@ -9,8 +9,10 @@
 #include <dctl/core/rules/type_traits.hpp>      // is_contents_precedence, is_ordering_precedence
 #include <dctl/core/state/piece.hpp>            // pawn, king
 #include <dctl/util/type_traits.hpp>            // set_t, square_t
-#include <xstd/type_traits.hpp>                 // optional_type
+#include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
+#include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
 #include <cassert>                              // assert
+#include <cstddef>                              // size_t
 
 namespace dctl::core {
 
@@ -30,14 +32,11 @@ private:
         square_type m_dest;
         piece m_with;
         piece m_into;
-        xstd::optional_type<
-                is_contents_precedence_v<Rules>,
-                square_type
-        > m_num_captured_kings [[no_unique_address]] {};
-        xstd::optional_type<
-                is_ordering_precedence_v<Rules>,
-                set_type
-        > m_piece_order [[no_unique_address]];
+        // One tag per member, so that two absent members are distinct empty types and still take no room.
+        struct num_captured_kings_tag {};
+        struct piece_order_tag {};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_contents_precedence_v<Rules>, square_type, num_captured_kings_tag> m_num_captured_kings{};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_ordering_precedence_v<Rules>, set_type, piece_order_tag> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {
@@ -50,16 +49,18 @@ private:
                 assert(!is_demotion());
         }
 
+        // The position of the next captured king in the piece order, counted down from the highest bit.
         [[nodiscard]] constexpr auto reverse_index() const noexcept
+                -> std::size_t
         {
-                return static_cast<int>(set_type::max_size()) - 1 - num_captured_pieces();
+                return set_type::max_size() - 1 - m_captured_pieces.size();
         }
 
 public:
         basic_action() = default;
         bool operator==(basic_action const& other) const = default;
 
-        [[nodiscard]] constexpr basic_action(int src, int dst, bool is_promotion) noexcept
+        [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst, bool is_promotion) noexcept
         :
                 m_captured_pieces(),
                 m_from(static_cast<square_type>(src)),
@@ -70,7 +71,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr basic_action(int src, int dst) noexcept
+        [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst) noexcept
         :
                 m_captured_pieces(),
                 m_from(static_cast<square_type>(src)),
@@ -81,7 +82,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr auto capture(int sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
@@ -90,21 +91,21 @@ public:
                                         ++m_num_captured_kings;
                                 }
                                 if constexpr (is_ordering_precedence_v<Rules>) {
-                                        m_piece_order.add(reverse_index());
+                                        m_piece_order.insert(reverse_index());
                                 }
                         }
                 }
-                m_captured_pieces.add(sq);
+                m_captured_pieces.insert(sq);
         }
 
-        [[nodiscard]] constexpr auto release(int sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto release(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(board_type::is_onboard(sq));
-                m_captured_pieces.pop(sq);
+                m_captured_pieces.erase(sq);
                 if constexpr (is_contents_precedence_v<rules_type> || is_ordering_precedence_v<rules_type>) {
                         if (is_king) {
                                 if constexpr (is_ordering_precedence_v<Rules>) {
-                                        m_piece_order.pop(reverse_index());
+                                        m_piece_order.erase(reverse_index());
                                 }
                                 if constexpr (is_contents_precedence_v<Rules>) {
                                         --m_num_captured_kings;
@@ -120,10 +121,10 @@ public:
 
         [[nodiscard]] constexpr auto num_captured_pieces() const noexcept
         {
-                return static_cast<int>(m_captured_pieces.size());
+                return m_captured_pieces.size();
         }
 
-        [[nodiscard]] constexpr auto from(int sq) noexcept
+        [[nodiscard]] constexpr auto from(std::size_t sq) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 m_from = static_cast<square_type>(sq);
@@ -134,7 +135,7 @@ public:
                 return m_from;
         }
 
-        [[nodiscard]] constexpr auto dest(int sq) noexcept
+        [[nodiscard]] constexpr auto dest(std::size_t sq) noexcept
         {
                 assert(board_type::is_onboard(sq));
                 m_dest = static_cast<square_type>(sq);
