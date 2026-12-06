@@ -51,6 +51,11 @@ set(cxx_compile_options_warnings
         -Wno-global-constructors            # triggered by Boost.Test
         -Wno-used-but-marked-unused         # triggered by Boost.Test
         -Wno-zero-as-null-pointer-constant  # triggered by Boost.Test
+        -Wno-lifetime-safety-intra-tu-suggestions             # Clang 23+; suggests [[clang::lifetimebound]], which GCC would reject as unknown
+        -Wno-lifetime-safety-intra-tu-constructor-suggestions # ditto, for constructors
+        -Wno-lifetime-safety-lifetimebound-violation          # can't verify chained operator<< returns its stream
+        -Wno-lifetime-safety-invalidation                     # Clang 23+; flags a container's own clear() as invalidating it
+        -Wno-lifetime-safety-experimental-invalidation        # the same warning, as Clang 24-SVN renames it
     >
     $<$<CXX_COMPILER_ID:GNU>:
         -Wall
