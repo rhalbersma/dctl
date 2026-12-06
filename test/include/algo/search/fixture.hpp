@@ -50,7 +50,7 @@ public:
         }
 };
 
-using DefaultObjective = GameObjective<NoActionsLeft>;
+using DefaultObjective = basic_objective<objective{}>;
 
 } // namespace search
 } // namespace dctl::algo

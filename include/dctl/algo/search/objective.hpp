@@ -6,67 +6,35 @@
 #ifndef DCTL_ALGO_SEARCH_OBJECTIVE_HPP
 #define DCTL_ALGO_SEARCH_OBJECTIVE_HPP
 
-#include <dctl/algo/search/score.hpp>
-#include <iterator> // ssize
+#include <dctl/algo/search/score.hpp> // draw_value, infinity, loss_min, win_min
+#include <cstdint>                    // uint8_t
+#include <iterator>                   // ssize
 
 namespace dctl::algo::search {
 
-/* first side to run out of moves, loses */
-struct NoActionsLeft;
-
-/* first side to get a king, wins */
-struct kingscourt;
-
-struct Regular;
-struct Misere;
-
-struct FirstPlayerWin;
-struct SecondPlayerWin;
-struct HeuristicDraw;
-
-template<class>
-struct is_terminal;
-
-template<>
-struct is_terminal<NoActionsLeft>
+// What ends a game.
+enum class goal : std::uint8_t
 {
-        template<class State, class Actions>
-        auto operator()(State const& s, Actions successor) const -> bool
-        {
-                return not successor.detect(s);
-        }
+        no_actions_left, // the first side to run out of moves loses
+        kingscourt,      // the first side to get a king wins
 };
 
-template<>
-struct is_terminal<kingscourt>
+// How a repeated position scores.
+enum class cycle_scoring : std::uint8_t
 {
-        template<class State>
-        auto operator()(State const& s) const -> bool
-        {
-                return (std::ssize(active_kings(s)) - std::ssize(passive_kings(s)) < 0) or
-                       is_terminal<NoActionsLeft>{}(s);
-        }
+        heuristic_draw,
+        first_player_win,
+        second_player_win,
 };
 
-template<class>
-struct terminal;
-
-template<>
-struct terminal<Regular>
+// The aim of a game: what ends it, whether its loser wins, and how a repetition scores.
+struct objective
 {
-        static auto value() -> int
-        {
-                return loss_min();
-        }
-};
+        search::goal goal   = goal::no_actions_left;
+        bool is_misere      = false;
+        cycle_scoring cycle = cycle_scoring::heuristic_draw;
 
-template<>
-struct terminal<Misere>
-{
-        static auto value() -> int
-        {
-                return -terminal<Regular>::value();
-        }
+        [[nodiscard]] friend auto operator==(objective const&, objective const&) -> bool = default;
 };
 
 template<class State>
@@ -88,39 +56,6 @@ auto is_cycle(State const& /*p*/) -> bool
         return false;
 }
 
-template<class>
-struct cycle;
-
-template<>
-struct cycle<HeuristicDraw>
-{
-        template<class State>
-        static auto value(State const& /* p */) -> int
-        {
-                return draw_value();
-        }
-};
-
-template<>
-struct cycle<FirstPlayerWin>
-{
-        template<class State>
-        static auto value(State const& /*p*/) -> int
-        {
-                return win_min(); //(p.distance_to_root() % 2) ? loss_min() : win_min();
-        }
-};
-
-template<>
-struct cycle<SecondPlayerWin>
-{
-        template<class State>
-        static auto value(State const& s) -> int
-        {
-                return -cycle<FirstPlayerWin>::value(s);
-        }
-};
-
 template<class State>
 auto is_no_progress(State const& s [[maybe_unused]]) -> bool
 {
@@ -133,21 +68,49 @@ auto is_draw(State const& s) -> bool
         return is_cycle(s) or is_no_progress(s);
 }
 
-template<
-        class TerminalDetection = NoActionsLeft,
-        class TerminalScoring   = Regular,
-        class CycleScoring      = HeuristicDraw>
-struct GameObjective
+// The objective's scoring of the positions that end a search.
+template<objective O>
+struct basic_objective
 {
+        static constexpr auto spec = O;
+
         template<class State, class Actions>
-        static auto value(State const& s, Actions successor) -> int
+        [[nodiscard]] static auto is_terminal(State const& s, Actions successor) -> bool
+        {
+                if constexpr (O.goal == goal::kingscourt) {
+                        if (std::ssize(active_kings(s)) - std::ssize(passive_kings(s)) < 0) {
+                                return true;
+                        }
+                }
+                return not successor.detect(s);
+        }
+
+        [[nodiscard]] static auto terminal_value() -> int
+        {
+                return O.is_misere ? -loss_min() : loss_min();
+        }
+
+        template<class State>
+        [[nodiscard]] static auto cycle_value(State const& /*s*/) -> int
+        {
+                if constexpr (O.cycle == cycle_scoring::heuristic_draw) {
+                        return draw_value();
+                } else if constexpr (O.cycle == cycle_scoring::first_player_win) {
+                        return win_min();
+                } else {
+                        return -win_min();
+                }
+        }
+
+        template<class State, class Actions>
+        [[nodiscard]] static auto value(State const& s, Actions successor) -> int
         {
                 if (is_cycle(s)) {
-                        return cycle<CycleScoring>::value(s);
+                        return cycle_value(s);
                 }
 
-                if (is_terminal<TerminalDetection>{}(s, successor)) {
-                        return terminal<TerminalScoring>::value();
+                if (is_terminal(s, successor)) {
+                        return terminal_value();
                 }
 
                 return -infinity();
