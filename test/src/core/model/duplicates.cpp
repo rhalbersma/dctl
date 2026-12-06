@@ -1,0 +1,52 @@
+//          Copyright Rein Halbersma 2010-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <dctl/core/model.hpp>        // drop_duplicates_gen, keep_duplicates_gen
+#include <dctl/core/rules.hpp>        // international
+#include <dctl/core/ui/pdn/state.hpp> // read
+#include <boost/test/unit_test.hpp>   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
+#include <cstddef>                    // size_t
+
+namespace {
+
+using namespace dctl::core;
+
+auto check_captures(char const* fen, std::size_t with_duplicates, std::size_t without_duplicates)
+        -> void
+{
+        auto const state = pdn::read<international>{}(fen);
+        BOOST_CHECK_EQUAL(keep_duplicates_gen.count(state), with_duplicates);
+        BOOST_CHECK_EQUAL(drop_duplicates_gen.count(state), without_duplicates);
+}
+
+BOOST_AUTO_TEST_SUITE(ModelDuplicates)
+
+// Ed Gilbert's random position generator, 2007: two black kings capture the same men in many orders.
+BOOST_AUTO_TEST_CASE(Random530)
+{
+        check_captures("B:W6,K8,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46:BK17,K24", 530, 17);
+}
+
+// Random530 without the white king on 8, as posted on the FMJD forum in 2008.
+BOOST_AUTO_TEST_CASE(Random178)
+{
+        check_captures("B:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46:BK17,K24", 178, 14);
+}
+
+// Three white kings with 126 distinct captures, near the 128 that move lists are often sized for.
+BOOST_AUTO_TEST_CASE(ThreeKings282)
+{
+        check_captures("W:WK15,K47,K49:B11,14,17,19,22,23,32,33,37,39", 282, 126);
+}
+
+// Gerard Benning's position from the FFJD forum, 2018: one king, the most duplicate captures known.
+BOOST_AUTO_TEST_CASE(OneKing626)
+{
+        check_captures("W:WK13:B7,8,9,10,17,18,19,20,21,30,31,32,33,34,41,42,43,44", 626, 18);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace
