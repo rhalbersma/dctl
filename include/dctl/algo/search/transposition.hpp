@@ -7,7 +7,7 @@
 #define DCTL_ALGO_SEARCH_TRANSPOSITION_HPP
 
 #include <dctl/algo/search/bound.hpp>
-#include <dctl/algo/search/score.hpp>
+#include <sstream> // stringstream
 
 
 namespace dctl::algo::search {
@@ -28,12 +28,14 @@ public:
                 move_ {0}
         {}
 
+        static constexpr auto field_bits = 7U;
+
         Transposition(int const v, unsigned const t, int const d, int const m)
         :
                 value_{static_cast<short>(v)},
                 type_ {static_cast<unsigned short>(t & ((1U << 2) - 1))},
-                depth_{static_cast<unsigned short>(static_cast<unsigned>(d) & ((1U << 7) - 1))},
-                move_ {static_cast<unsigned short>(static_cast<unsigned>(m) & ((1U << 7) - 1))}
+                depth_{static_cast<unsigned short>(static_cast<unsigned>(d) & ((1U << field_bits) - 1))},
+                move_ {static_cast<unsigned short>(static_cast<unsigned>(m) & ((1U << field_bits) - 1))}
         {}
 
         // value
@@ -120,7 +122,7 @@ public:
 
         static auto no_move()
         {
-                return (1 << 7) - 1;
+                return (1 << field_bits) - 1;
         }
 
         // check for a best move

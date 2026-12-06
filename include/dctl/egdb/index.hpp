@@ -6,15 +6,17 @@
 #ifndef DCTL_EGDB_INDEX_HPP
 #define DCTL_EGDB_INDEX_HPP
 
-#include <dctl/core.hpp>                // is_off_board_pieces, is_promoted_pawns, is_overlapping_pieces
-#include <dctl/egdb/binomial.hpp>       // choose
-#include <dctl/util/type_traits.hpp>    // board_t, set_t
-#include <cassert>                      // assert
-#include <cstddef>                      // size_t
-#include <numeric>                      // accumulate
-#include <optional>                     // nullopt, optional
-#include <sstream>                      // stringstream
+#include <dctl/core/state/color.hpp> // black_c, white_c
+#include <dctl/core/state/piece.hpp> // king_c, pawn_c
+#include <dctl/core/state/position/legal.hpp> // is_off_board_pieces, is_overlapping_pieces, is_promoted_pawns
+#include <dctl/egdb/binomial.hpp> // choose
+#include <dctl/util/type_traits.hpp> // board_t, set_t
+#include <cassert> // assert
+#include <cstddef> // size_t
 #include <iostream>
+#include <numeric> // accumulate
+#include <optional> // nullopt, optional
+#include <sstream> // stringstream
 
 namespace dctl::egdb {
 

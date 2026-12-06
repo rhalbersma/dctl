@@ -8,6 +8,7 @@
 
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/piece.hpp>    // pawn, king
+#include <dctl/util/type_traits.hpp> // rules_t
 #include <cassert>                      // assert
 #include <cstddef>                      // size_t
 
@@ -24,7 +25,7 @@ public:
                 m_builder.drop(m_square);
         }
 
-        constexpr lift(std::size_t const sq, Builder& b) noexcept
+        constexpr lift(std::size_t const sq, Builder& b)
         :
                 m_builder{b},
                 m_square{sq}
@@ -44,7 +45,7 @@ public:
                 m_builder.release(m_square);
         }
 
-        constexpr capture(std::size_t const sq, Builder& b) noexcept
+        constexpr capture(std::size_t const sq, Builder& b)
         :
                 m_builder{b},
                 m_square{sq}
@@ -66,7 +67,7 @@ public:
                 m_builder.toggle_king_targets();
         }
 
-        explicit constexpr king_targets(Builder& b) noexcept
+        explicit constexpr king_targets(Builder& b)
         :
                 m_builder(b)
         {

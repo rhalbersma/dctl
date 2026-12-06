@@ -7,6 +7,7 @@
 #define DCTL_CORE_STATE_POSITION_LEGAL_HPP
 
 #include <dctl/core/board/mask.hpp>     // basic_mask
+#include <dctl/core/state/color.hpp> // black_c, white_c
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
 
 namespace dctl::core {

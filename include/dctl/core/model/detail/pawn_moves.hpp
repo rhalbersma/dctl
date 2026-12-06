@@ -10,8 +10,10 @@
 #include <dctl/core/board/mask.hpp>             // basic_mask
 #include <dctl/core/model/detail/orientation.hpp> // oriented
 #include <dctl/core/model/detail/pattern.hpp>   // move_dest
+#include <dctl/core/model/detail/stride.hpp> // prev
 #include <dctl/core/rules/type_traits.hpp>      // pawn_move_directions_v
 #include <dctl/core/state/color.hpp>            // color, color_
+#include <dctl/util/type_traits.hpp> // set_t
 #include <tabula/tuple.hpp>                     // accumulate, any_of, for_each
 
 namespace dctl::core::detail {

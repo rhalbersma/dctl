@@ -7,18 +7,20 @@
 #define DCTL_CORE_STATE_OSTREAM_HPP
 
 #include <dctl/core/state/basic_state.hpp>
-#include <dctl/core/ui/content.hpp>             // content
-#include <dctl/core/ui/diagram.hpp>             // diagram
+#include <dctl/core/ui/content.hpp> // content
+#include <dctl/core/ui/diagram.hpp> // diagram
 #include <dctl/core/ui/pdn/state.hpp>
 #include <cassert>
-#include <ios>                                  // ios_base
-#include <ostream>                              // basic_ostream
-#include <utility>                              // to_underlying
+#include <cstdint> // uint8_t
+#include <ios> // ios_base
+#include <ostream> // basic_ostream
+#include <stdexcept> // runtime_error
+#include <utility> // to_underlying
 
 namespace dctl::core {
 namespace detail {
 
-enum class stateformat
+enum class stateformat : std::uint8_t
 {
         /* zero is reserved */
         diag = 1,

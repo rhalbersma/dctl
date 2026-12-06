@@ -5,11 +5,13 @@
 
 #include <core/rules/precedence.hpp>            // is_strictly_sorted
 #include <dctl/core/rules/czech.hpp>            // czech
-#include <dctl/core/state/piece.hpp>            // king, pawn
 #include <dctl/core/rules/type_traits.hpp>      // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, jumpsep, is_absolute_modality, to_precedence
+#include <dctl/core/state/piece.hpp>            // king, pawn
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <ranges>                               // transform
 #include <vector>                               // vector
+
+namespace {
 
 using namespace dctl::core;
 
@@ -44,3 +46,5 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

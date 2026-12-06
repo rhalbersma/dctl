@@ -83,7 +83,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]])
         {
                 assert(board_type::is_onboard(sq));
                 if constexpr (is_contents_precedence_v<rules_type> or is_ordering_precedence_v<rules_type>) {

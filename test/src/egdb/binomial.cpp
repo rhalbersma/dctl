@@ -6,6 +6,8 @@
 #include <dctl/egdb/binomial.hpp>       // choose
 #include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(Binomial)
 
 using dctl::egdb::choose;
@@ -65,3 +67,5 @@ BOOST_AUTO_TEST_CASE(LargeCoefficientsMatchWolframAlpha)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

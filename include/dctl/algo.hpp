@@ -6,6 +6,6 @@
 #ifndef DCTL_ALGO_HPP
 #define DCTL_ALGO_HPP
 
-#include <dctl/algo/traversal/root.hpp>
+#include <dctl/algo/traversal/root.hpp> // IWYU pragma: export
 
 #endif // DCTL_ALGO_HPP

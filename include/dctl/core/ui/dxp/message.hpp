@@ -11,9 +11,10 @@
 #include <functional>   // function
 #include <iomanip>      // setfill, setw
 #include <map>          // map
-#include <stdexcept>    // invalid_argument
 #include <sstream>      // stringstream
+#include <stdexcept>    // invalid_argument
 #include <string>       // stoi, string
+#include <utility>      // move
 #include <variant>      // variant
 #include <vector>       // vector
 
@@ -23,6 +24,8 @@ namespace dctl::core::dxp::inline v1 {
 
 // The Layer 2 protocol description can be found at:
 // http://www.mesander.nl/damexchange/edxplg2.htm
+
+inline constexpr auto name_length = 32UZ;
 
 class gamereq
 {
@@ -52,29 +55,40 @@ class gamereq
         char m_starting_position;
         char m_color_to_move_first;
         std::string m_position;
+
+        static constexpr auto version_length       = 2UZ;
+        static constexpr auto name_offset          = version_length;
+        static constexpr auto color_offset         = name_offset + name_length;
+        static constexpr auto time_offset          = color_offset + 1;
+        static constexpr auto count_length         = 3UZ;
+        static constexpr auto moves_offset         = time_offset + count_length;
+        static constexpr auto start_offset         = moves_offset + count_length;
+        static constexpr auto first_color_offset   = start_offset + 1;
+        static constexpr auto position_offset      = first_color_offset + 1;
+        static constexpr auto position_length      = 50UZ;
 public:
         explicit gamereq(std::string const& message)
         :
-                m_version{std::stoi(message.substr(0, 2))},
-                m_initiator_name{message.substr(2, 32)},
-                m_follower_color{message[34]},
-                m_thinking_time{std::stoi(message.substr(35, 3))},
-                m_number_of_moves{std::stoi(message.substr(38, 3))},
-                m_starting_position{message[41]}
+                m_version{std::stoi(message.substr(0, version_length))},
+                m_initiator_name{message.substr(name_offset, name_length)},
+                m_follower_color{message[color_offset]},
+                m_thinking_time{std::stoi(message.substr(time_offset, count_length))},
+                m_number_of_moves{std::stoi(message.substr(moves_offset, count_length))},
+                m_starting_position{message[start_offset]}
         {
                 if (m_starting_position == 'A') {
                         m_color_to_move_first = s_color_to_move_first;
                         m_position = s_starting_position;
                 } else if (m_starting_position == 'B') {
-                        m_color_to_move_first = message[42];
-                        m_position = message.substr(43, 50);
+                        m_color_to_move_first = message[first_color_offset];
+                        m_position = message.substr(position_offset, position_length);
                 }
         }
 
-        gamereq(std::string const& in, char const fc, std::chrono::minutes const tt, int const nofm)
+        gamereq(std::string in, char const fc, std::chrono::minutes const tt, int const nofm)
         :
                 m_version{s_version},
-                m_initiator_name{in},
+                m_initiator_name{std::move(in)},
                 m_follower_color{fc},
                 m_thinking_time{tt},
                 m_number_of_moves{nofm},
@@ -83,16 +97,16 @@ public:
                 m_position{s_starting_position}
         {}
 
-        gamereq(std::string const& in, char const fc, std::chrono::minutes const tt, int const nofm, char const ctmf, std::string const& p)
+        gamereq(std::string in, char const fc, std::chrono::minutes const tt, int const nofm, char const ctmf, std::string p)
         :
                 m_version{s_version},
-                m_initiator_name{in},
+                m_initiator_name{std::move(in)},
                 m_follower_color{fc},
                 m_thinking_time{tt},
                 m_number_of_moves{nofm},
                 m_starting_position{'B'},
                 m_color_to_move_first{ctmf},
-                m_position{p}
+                m_position{std::move(p)}
         {}
 
         static constexpr auto header() noexcept
@@ -169,13 +183,13 @@ class gameacc
 public:
         explicit gameacc(std::string const& message)
         :
-                m_follower_name{message.substr(0, 32)},
-                m_acceptance_code{std::stoi(message.substr(32, 1))}
+                m_follower_name{message.substr(0, name_length)},
+                m_acceptance_code{std::stoi(message.substr(name_length, 1))}
         {}
 
-        gameacc(std::string const& fn, int const ac)
+        gameacc(std::string fn, int const ac)
         :
-                m_follower_name{fn},
+                m_follower_name{std::move(fn)},
                 m_acceptance_code{ac}
         {}
 
@@ -214,16 +228,23 @@ class move
         int m_from_field;
         int m_to_field;
         std::vector<int> m_captured_pieces;
+
+        static constexpr auto time_length     = 4UZ;
+        static constexpr auto field_length    = 2UZ;
+        static constexpr auto from_offset     = time_length;
+        static constexpr auto to_offset       = from_offset + field_length;
+        static constexpr auto count_offset    = to_offset + field_length;
+        static constexpr auto captured_offset = count_offset + field_length;
 public:
         explicit move(std::string const& message)
         :
-                m_time{std::stoi(message.substr(0, 4))},
-                m_from_field{std::stoi(message.substr(4, 2))},
-                m_to_field{std::stoi(message.substr(6, 2))}
+                m_time{std::stoi(message.substr(0, time_length))},
+                m_from_field{std::stoi(message.substr(from_offset, field_length))},
+                m_to_field{std::stoi(message.substr(to_offset, field_length))}
         {
-                for (auto i = 0, n = std::stoi(message.substr(8, 2)); i < n; ++i) {
-                        auto const index = static_cast<std::size_t>(10 + (2 * i));
-                        m_captured_pieces.push_back(std::stoi(message.substr(index, 2)));
+                for (auto i = 0, n = std::stoi(message.substr(count_offset, field_length)); i < n; ++i) {
+                        auto const index = captured_offset + (field_length * static_cast<std::size_t>(i));
+                        m_captured_pieces.push_back(std::stoi(message.substr(index, field_length)));
                 }
         }
 
@@ -334,9 +355,9 @@ class chat
         static constexpr auto s_header = "C";
         std::string m_text;
 public:
-        explicit chat(std::string const& message)
+        explicit chat(std::string message)
         :
-                m_text{message}
+                m_text{std::move(message)}
         {}
 
         static constexpr auto header() noexcept

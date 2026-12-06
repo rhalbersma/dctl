@@ -7,9 +7,7 @@
 #define DCTL_ALGO_SEARCH_OBJECTIVE_HPP
 
 #include <dctl/algo/search/score.hpp>
-#include <dctl/core/model.hpp>
-#include <iterator>                     // ssize
-#include <type_traits>                  // false_type, true_type
+#include <iterator> // ssize
 
 
 namespace dctl::algo::search {
@@ -129,13 +127,7 @@ struct cycle<SecondPlayerWin>
 template<class State>
 auto is_no_progress(State const& s [[maybe_unused]]) -> bool
 {
-        using rules_type = core::rules_t<State>;
-
-        if constexpr (core::is_restricted_reversible_moves_v<rules_type>) {
-                return false;
-        } else {
-                return false;//s.reversible_actions() >= core::max_reversible_moves_v<core::rules_t<State>>;
-        }
+        return false;
 }
 
 template<class State>

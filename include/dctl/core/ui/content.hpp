@@ -18,17 +18,17 @@ constexpr auto content(Position const& p, std::size_t const n) noexcept
 {
         if (p.pieces(black_c).contains(n)) {
                 if (p.pieces(king_c).contains(n)) {
-                        return Token::kings[std::to_underlying(black_c())];     // black king
-                }                         return Token::pawns[std::to_underlying(black_c())];     // black pawn
-               
-        } if (p.pieces(white_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
-                        return Token::kings[std::to_underlying(white_c())];     // white king
-                }                         return Token::pawns[std::to_underlying(white_c())];     // white pawn
-               
-        } else {
-                return Token::empty;                                            // empty square
+                        return Token::kings[std::to_underlying(black_c())];
+                }
+                return Token::pawns[std::to_underlying(black_c())];
         }
+        if (p.pieces(white_c).contains(n)) {
+                if (p.pieces(king_c).contains(n)) {
+                        return Token::kings[std::to_underlying(white_c())];
+                }
+                return Token::pawns[std::to_underlying(white_c())];
+        }
+        return Token::empty;
 }
 
 }       // namespace dctl::core

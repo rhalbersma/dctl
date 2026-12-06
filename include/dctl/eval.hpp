@@ -6,9 +6,9 @@
 #ifndef DCTL_EVAL_HPP
 #define DCTL_EVAL_HPP
 
-#include <dctl/eval/delta.hpp>
-#include <dctl/eval/feature.hpp>
-#include <dctl/eval/score.hpp>
-#include <dctl/eval/weight.hpp>
+#include <dctl/eval/delta.hpp> // IWYU pragma: export
+#include <dctl/eval/feature.hpp> // IWYU pragma: export
+#include <dctl/eval/score.hpp> // IWYU pragma: export
+#include <dctl/eval/weight.hpp> // IWYU pragma: export
 
 #endif // DCTL_EVAL_HPP

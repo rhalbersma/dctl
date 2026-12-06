@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_ACTION_HPP
 #define DCTL_CORE_ACTION_HPP
 
-#include <dctl/core/action/basic_action.hpp>
-#include <dctl/core/action/ostream.hpp>
+#include <dctl/core/action/basic_action.hpp> // IWYU pragma: export
+#include <dctl/core/action/ostream.hpp> // IWYU pragma: export
 
 #endif // DCTL_CORE_ACTION_HPP

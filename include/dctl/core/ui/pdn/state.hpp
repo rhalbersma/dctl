@@ -6,22 +6,21 @@
 #ifndef DCTL_CORE_UI_PDN_STATE_HPP
 #define DCTL_CORE_UI_PDN_STATE_HPP
 
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/rules/type_traits.hpp>      // default_board_t
+#include <dctl/core/board/mask.hpp> // basic_mask
+#include <dctl/core/rules/type_traits.hpp> // default_board_t
 #include <dctl/core/state/basic_state.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
-#include <dctl/core/ui/basic_token_set.hpp>     // basic_token_set
-#include <dctl/core/ui/color.hpp>               // read_color, write_color
-#include <dctl/core/ui/string.hpp>               // string
-#include <dctl/util/type_traits.hpp>            // set_t
-#include <array>                                // array
-#include <cassert>                              // assert
-#include <cctype>                               // isdigit
-#include <cstddef>                              // size_t
-#include <sstream>                              // stringstream
-#include <string>                               // string
-#include <utility>                              // to_underlying
+#include <dctl/core/ui/basic_token_set.hpp> // basic_token_set
+#include <dctl/core/ui/color.hpp> // read_color, write_color
+#include <dctl/util/type_traits.hpp> // set_t
+#include <array> // array
+#include <cassert> // assert
+#include <cctype> // isdigit
+#include <cstddef> // size_t
+#include <sstream> // stringstream
+#include <string> // string
+#include <utility> // to_underlying
 
 
 namespace dctl::core::pdn {
@@ -38,7 +37,7 @@ struct token_set
 template<class Rules, class Board = default_board_t<Rules>, class Token = token_set>
 struct read
 {
-        constexpr auto operator()(std::string const& s) const noexcept
+        constexpr auto operator()(std::string const& s) const
                 -> basic_state<Rules, Board>
         {
                 using set_type = set_t<basic_mask<Board>>;
@@ -76,7 +75,7 @@ struct read
                                 setup_piece = piece::king;
                                 break;
                         default:
-                                if (std::isdigit(ch)) {
+                                if (std::isdigit(ch) != 0) {
                                         sstr.putback(ch);
                                         sstr >> sq;                             // read square
                                         //assert(Board::is_valid(sq - 1));

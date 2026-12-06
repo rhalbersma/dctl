@@ -6,10 +6,11 @@
 #ifndef DCTL_UTIL_HASH_DUAL_MAP_HPP
 #define DCTL_UTIL_HASH_DUAL_MAP_HPP
 
-#include <cstddef>                      // size_t
 #include <dctl/util/hash/extract.hpp>
 #include <dctl/util/hash/map.hpp>
 #include <dctl/util/hash/replace.hpp>
+#include <array> // array
+#include <cstddef> // size_t
 
 
 namespace dctl::hash {

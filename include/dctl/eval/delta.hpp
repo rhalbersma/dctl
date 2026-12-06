@@ -6,8 +6,8 @@
 #ifndef DCTL_EVAL_DELTA_HPP
 #define DCTL_EVAL_DELTA_HPP
 
-#include <dctl/eval/feature.hpp>        // Feature
 #include <dctl/core/state/color.hpp>    // not_
+#include <dctl/eval/feature.hpp>        // Feature
 
 namespace dctl::eval {
 

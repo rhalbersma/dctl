@@ -6,21 +6,14 @@
 #ifndef DCTL_ALGO_TRAVERSAL_ROOT_HPP
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
-#include <dctl/algo/traversal/transposition.hpp>
 #include <dctl/core.hpp>
-#include <dctl/util/hash/dual_map.hpp>
-#include <dctl/util/hash/extract.hpp>
-#include <dctl/util/statistics.hpp>
 #include <dctl/util/stopwatch.hpp>
+#include <algorithm> // sort
+#include <chrono> // milliseconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
-#include <iterator>                     // distance
-#include <memory>
 #include <numeric>
-#include <utility>
-#include <map>
-#include <unordered_map>
 
 namespace dctl::algo::traversal {
 
@@ -64,11 +57,13 @@ void report(int depth, std::size_t leafs, auto const& stopwatch)
         std::cout << std::setw( 2) << depth;
 
         std::cout << " leafs ";
-        std::cout << std::setw(12) << std::right << leafs;
+        constexpr auto leafs_width = 12;
+        std::cout << std::setw(leafs_width) << std::right << leafs;
 
         auto const lap = stopwatch.lap_time();
         std::cout << " time ";
-        std::cout << std::setw( 6) << lap.count();
+        constexpr auto time_width = 6;
+        std::cout << std::setw(time_width) << lap.count();
 
         auto const knps = static_cast<double>(leafs) / static_cast<double>(std::chrono::duration_cast<std::chrono::milliseconds>(lap).count());
         std::cout << " " << knps << " knps";

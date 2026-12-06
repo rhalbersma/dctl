@@ -4,10 +4,9 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/traversal/fixture.hpp>
-#include <dctl/algo/traversal/root.hpp>
 #include <dctl/core.hpp>
 #include <boost/test/unit_test.hpp>
-#include <cstddef>                      // size_t
+#include <cstddef> // size_t
 #include <vector>
 
 using namespace dctl::algo;

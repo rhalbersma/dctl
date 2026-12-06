@@ -3,15 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <core/rules/precedence.hpp>            // is_strictly_sorted
-#include <dctl/core/rules/frisian.hpp>          // frisian
-#include <dctl/core/board.hpp>                  // basic_board
-#include <dctl/core/state/piece.hpp>            // king, pawn
-#include <dctl/core/rules/type_traits.hpp>      // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, is_orthogonal_jumps, to_precedence
-#include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
-#include <cstddef>                              // size_t
-#include <ranges>                               // transform
-#include <vector>                               // vector
+#include <core/rules/precedence.hpp> // is_strictly_sorted
+#include <dctl/core/rules/frisian.hpp> // frisian
+#include <dctl/core/rules/type_traits.hpp> // is_backward_pawn_jump, king_range_category, long_ranged_tag, is_trivial_precedence, is_orthogonal_jumps, to_precedence
+#include <dctl/core/state/piece.hpp> // king, pawn
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
+#include <cstddef> // size_t
+#include <ranges> // transform
+#include <vector> // vector
+
+namespace {
 
 using namespace dctl::core;
 
@@ -46,25 +47,27 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 
         auto const jumps = std::vector<Action>
         {
-                { 1, 0, piece::pawn },
-                { 1, 0, piece::king },
-                { 1, 1, piece::pawn },
-                { 1, 1, piece::king },
-                { 2, 0, piece::pawn },
-                { 2, 0, piece::king },
-                { 2, 1, piece::pawn },
-                { 2, 1, piece::king },
-                { 3, 0, piece::pawn },
-                { 3, 0, piece::king },
-                { 2, 2, piece::pawn },
-                { 2, 2, piece::king },
-                { 3, 1, piece::pawn },
-                { 3, 1, piece::king },
-                { 4, 0, piece::pawn },
-                { 4, 0, piece::king }
+                { .m_num_captured_pieces=1, .m_num_captured_kings=0, .m_with=piece::pawn },
+                { .m_num_captured_pieces=1, .m_num_captured_kings=0, .m_with=piece::king },
+                { .m_num_captured_pieces=1, .m_num_captured_kings=1, .m_with=piece::pawn },
+                { .m_num_captured_pieces=1, .m_num_captured_kings=1, .m_with=piece::king },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=0, .m_with=piece::pawn },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=0, .m_with=piece::king },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=1, .m_with=piece::pawn },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=1, .m_with=piece::king },
+                { .m_num_captured_pieces=3, .m_num_captured_kings=0, .m_with=piece::pawn },
+                { .m_num_captured_pieces=3, .m_num_captured_kings=0, .m_with=piece::king },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=2, .m_with=piece::pawn },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=2, .m_with=piece::king },
+                { .m_num_captured_pieces=3, .m_num_captured_kings=1, .m_with=piece::pawn },
+                { .m_num_captured_pieces=3, .m_num_captured_kings=1, .m_with=piece::king },
+                { .m_num_captured_pieces=4, .m_num_captured_kings=0, .m_with=piece::pawn },
+                { .m_num_captured_pieces=4, .m_num_captured_kings=0, .m_with=piece::king }
         };
 
         BOOST_CHECK(is_strictly_sorted(jumps | std::views::transform(to_precedence)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

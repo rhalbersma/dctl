@@ -6,10 +6,10 @@
 #ifndef DCTL_ALGO_SEARCH_SCORE_HPP
 #define DCTL_ALGO_SEARCH_SCORE_HPP
 
+#include <dctl/algo/search/ply.hpp>
 #include <climits>                      // SHRT_MAX
 #include <sstream>                      // stringstream
 #include <string>                       // string
-#include <dctl/algo/search/ply.hpp>
 
 
 namespace dctl::algo::search {
@@ -112,14 +112,14 @@ auto is_mate(int value) -> bool
 inline
 auto stretch(int value) -> int
 {
-        return value - is_loss(value) + is_win(value);
+        return value - static_cast<int>(is_loss(value)) + static_cast<int>(is_win(value));
 }
 
 // loss and win values are "squeezed" one step towards the center of the [-INF, +INF] interval
 inline
 auto squeeze(int value) -> int
 {
-        return value + is_loss(value) - is_win(value);
+        return value + static_cast<int>(is_loss(value)) - static_cast<int>(is_win(value));
 }
 
 inline

@@ -11,8 +11,10 @@
 
 namespace dctl::algo::search {
 
-using Order = boost::container::small_vector<int, 128>;
-using Variation = boost::container::small_vector<int, 128>;
+inline constexpr auto max_variation_length = 128UZ;
+
+using Order = boost::container::small_vector<int, max_variation_length>;
+using Variation = boost::container::small_vector<int, max_variation_length>;
 
 inline void update_variation(Variation& line, int move, Variation const& continuation)
 {

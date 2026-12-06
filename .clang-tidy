@@ -6,6 +6,8 @@
 ---
 # Static analysis for the public headers, run by the Clang-Tidy workflow over the generated header self-sufficiency
 # translation units and the test sources.
+# bugprone-easily-swappable-parameters is off because squares, counts and hash keys share std::size_t and int:
+# every (from, dest) pair reports, and a square type is the fix rather than a rename.
 # misc-no-recursion is off because a multi-jump capture is found by depth-first search, which recurses by design.
 Checks: >
   bugprone-*,
@@ -15,6 +17,7 @@ Checks: >
   performance-*,
   portability-*,
   readability-*,
+  -bugprone-easily-swappable-parameters,
   -misc-no-recursion,
   -misc-non-private-member-variables-in-classes,
   -readability-avoid-nested-conditional-operator,

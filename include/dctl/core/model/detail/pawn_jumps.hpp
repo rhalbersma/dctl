@@ -6,22 +6,20 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP
 
-#include <dctl/core/board/direction.hpp>                // direction_c, reverse
-#include <dctl/core/board/mask.hpp>                     // basic_mask
-#include <dctl/core/model/detail/builder.hpp>           // builder
-#include <dctl/core/model/detail/king_jumps.hpp>        // promote_en_passant
-#include <dctl/core/model/detail/orientation.hpp>       // oriented
-#include <dctl/core/model/detail/pattern.hpp>           // jump_from, jump_targets
-#include <dctl/core/model/detail/raii.hpp>              // capture, lift
-#include <dctl/core/rules/type_traits.hpp>              // is_superior_rank_jump_t, is_promotion_en_passant_t
-#include <dctl/core/state/color.hpp>                    // color, color_
-#include <dctl/core/state/piece.hpp>                    // pawn_, king_
-#include <dctl/util/type_traits.hpp>                    // action_t, board_t, rules_t, set_t
+#include <dctl/core/board/direction.hpp> // direction_c, reverse
+#include <dctl/core/board/mask.hpp> // basic_mask
+#include <dctl/core/model/detail/king_jumps.hpp> // promote_en_passant
+#include <dctl/core/model/detail/orientation.hpp> // oriented
+#include <dctl/core/model/detail/pattern.hpp> // jump_from, jump_targets
+#include <dctl/core/model/detail/raii.hpp> // capture, lift
+#include <dctl/core/model/detail/stride.hpp> // next, prev
+#include <dctl/core/rules/type_traits.hpp> // is_superior_rank_jump_t, is_promotion_en_passant_t
+#include <dctl/core/state/color.hpp> // color, color_
+#include <dctl/core/state/piece.hpp> // pawn_, king_
+#include <dctl/util/type_traits.hpp> // action_t, board_t, rules_t, set_t
 #include <tabula/tuple.hpp>
-#include <cassert>                                      // assert
-#include <functional>                                   // bit_or, logical_or
-#include <iterator>                                     // next
-#include <type_traits>                                  // bool_constant
+#include <cassert> // assert
+#include <cstddef> // size_t
 
 namespace dctl::core::detail {
 
@@ -52,21 +50,21 @@ public:
         [[nodiscard]] static constexpr auto generate(auto& builder) noexcept
         {
                 builder.with(piece::pawn);
-                raii::king_targets guard1{builder};
+                raii::king_targets const guard1{builder};
                 tabula::for_each(pawn_jump_directions, [&](auto dir) {
                         using direction_t = decltype(dir);
                         for (auto from_sq : jump_from<board_type, direction_t>{}(builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
-                                raii::lift guard2{from_sq, builder};
+                                raii::lift const guard2{from_sq, builder};
                                 capture<direction_t>(next<board_type, direction_t, 2>{}(from_sq), builder);
                         }
                 });
         }
 private:
         template<class Direction>
-        static constexpr auto capture(std::size_t sq, auto& builder) noexcept
+        static constexpr auto capture(std::size_t sq, auto& builder)
                 -> void
         {
-                raii::capture guard1{prev<board_type, Direction>{}(sq), builder};
+                raii::capture const guard1{prev<board_type, Direction>{}(sq), builder};
                 if constexpr (is_passing_promotion_v<rules_type>) {
                         if (mask_type::promotion(Side).contains(sq)) {
                                 raii::king_targets guard2{builder};

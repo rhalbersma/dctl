@@ -96,13 +96,15 @@ public:
 
 }       // namespace detail
 
-template<std::size_t N = 64, std::size_t K = N / 2>
+inline constexpr auto chess_squares  = 64UZ;
+inline constexpr auto xiangqi_points = 90UZ;
+inline constexpr auto xiangqi_pieces = 18UZ;
+
+template<std::size_t N = chess_squares, std::size_t K = N / 2>
 constexpr auto choose(std::size_t const n, std::size_t const k) // Throws: Nothing.
 {
-        // choose(n, k) shall not overflow using 64-bit integers.
-        // For n <= 64: all k <= n/2 (e.g. Western chess board).
-        // For n <= 90: all k <= 18  (e.g. Chinese chess board).
-        static_assert((N <= 64 and K <= N / 2) or (N <= 90 and K <= 18));
+        // choose(n, k) fits in 64 bits for every k <= n / 2 on a chess board, and every k <= 18 on a xiangqi board.
+        static_assert((N <= chess_squares and K <= N / 2) or (N <= xiangqi_points and K <= xiangqi_pieces));
         assert(n <= N);
 
         return detail::binomial<N, K, std::size_t>::coefficient(n, k);

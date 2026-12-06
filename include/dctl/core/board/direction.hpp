@@ -23,12 +23,13 @@ template<direction Direction>
 using direction_c = std::integral_constant<direction, Direction>;
 
 template<direction... Directions>
-inline constexpr auto directions_c = std::tuple<direction_c<Directions>...>{};
+inline constexpr auto directions_c = std::tuple<direction_c<Directions>...>{}; // NOLINT(modernize-avoid-c-style-cast): clang-tidy 22 reads the template argument as a cast
 
 [[nodiscard]] constexpr auto reverse(direction d) noexcept
         -> direction
 {
-        return static_cast<direction>((std::to_underlying(d) + 4) % 8);
+        constexpr auto num_directions = 8;
+        return static_cast<direction>((std::to_underlying(d) + (num_directions / 2)) % num_directions);
 }
 
 }       // namespace dctl::core

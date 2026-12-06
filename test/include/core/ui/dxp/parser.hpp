@@ -6,12 +6,7 @@
 #ifndef CORE_UI_DXP_PARSER_HPP
 #define CORE_UI_DXP_PARSER_HPP
 
-//#include <dctl/core/board.hpp>          // board
-//#include <dctl/core/rules.hpp>          // international
 #include <dctl/core/ui/dxp/message.hpp> // factory
-//#include <dctl/core/ui/dxp/state.hpp>   // basic_state, read
-//#include <stdexcept>                    // invalid_argument
-#include <string>                       // string
 
 struct Fixture
 {

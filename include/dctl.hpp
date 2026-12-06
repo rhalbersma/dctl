@@ -6,9 +6,9 @@
 #ifndef DCTL_HPP
 #define DCTL_HPP
 
-#include <dctl/algo.hpp>
-#include <dctl/core.hpp>
-#include <dctl/egdb.hpp>
-#include <dctl/eval.hpp>
+#include <dctl/algo.hpp> // IWYU pragma: export
+#include <dctl/core.hpp> // IWYU pragma: export
+#include <dctl/egdb.hpp> // IWYU pragma: export
+#include <dctl/eval.hpp> // IWYU pragma: export
 
 #endif // DCTL_HPP

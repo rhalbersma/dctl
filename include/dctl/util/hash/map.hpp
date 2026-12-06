@@ -67,7 +67,8 @@ public:
 
         set_associative_cache()
         {
-                resize(64_KiB);
+                constexpr auto default_size = 64_KiB;
+                resize(default_size);
         }
 
         auto size() const noexcept

@@ -26,7 +26,7 @@ using pawn_ = piece_<piece::pawn>;
 using king_ = piece_<piece::king>;
 
 template<piece P>
-inline constexpr auto piece_c = piece_<P>();
+inline constexpr piece_<P> piece_c{}; // NOLINT(modernize-avoid-c-style-cast): clang-tidy 22 reads the template argument as a cast
 
 inline constexpr auto pawn_c = piece_c<piece::pawn>;
 inline constexpr auto king_c = piece_c<piece::king>;

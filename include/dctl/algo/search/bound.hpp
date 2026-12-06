@@ -6,6 +6,7 @@
 #ifndef DCTL_ALGO_SEARCH_BOUND_HPP
 #define DCTL_ALGO_SEARCH_BOUND_HPP
 
+#include <cstdint>                      // uint8_t
 #include <sstream>                      // stringstream
 #include <stdexcept>                    // invalid_argument
 #include <string>                       // string
@@ -14,7 +15,7 @@ namespace dctl::algo {
 
 struct Bound
 {
-        enum : unsigned {
+        enum : std::uint8_t {
                 lower = 1,
                 upper = 2,
                 exact = lower ^ upper

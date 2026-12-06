@@ -8,6 +8,8 @@
 #include <algorithm>                            // all_of
 #include <array>                                // array
 
+namespace {
+
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(Direction)
@@ -24,3 +26,5 @@ BOOST_AUTO_TEST_CASE(ReverseIsAnInvolutionWithoutFixedPoints)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

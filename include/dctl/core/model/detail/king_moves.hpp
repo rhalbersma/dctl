@@ -6,17 +6,19 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_KING_MOVES_HPP
 #define DCTL_CORE_MODEL_DETAIL_KING_MOVES_HPP
 
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/model/detail/index_of.hpp>  // index_of
-#include <dctl/core/model/detail/pattern.hpp>   // move_dest
-#include <dctl/core/model/detail/stride.hpp>    // find_first
-#include <dctl/core/model/detail/tables.hpp>    // board_scan_sq_dir, board_scan_dir_sq, scan
-#include <dctl/core/rules/type_traits.hpp>      // is_long_ranged_king_v, king_move_directions
-#include <dctl/util/type_traits.hpp>            // set_t
-#include <tabula/tuple.hpp>                     // any_of, any_of_all
-#include <array>                                // array
-#include <cstddef>                              // size_t
-#include <numeric>                              // accumulate
+#include <dctl/core/board/mask.hpp> // basic_mask
+#include <dctl/core/model/detail/index_of.hpp> // index_of
+#include <dctl/core/model/detail/pattern.hpp> // move_dest
+#include <dctl/core/model/detail/stride.hpp> // find_first
+#include <dctl/core/model/detail/tables.hpp> // board_scan_sq_dir, board_scan_dir_sq, scan
+#include <dctl/core/rules/type_traits.hpp> // is_long_ranged_king_v, king_move_directions
+#include <dctl/util/type_traits.hpp> // set_t
+#include <tabula/tuple.hpp> // any_of, any_of_all
+#include <array> // array
+#include <cassert> // assert
+#include <cstddef> // size_t
+#include <numeric> // accumulate
+#include <type_traits> // decay_t
 
 namespace dctl::core::detail {
 

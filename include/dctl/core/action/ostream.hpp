@@ -6,14 +6,15 @@
 #ifndef DCTL_CORE_ACTION_OSTREAM_HPP
 #define DCTL_CORE_ACTION_OSTREAM_HPP
 
-#include <dctl/core/action/basic_action.hpp>    // basic_action
-#include <dctl/core/rules/type_traits.hpp>      // pushsep_v, jumpsep_v, notation_v
-#include <dctl/util/type_traits.hpp>            // board_t, rules_t
-#include <cassert>                              // assert
-#include <ios>                                  // ios_base
-#include <ostream>                              // basic_ostream
-#include <sstream>                              // stringstream
-#include <utility>                              // to_underlying
+#include <dctl/core/action/basic_action.hpp> // basic_action
+#include <dctl/core/rules/type_traits.hpp> // pushsep_v, jumpsep_v, notation_v
+#include <dctl/util/type_traits.hpp> // board_t, rules_t
+#include <cassert> // assert
+#include <ios> // ios_base
+#include <ostream> // basic_ostream
+#include <sstream> // stringstream
+#include <stdexcept> // runtime_error
+#include <utility> // to_underlying
 
 namespace dctl::core {
 
@@ -40,7 +41,7 @@ public:
 
 inline auto operator<<(std::ios_base& str, setpushsep const& manip) -> auto&
 {
-        str.iword(dctl::core::setpushsep::index()) = manip.iword();
+        str.iword(dctl::core::setpushsep::index()) = static_cast<unsigned char>(manip.iword());
         return str;
 }
 
@@ -67,7 +68,7 @@ public:
 
 inline auto operator<<(std::ios_base& str, setjumpsep const& manip) -> auto&
 {
-        str.iword(dctl::core::setjumpsep::index()) = manip.iword();
+        str.iword(dctl::core::setjumpsep::index()) = static_cast<unsigned char>(manip.iword());
         return str;
 }
 

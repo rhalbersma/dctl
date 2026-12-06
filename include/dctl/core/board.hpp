@@ -6,9 +6,9 @@
 #ifndef DCTL_CORE_BOARD_HPP
 #define DCTL_CORE_BOARD_HPP
 
-#include <dctl/core/board/basic_board.hpp>      // board
-#include <dctl/core/board/direction.hpp>
-#include <dctl/core/board/mask.hpp>
-#include <tabula/games/draughts.hpp>             // basic_draughts, draughts
+#include <dctl/core/board/basic_board.hpp> // IWYU pragma: export; board
+#include <dctl/core/board/direction.hpp> // IWYU pragma: export
+#include <dctl/core/board/mask.hpp> // IWYU pragma: export
+#include <tabula/games/draughts.hpp> // IWYU pragma: export; basic_draughts, draughts
 
 #endif // DCTL_CORE_BOARD_HPP

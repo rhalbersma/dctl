@@ -13,6 +13,7 @@
 #include <tabula/games/draughts.hpp>    // draughts
 #include <algorithm>                    // min, max
 #include <concepts>                     // same_as
+#include <cstdint> // uint8_t
 #include <tuple>                        // make_tuple
 #include <type_traits>                  // conditional_t, decay_t, false_type, true_type
 #include <utility>                      // forward
@@ -140,7 +141,7 @@ PP_TTI_STATIC_MEMBER(jumpsep, 'x')
 
 PP_TTI_STATIC_MEMBER(is_algebraic_notation, false)
 
-enum class notation
+enum class notation : std::uint8_t
 {
         /* zero is reserved */
         algebraic = 1,

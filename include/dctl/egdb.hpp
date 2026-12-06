@@ -6,10 +6,10 @@
 #ifndef DCTL_EGDB_HPP
 #define DCTL_EGDB_HPP
 
-#include <dctl/egdb/binomial.hpp>
+#include <dctl/egdb/binomial.hpp> // IWYU pragma: export
 // #include <dctl/egdb/build.hpp>
-#include <dctl/egdb/database.hpp>
-#include <dctl/egdb/divide.hpp>
-#include <dctl/egdb/index.hpp>
+#include <dctl/egdb/database.hpp> // IWYU pragma: export
+#include <dctl/egdb/divide.hpp> // IWYU pragma: export
+#include <dctl/egdb/index.hpp> // IWYU pragma: export
 
 #endif // DCTL_EGDB_HPP

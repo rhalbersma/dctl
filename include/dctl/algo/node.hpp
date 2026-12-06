@@ -6,10 +6,9 @@
 #ifndef DCTL_ALGO_NODE_HPP
 #define DCTL_ALGO_NODE_HPP
 
-#include <cassert>                              // assert
-#include <cstdint>                              // uint64_t
-#include <tuple>                                // tie
-#include <type_traits>                          // is_same
+#include <cassert> // assert
+#include <cstdint> // uint64_t
+#include <tuple> // tie
 
 namespace dctl::algo {
 
@@ -19,8 +18,8 @@ class node
         constexpr auto is_root() const noexcept
         {
                 return
-                        not m_parent and
-                        not m_action
+                        m_parent == nullptr and
+                        m_action == nullptr
                 ;
         }
 

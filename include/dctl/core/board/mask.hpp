@@ -6,15 +6,16 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
-#include <dctl/core/state/color.hpp>            // black, white
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>          // bit_fixed_set
-#include <xstd/bits/bit_type_traits/bit_align.hpp>      // bit_align
-#include <xstd/bits/bit_type_traits/bit_least.hpp>      // bit_least
-#include <boost/integer.hpp>                    // uint_value_t
-#include <array>                                // array
-#include <cstddef>                              // size_t
-#include <ranges>                               // iota
-#include <utility>                              // to_underlying
+#include <dctl/core/state/color.hpp> // black, white
+#include <boost/integer.hpp> // uint_value_t
+#include <xstd/bits/bit_set/bit_fixed_set.hpp> // bit_fixed_set
+#include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
+#include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
+#include <array> // array
+#include <cassert> // assert
+#include <cstddef> // size_t
+#include <ranges> // iota
+#include <utility> // to_underlying
 
 namespace dctl::core {
 
@@ -36,7 +37,7 @@ public:
 
 private:
         template<class UnaryPredicate>
-        static constexpr auto squares_filter(UnaryPredicate pred) noexcept
+        static constexpr auto squares_filter(UnaryPredicate pred)
                 -> set_type
         {
                 set_type filter;

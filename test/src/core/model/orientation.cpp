@@ -10,6 +10,8 @@
 #include <algorithm>                            // all_of, count_if
 #include <array>                                // array
 
+namespace {
+
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(Orientation)
@@ -35,3 +37,5 @@ BOOST_AUTO_TEST_CASE(BlackFacesTheOtherWay)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

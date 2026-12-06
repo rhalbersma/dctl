@@ -5,12 +5,13 @@
 
 #include <core/ui/dxp/parser.hpp>
 #include <dctl/core/ui/dxp/message.hpp> // factory
-//#include <dctl/core.hpp>
 #include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL_COLLECTIONS, BOOST_AUTO_TEST_SUITE_END
 #include <stdexcept>                    // invalid_argument
 #include <string>                       // string
-#include <vector>                       // vector
 #include <variant>                      // visit
+#include <vector>                       // vector
+
+namespace {
 
 using namespace dctl::core;
 
@@ -21,7 +22,7 @@ BOOST_AUTO_TEST_SUITE(DXPParser)
                 // Examples of DXP messages (Layer 2 protocol description)
                 // http://www.mesander.nl/damexchange/edxplg2.htm
 
-                std::vector<std::string> messages =
+                std::vector<std::string> const messages =
                 {
                         "R01Tornado voor Windows 4.0        W060065A",
                         "ATornado voor Windows 4.0        0",
@@ -50,3 +51,5 @@ BOOST_AUTO_TEST_SUITE(DXPParser)
         }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

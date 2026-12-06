@@ -6,18 +6,17 @@
 #ifndef DCTL_EGDB_DIVIDE_HPP
 #define DCTL_EGDB_DIVIDE_HPP
 
-#include <dctl/core.hpp>
 #include <dctl/egdb/index.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/topological_sort.hpp>
 #include <algorithm>
-#include <array>
 #include <cassert>
 #include <cstddef>
-#include <iomanip>
 #include <iostream>
 #include <iterator>
 #include <numeric>
+#include <utility> // pair
+#include <vector> // vector
 
 namespace dctl::egdb {
 
@@ -131,8 +130,9 @@ private:
                 assert(wp <= w);
                 m_subdivisions.emplace_back(b, w, bp, wp);
                 auto const& s = m_subdivisions.back();
+                constexpr auto gib_scale = static_cast<double>(1ULL << 32);
                 std::cout << "Adding: " << s.to_string() << ", ";
-                std::cout << "size = " << static_cast<double>(s.size()) / static_cast<double>(1ULL<<32) << " GiB, ";
+                std::cout << "size = " << static_cast<double>(s.size()) / gib_scale << " GiB, ";
                 std::cout << "legal = " << s.legal() << "\n";
         }
 
@@ -164,7 +164,8 @@ private:
                 std::cout << "Total files = " << m_subdivisions.size() << "\n";
                 std::cout << "Total size = " << sum << "\n";
                 std::cout << "Total positions = " << leg << "\n";
-                std::cout << "Max size = " << static_cast<double>(max) / static_cast<double>(1ULL<<32) << " GiB\n";
+                constexpr auto gib_scale = static_cast<double>(1ULL << 32);
+                std::cout << "Max size = " << static_cast<double>(max) / gib_scale << " GiB\n";
 /*
                 for (auto i = 0u; i < m_subdivisions.size(); ++i) {
                         for (auto j = i + 1; j < m_subdivisions.size(); ++j) {

@@ -6,10 +6,10 @@
 #ifndef DCTL_CORE_HPP
 #define DCTL_CORE_HPP
 
-#include <dctl/core/action.hpp>
-#include <dctl/core/board.hpp>
-#include <dctl/core/model.hpp>
-#include <dctl/core/rules.hpp>
-#include <dctl/core/state.hpp>
+#include <dctl/core/action.hpp> // IWYU pragma: export
+#include <dctl/core/board.hpp> // IWYU pragma: export
+#include <dctl/core/model.hpp> // IWYU pragma: export
+#include <dctl/core/rules.hpp> // IWYU pragma: export
+#include <dctl/core/state.hpp> // IWYU pragma: export
 
 #endif // DCTL_CORE_HPP

@@ -6,16 +6,15 @@
 #ifndef DCTL_CORE_STATE_BASIC_STATE_HPP
 #define DCTL_CORE_STATE_BASIC_STATE_HPP
 
-#include <dctl/core/board/mask.hpp>
-#include <dctl/core/rules/type_traits.hpp>      // is_orthogonal_jumps_v, is_restricted_king_move_v
+#include <dctl/core/rules/type_traits.hpp> // is_orthogonal_jumps_v, is_restricted_king_move_v
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/state/position.hpp>
-#include <dctl/util/type_traits.hpp>            // set_t
+#include <dctl/util/type_traits.hpp> // set_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
-#include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
-#include <cassert>                              // assert
-#include <utility>                              // forward
+#include <xstd/misc/type_traits/no_unique_address.hpp> // XSTD_NO_UNIQUE_ADDRESS
+#include <cassert> // assert
+#include <utility> // forward
 
 namespace dctl::core {
 

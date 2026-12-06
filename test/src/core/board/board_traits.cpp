@@ -3,19 +3,21 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <core/board/sequence.hpp>              // nano, micro, checkers, Roman, spantsiretti, international, frisian, ktar<10, 11>,
-                                                // ktar<10, 12>, Compact_10_12, Compact_12_10, basic_board<12, 10>, canadian, srilankan, dumm
-#include <dctl/core/board/basic_board.hpp>      // board
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/rules/type_traits.hpp>      // is_empty, is_pushable, is_jumpable, invert
+#include <dctl/util/type_traits.hpp> // set_t
+#include <core/board/sequence.hpp> // BoardSequence
+#include <dctl/core/board/basic_board.hpp> // board
+#include <dctl/core/board/mask.hpp> // basic_mask
+#include <dctl/core/rules/type_traits.hpp> // is_empty, is_pushable, is_jumpable, invert
 #include <dctl/core/state/color.hpp>
-#include <xstd/bits/bit_algorithm/bit_intersects.hpp>  // bit_intersects
-#include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
-#include <algorithm>                            // all_of
-#include <iterator>                             // ssize
-#include <numeric>                              // accumulate
-#include <ranges>                               // iota
-#include <type_traits>                          // is_same
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tabula/games/draughts.hpp> // basic_draughts
+#include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
+#include <algorithm> // all_of
+#include <iterator> // ssize
+#include <numeric> // accumulate
+#include <ranges> // iota
+
+namespace {
 
 BOOST_AUTO_TEST_SUITE(BoardTraits)
 
@@ -113,3 +115,5 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(RowsEquivalencePartitionSquares, T, BoardSequence)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

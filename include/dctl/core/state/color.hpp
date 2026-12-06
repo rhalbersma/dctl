@@ -22,7 +22,7 @@ enum struct color
 
 [[nodiscard]] constexpr auto operator!(color c) noexcept
 {
-        return static_cast<color>( not std::to_underlying(c));
+        return static_cast<color>(std::to_underlying(c) == 0);
 }
 
 template<color C>
@@ -35,7 +35,7 @@ template<class Color>
 using not_ = color_<not Color::value>;
 
 template<color C>
-inline constexpr auto color_c = color_<C>();
+inline constexpr color_<C> color_c{}; // NOLINT(modernize-avoid-c-style-cast): clang-tidy 22 reads the template argument as a cast
 
 inline constexpr auto black_c = color_c<color::black>;
 inline constexpr auto white_c = color_c<color::white>;

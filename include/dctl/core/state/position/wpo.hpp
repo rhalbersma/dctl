@@ -6,12 +6,13 @@
 #ifndef DCTL_CORE_STATE_POSITION_WPO_HPP
 #define DCTL_CORE_STATE_POSITION_WPO_HPP
 
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/state/color.hpp>            // color, black_c, white_c
-#include <dctl/core/state/piece.hpp>            // piece,  pawn_c,  king_c, board_, empty_, occup_
-#include <dctl/core/state/position/legal.hpp>   // is_legal
-#include <dctl/util/type_traits.hpp>            // set_t
-#include <utility>                              // forward
+#include <dctl/core/board/mask.hpp> // basic_mask
+#include <dctl/core/state/color.hpp> // color, black_c, white_c
+#include <dctl/core/state/piece.hpp> // piece,  pawn_c,  king_c, board_, empty_, occup_
+#include <dctl/core/state/position/legal.hpp> // is_legal
+#include <dctl/util/type_traits.hpp> // set_t
+#include <cassert> // assert
+#include <utility> // forward
 
 namespace dctl::core::wpo {
 

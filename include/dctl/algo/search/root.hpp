@@ -8,8 +8,8 @@
 
 #include <dctl/algo/node.hpp>
 #include <dctl/algo/search/bound.hpp>
-#include <dctl/algo/search/ply.hpp>         // PlyCount
 #include <dctl/algo/search/objective.hpp>
+#include <dctl/algo/search/ply.hpp> // PlyCount
 #include <dctl/algo/search/score.hpp>
 #include <dctl/algo/search/transposition.hpp>
 #include <dctl/algo/search/variation.hpp>
@@ -20,13 +20,15 @@
 #include <dctl/util/hash/replace.hpp>
 #include <dctl/util/statistics.hpp>
 #include <dctl/util/stopwatch.hpp>
+#include <dctl/util/type_traits.hpp> // board_t, rules_t
 #include <boost/algorithm/cxx11/iota.hpp>
-#include <cassert>                      // assert
+#include <cassert> // assert
+#include <chrono> // seconds
 #include <cstddef>
-#include <iostream>
 #include <iomanip>
-#include <iterator>                     // back_inserter
-#include <vector>                       // vector
+#include <iostream>
+#include <iterator> // back_inserter
+#include <vector> // vector
 
 
 namespace dctl::algo::search {
@@ -43,11 +45,7 @@ public:
         // typdefs
         enum EntryType { ZW, PV };
 
-        Root()
-        
-                
-        {
-        }
+        Root() = default;
 
         template<class Actions>
         auto analyze(Actions successor, State const& s, int depth) -> int
@@ -105,6 +103,7 @@ private:
         }
 
         template<int NodeType, class Actions, class Node>
+        // NOLINTNEXTLINE(readability-function-cognitive-complexity): principal variation search, one function per textbook
         auto pvs(Actions successor, Node const& n, int alpha, int beta, int depth, int ply, Variation& refutation) -> int
         {
                 statistics_.collect(ply);
@@ -252,16 +251,19 @@ private:
 
                 auto const node_count = boost::accumulators::count(statistics_.nodes());
                 std::cout << " nodes ";
-                std::cout << std::setw(11) << std::right << node_count;
+                constexpr auto node_count_width = 11;
+                std::cout << std::setw(node_count_width) << std::right << node_count;
 
                 auto const split = stopwatch.split_time();
                 std::cout << " time ";
-                std::cout << std::setw( 6) << split.count();
+                constexpr auto time_width = 6;
+                std::cout << std::setw(time_width) << split.count();
 
                 auto const nps = static_cast<double>(node_count) / static_cast<double>(std::chrono::duration_cast<std::chrono::seconds>(split).count());
                 std::cout << " nps ";
                 std::cout << std::dec << std::setiosflags(std::ios::fixed) << std::setprecision(0);
-                std::cout << std::setw( 7) << nps;
+                constexpr auto nps_width = 7;
+                std::cout << std::setw(nps_width) << nps;
 
                 auto const hashfull = 1000 * (static_cast<double>(TT.size()) / static_cast<double>(TT.capacity()));
                 std::cout << " hashfull ";
@@ -317,7 +319,8 @@ private:
                         std::cout << std::setw(2) << std::right << ((ply / 2) + 1) << ". ";
                 }
                 std::cout << best_move;
-                std::cout << ((ply % 10 == 9) ? '\n' : ' ');
+                constexpr auto plies_per_line = 10;
+                std::cout << ((ply % plies_per_line == plies_per_line - 1) ? '\n' : ' ');
 
                 auto q = child(n, best_move);
                 //if (q.same_king_move(!q.to_move()))

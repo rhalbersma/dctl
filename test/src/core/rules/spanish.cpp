@@ -11,6 +11,8 @@
 #include <ranges>                               // transform
 #include <vector>                               // vector
 
+namespace {
+
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(RulesSpanish)
@@ -37,14 +39,16 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 
         auto const jumps = std::vector<Action>
         {
-                { 1, 0 },
-                { 1, 1 },
-                { 2, 0 },
-                { 2, 1 },
-                { 2, 2 }
+                { .m_num_captured_pieces=1, .m_num_captured_kings=0 },
+                { .m_num_captured_pieces=1, .m_num_captured_kings=1 },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=0 },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=1 },
+                { .m_num_captured_pieces=2, .m_num_captured_kings=2 }
         };
 
         BOOST_CHECK(is_strictly_sorted(jumps | std::views::transform(to_precedence)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

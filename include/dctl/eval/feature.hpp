@@ -7,7 +7,9 @@
 #define DCTL_EVAL_FEATURE_HPP
 
 #include <dctl/core/model.hpp>  // count, select::move
+#include <dctl/core/state/piece.hpp> // king_c, pawn_c
 #include <dctl/eval/weight.hpp> // Weight
+#include <dctl/util/type_traits.hpp> // board_t, mask_t, rules_t
 #include <cstdlib>              // abs
 #include <type_traits>          // remove_cvref_t
 

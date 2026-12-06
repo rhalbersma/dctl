@@ -11,6 +11,8 @@
 #include <ranges>                               // transform
 #include <vector>                               // vector
 
+namespace {
+
 using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(RulesInternational)
@@ -43,3 +45,5 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

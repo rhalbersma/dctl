@@ -3,6 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <dctl/core/state/color.hpp> // color
+#include <dctl/core/state/piece.hpp> // piece
+#include <dctl/util/type_traits.hpp> // board_t, set_t, square_t
 #include <core/board/sequence.hpp>
 #include <dctl/core/action.hpp>
 #include <dctl/core/board.hpp>          // basic_board
@@ -11,6 +14,8 @@
 #include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
 #include <tuple>                        // tuple
+
+namespace {
 
 using namespace dctl::core;
 
@@ -60,3 +65,5 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(StateSize, T, RSequence)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace

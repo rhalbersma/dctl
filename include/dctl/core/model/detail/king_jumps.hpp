@@ -6,23 +6,21 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_KING_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_KING_JUMPS_HPP
 
-#include <dctl/core/board/direction.hpp>        // direction_c, reverse
-#include <dctl/core/board/mask.hpp>             // basic_mask
-#include <dctl/core/model/detail/builder.hpp>   // builder
+#include <dctl/core/board/direction.hpp> // direction_c, reverse
+#include <dctl/core/board/mask.hpp> // basic_mask
 #include <dctl/core/model/detail/orientation.hpp> // is_up, oriented
-#include <dctl/core/model/detail/pattern.hpp>   // jump_from, jump_targets
-#include <dctl/core/model/detail/raii.hpp>      // capture, lift, set_king_jump
-#include <dctl/core/model/detail/tables.hpp>    // king_jumps, king_moves
-#include <dctl/core/rules/type_traits.hpp>      // is_reversible_king_jump_direction_t, is_long_ranged_king_t,
-                                                // is_long_ranged_land_after_piece_t, is_halt_behind_final_king_t
-#include <dctl/core/state/color.hpp>            // color, color_
-#include <dctl/core/state/piece.hpp>            // king_
-#include <dctl/util/type_traits.hpp>            // action_t, board_t, rules_t, set_t
+#include <dctl/core/model/detail/pattern.hpp> // jump_from, jump_targets
+#include <dctl/core/model/detail/raii.hpp> // capture, lift, set_king_jump
+#include <dctl/core/model/detail/stride.hpp> // advance, next, prev
+#include <dctl/core/model/detail/tables.hpp> // king_jumps, king_moves
+#include <dctl/core/rules/type_traits.hpp> // is_reversible_king_jump_direction_t, is_long_ranged_king_t, is_long_ranged_land_after_piece_t, is_halt_behind_final_king_t
+#include <dctl/core/state/color.hpp> // color, color_
+#include <dctl/core/state/piece.hpp> // king_
+#include <dctl/util/type_traits.hpp> // action_t, board_t, rules_t, set_t
 #include <tabula/tuple.hpp>
-#include <algorithm>                            // any_of
-#include <cassert>                              // assert
-#include <functional>                           // bit_or, logical_or
-#include <type_traits>                          // bool_constant
+#include <algorithm> // any_of
+#include <cassert> // assert
+#include <cstddef> // size_t
 
 namespace dctl::core::detail {
 
@@ -56,12 +54,12 @@ public:
                 });
         }
 
-        static constexpr auto generate(auto& builder) noexcept
+        static constexpr auto generate(auto& builder)
         {
                 builder.with(piece::king);
                 builder.into(piece::king);
                 for (auto from_sq : builder.pieces(color_c<Side>, king_c)) {
-                        raii::lift lift_guard{from_sq, builder};
+                        raii::lift const lift_guard{from_sq, builder};
                         tabula::for_each(king_jump_directions, [&](auto dir) {
                                 using direction_t = decltype(dir);
                                 if constexpr (is_long_ranged_king_v<rules_type>) {
@@ -98,10 +96,10 @@ public:
         }
 private:
         template<class Direction>
-        static constexpr auto capture(std::size_t sq, auto& builder) noexcept
+        static constexpr auto capture(std::size_t sq, auto& builder)
                 -> void
         {
-                raii::capture guard{prev<board_type, Direction>{}(sq), builder};
+                raii::capture const guard{prev<board_type, Direction>{}(sq), builder};
                 auto const n [[maybe_unused]] = king_slide<rules_type, board_type, Direction>(prev<board_type, Direction>{}(sq), builder.pieces(empty_c)).size();
                 if (not next_target<Direction>(sq, n, builder)) {
                         if constexpr (is_long_ranged_king_v<rules_type> and not is_land_behind_piece_v<rules_type> and is_halt_behind_king_v<rules_type>) {
@@ -120,7 +118,7 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, std::size_t n, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, std::size_t n, auto& builder)
         {
                 do {
                         builder.finalize(sq);

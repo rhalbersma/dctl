@@ -9,11 +9,12 @@
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
-#include <dctl/util/type_traits.hpp>            // board_t, rules_t, set_t, value_t
-#include <algorithm>                            // none_of
-#include <cassert>                              // assert
-#include <concepts>                             // same_as
-#include <iterator>                             // begin, end, prev
+#include <dctl/util/type_traits.hpp> // board_t, rules_t, set_t, value_t
+#include <algorithm> // none_of
+#include <cassert> // assert
+#include <compare> // is_eq, is_gt, is_lt
+#include <concepts> // same_as
+#include <cstddef> // size_t
 
 namespace dctl::core::detail {
 
@@ -54,7 +55,7 @@ public:
                 m_initial_targets ^= m_state.pieces(not to_move_c, king_c);
         }
 
-        constexpr auto lift(std::size_t const sq) noexcept
+        constexpr auto lift(std::size_t const sq)
         {
                 m_candidate_action.from(sq);
                 m_empty.insert(sq);
@@ -65,7 +66,7 @@ public:
                 m_empty.erase(sq);
         }
 
-        constexpr auto capture(std::size_t const sq) noexcept
+        constexpr auto capture(std::size_t const sq)
         {
                 m_candidate_action.capture(sq, is_king(sq));
                 if constexpr (is_passing_capture_v<rules_type>) {
@@ -91,14 +92,14 @@ public:
                 m_candidate_action.into(p);
         }
 
-        constexpr auto finalize(std::size_t const sq, piece const p) noexcept
+        constexpr auto finalize(std::size_t const sq, piece const p)
         {
                 m_candidate_action.into(p);
                 m_candidate_action.dest(sq);
                 precedence_duplicates();
         }
 
-        constexpr auto finalize(std::size_t const sq) noexcept
+        constexpr auto finalize(std::size_t const sq)
         {
                 assert(into() == piece::king);
                 m_candidate_action.dest(sq);
@@ -157,55 +158,43 @@ private:
                 return m_state.pieces(king_c).contains(sq);
         }
 
-        constexpr auto precedence_duplicates() const noexcept
+        constexpr auto precedence_duplicates() const
+                -> void
         {
-                if constexpr (
-                        is_trivial_precedence_v<rules_type> and
-                        std::same_as<DuplicatesPolicy, keep_duplicates_tag>
-                ) {
-                        assert(m_actions.empty() or (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
+                if constexpr (is_trivial_precedence_v<rules_type>) {
+                        add_with_equal_precedence();
+                } else {
+                        add_by_precedence();
+                }
+        }
+
+        constexpr auto add_with_equal_precedence() const
+                -> void
+        {
+                assert(m_actions.empty() or std::is_eq(precedence{m_candidate_action} <=> precedence{m_actions.back()}));
+                if (std::same_as<DuplicatesPolicy, keep_duplicates_tag> or m_actions.empty() or is_small() or is_unique()) {
                         m_actions.push_back(m_candidate_action);
                 }
-                if constexpr (
-                        is_trivial_precedence_v<rules_type> and
-                        std::same_as<DuplicatesPolicy, drop_duplicates_tag>
-                ) {
-                        assert(m_actions.empty() or (precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
-                        if (m_actions.empty() or is_small() or is_unique()) {
-                                m_actions.push_back(m_candidate_action);
-                        }
+        }
+
+        constexpr auto add_by_precedence() const
+                -> void
+        {
+                if (m_actions.empty()) {
+                        m_actions.push_back(m_candidate_action);
+                        return;
                 }
-                if constexpr (
-                        not is_trivial_precedence_v<rules_type> and
-                        std::same_as<DuplicatesPolicy, keep_duplicates_tag>
-                ) {
-                        if (m_actions.empty()) {
-                                return m_actions.push_back(m_candidate_action);
-                        }
-                        auto const order = precedence{m_candidate_action} <=> precedence{m_actions.back()};
-                        if (order >= 0) {
-                                if (order > 0) {
-                                        m_actions.clear();
-                                }
-                                m_actions.push_back(m_candidate_action);
-                        }
+                auto const order = precedence{m_candidate_action} <=> precedence{m_actions.back()};
+                if (std::is_lt(order)) {
+                        return;
                 }
-                if constexpr (
-                        not is_trivial_precedence_v<rules_type> and
-                        std::same_as<DuplicatesPolicy, drop_duplicates_tag>
-                ) {
-                        if (m_actions.empty()) {
-                                return m_actions.push_back(m_candidate_action);
-                        }
-                        auto const order = precedence{m_candidate_action} <=> precedence{m_actions.back()};
-                        if (order >= 0) {
-                                if (order > 0) {
-                                        m_actions.clear();
-                                        m_actions.push_back(m_candidate_action);
-                                } else if (is_small() or is_unique()) {
-                                        m_actions.push_back(m_candidate_action);
-                                }
-                        }
+                if (std::is_gt(order)) {
+                        m_actions.clear();
+                        m_actions.push_back(m_candidate_action);
+                        return;
+                }
+                if (std::same_as<DuplicatesPolicy, keep_duplicates_tag> or is_small() or is_unique()) {
+                        m_actions.push_back(m_candidate_action);
                 }
         }
 
@@ -218,7 +207,7 @@ private:
                 requires std::same_as<DuplicatesPolicy, drop_duplicates_tag>
         {
                 assert(not m_actions.empty());
-                assert((precedence{m_candidate_action} <=> precedence{m_actions.back()}) == 0);
+                assert(std::is_eq(precedence{m_candidate_action} <=> precedence{m_actions.back()}));
                 return std::ranges::none_of(m_actions, [&](auto const& a) { return a == m_candidate_action; });
         }
 };

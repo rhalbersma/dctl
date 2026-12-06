@@ -9,7 +9,7 @@
 #define PP_TTI_STATIC_MEMBER(NAME, DEFAULT)     \
                                                 \
 template<class T>                               \
-inline constexpr auto NAME ## _v = []() {       \
+inline constexpr auto NAME ## _v = []() -> auto {  \
         if constexpr (requires { T::NAME; }) {  \
             return T::NAME;                     \
         } else {                                \

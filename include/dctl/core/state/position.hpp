@@ -6,10 +6,10 @@
 #ifndef DCTL_CORE_STATE_POSITION_HPP
 #define DCTL_CORE_STATE_POSITION_HPP
 
-#include <dctl/core/state/position/bwk.hpp>     // Kingsrow (Ed Gilbert), Scan (Fabien Letouzey)
-#include <dctl/core/state/position/bwke.hpp>    // Damy (Gerard Taille)
-#include <dctl/core/state/position/c2p2e.hpp>   // Stockfish (Marco Costalba)
-#include <dctl/core/state/position/cp22e.hpp>   // Damage (Bert Tuyt)
-#include <dctl/core/state/position/wpo.hpp>     // Horizon (Feike Boomstra)
+#include <dctl/core/state/position/bwk.hpp> // IWYU pragma: export; Kingsrow (Ed Gilbert), Scan (Fabien Letouzey)
+#include <dctl/core/state/position/bwke.hpp> // IWYU pragma: export; Damy (Gerard Taille)
+#include <dctl/core/state/position/c2p2e.hpp> // IWYU pragma: export; Stockfish (Marco Costalba)
+#include <dctl/core/state/position/cp22e.hpp> // IWYU pragma: export; Damage (Bert Tuyt)
+#include <dctl/core/state/position/wpo.hpp> // IWYU pragma: export; Horizon (Feike Boomstra)
 
 #endif // DCTL_CORE_STATE_POSITION_HPP

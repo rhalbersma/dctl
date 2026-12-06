@@ -6,15 +6,15 @@
 #ifndef DCTL_CORE_MODEL_BASIC_MODEL_HPP
 #define DCTL_CORE_MODEL_BASIC_MODEL_HPP
 
+#include <dctl/core/action/basic_action.hpp> // basic_action
 #include <dctl/core/model/container.hpp>
-#include <dctl/core/model/detail/jumps.hpp>     // jumps
-#include <dctl/core/model/detail/moves.hpp>     // moves
+#include <dctl/core/model/detail/jumps.hpp> // jumps
+#include <dctl/core/model/detail/moves.hpp> // moves
 #include <dctl/core/rules/type_traits.hpp>
-#include <dctl/core/state/color.hpp>            // black, white
-#include <dctl/util/type_traits.hpp>            // value_t
-#include <cassert>                              // assert
-#include <concepts>                             // same_as
-#include <type_traits>                          // false_type
+#include <dctl/core/state/color.hpp> // black, white
+#include <dctl/util/type_traits.hpp> // value_t
+#include <cassert> // assert
+#include <type_traits> // false_type
 
 namespace dctl::core {
 
@@ -29,7 +29,7 @@ class basic_model
         template<class Color> using moves = detail::moves<Color, ReverseGenerator>;
 
         template<class Color>
-        static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]]) noexcept
+        static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]])
         {
                 assert(count<Color>(state) == actions.size() and detect<Color>(state) == (actions.size() > 0));
         }
@@ -52,7 +52,7 @@ public:
         }
 
         template<class Color>
-        [[nodiscard]] static constexpr auto count(auto const& state) noexcept
+        [[nodiscard]] static constexpr auto count(auto const& state)
         {
                 if (auto const num_jumps = jumps<Color>::count(state); num_jumps != 0) {
                         return num_jumps;
@@ -78,13 +78,13 @@ public:
                 return actions;
         }
 
-        [[nodiscard]] static constexpr auto generate(auto const& state, auto& actions) noexcept
+        [[nodiscard]] static constexpr auto generate(auto const& state, auto& actions)
         {
                 return state.to_move() == color::black ? generate<black_>(state, actions) : generate<white_>(state, actions);
         }
 
         template<class Color>
-        [[nodiscard]] static constexpr auto generate(auto const& state, auto& actions) noexcept
+        [[nodiscard]] static constexpr auto generate(auto const& state, auto& actions)
         {
                 if (jumps<Color>::generate(state, actions); actions.empty()) {
                         moves<Color>::generate(state, actions);

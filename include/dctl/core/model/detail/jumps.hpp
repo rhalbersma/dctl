@@ -6,18 +6,19 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 
-#include <dctl/core/model/detail/builder.hpp>           // builder
+#include <dctl/core/action/basic_action.hpp> // action
 #include <dctl/core/model/container.hpp>
-#include <dctl/core/model/detail/king_jumps.hpp>        // king_jumps
-#include <dctl/core/model/detail/pawn_jumps.hpp>        // pawn_jumps
-#include <dctl/core/action/basic_action.hpp>            // action
-#include <dctl/core/state/color.hpp>                    // color, color_
-#include <dctl/core/state/piece.hpp>                    // pawn_, king_
+#include <dctl/core/model/detail/builder.hpp> // builder
+#include <dctl/core/model/detail/king_jumps.hpp> // king_jumps
+#include <dctl/core/model/detail/pawn_jumps.hpp> // pawn_jumps
 #include <dctl/core/rules/type_traits.hpp>
-#include <dctl/util/type_traits.hpp>                    // rules_t, board_t
-#include <cassert>                                      // assert
-#include <concepts>                                     // same_as
-#include <cstddef>                                      // size_t
+#include <dctl/core/state/color.hpp> // color, color_
+#include <dctl/core/state/piece.hpp> // pawn_, king_
+#include <dctl/util/type_traits.hpp> // rules_t, board_t
+#include <cassert> // assert
+#include <concepts> // same_as
+#include <cstddef> // size_t
+#include <type_traits> // conditional_t
 
 namespace dctl::core::detail {
 
@@ -92,7 +93,7 @@ public:
         }
 
         template<class State>
-        [[nodiscard]] static constexpr auto count(State const& state) noexcept
+        [[nodiscard]] static constexpr auto count(State const& state)
         {
                 container_type<State, basic_action<rules_t<State>, board_t<State>>> actions;
                 generate(state, actions);
@@ -108,7 +109,7 @@ public:
         }
 
         template<class State, class SequenceContainer>
-        static constexpr auto generate(State const& state, SequenceContainer& actions) noexcept
+        static constexpr auto generate(State const& state, SequenceContainer& actions)
         {
                 auto b = builder<to_move_, DuplicatesPolicy, State, SequenceContainer>{state, actions};
                 king_jumps<State>::generate(b);

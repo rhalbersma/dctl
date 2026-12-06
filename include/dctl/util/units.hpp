@@ -10,19 +10,21 @@
 
 namespace dctl::inline literals::inline iec_literals {
 
+inline constexpr auto kibi_bits = 10U;
+
 constexpr auto operator""_KiB(unsigned long long n) noexcept
 {
-        return n << 10;
+        return n << kibi_bits;
 }
 
 constexpr auto operator""_MiB(unsigned long long n) noexcept
 {
-        return n << 20;
+        return n << (2 * kibi_bits);
 }
 
 constexpr auto operator""_GiB(unsigned long long n) noexcept
 {
-        return n << 30;
+        return n << (3 * kibi_bits);
 }
 
 } // namespace dctl::inline literals::inline iec_literals

@@ -3,12 +3,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/model/detail/stride.hpp>    // stride_v
 #include <core/board/sequence.hpp>              // BoardSequence
 #include <dctl/core/board/direction.hpp>        // direction, direction_c, reverse
+#include <dctl/core/model/detail/stride.hpp>    // stride_v
 #include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK
 #include <tabula/tuple.hpp>                     // all_of
 #include <tuple>                                // tuple
+
+namespace {
 
 using namespace dctl::core;
 
@@ -39,3 +41,5 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(OrthogonalStepIsTwoDiagonalSteps, T, BoardSequence
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+}       // namespace
