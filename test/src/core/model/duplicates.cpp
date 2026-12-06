@@ -23,13 +23,13 @@ auto check_captures(char const* fen, std::size_t with_duplicates, std::size_t wi
 
 BOOST_AUTO_TEST_SUITE(ModelDuplicates)
 
-// Ed Gilbert's random position generator, 2007: two black kings capture the same men in many orders.
+// Ed Gilbert's random generator, 2007: two black kings take the same pieces, white king on 8 included, in many orders.
 BOOST_AUTO_TEST_CASE(Random530)
 {
         check_captures("B:W6,K8,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46:BK17,K24", 530, 17);
 }
 
-// Random530 without the white king on 8, as posted on the FMJD forum in 2008.
+// Ed Gilbert's 2007 position less the white king on 8, as posted on the FMJD forum in 2008.
 BOOST_AUTO_TEST_CASE(Random178)
 {
         check_captures("B:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46:BK17,K24", 178, 14);
