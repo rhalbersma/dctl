@@ -10,10 +10,11 @@
 #include <dctl/core/model/detail/stride.hpp>    // find_first, advance, next
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/util/type_traits.hpp>            // set_t
+#include <tabula/tuple.hpp>                     // transform_to_array
 #include <array>                                // array
 #include <cassert>                              // assert
 #include <cstddef>                              // size_t
-#include <tuple>                                // apply, tuple_size_v
+#include <tuple>                                // tuple_size_v
 #include <type_traits>                          // bool_constant
 
 namespace dctl::core::detail {
@@ -62,11 +63,9 @@ class board_scan_sq_dir
         inline const static auto table = [] -> table_type {
                 table_type result;
                 for (auto sq : mask_type::squares) {
-                        result[sq] =
-                                std::apply([=](auto... dirs) {
-                                        return std::array{scan<Board, decltype(dirs), IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares)...};
-                                }, Directions{})
-                        ;
+                        result[sq] = tabula::transform_to_array(Directions{}, [=](auto dir) {
+                                return scan<Board, decltype(dir), IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
+                        });
                 }
                 return result;
         }();
@@ -96,7 +95,7 @@ class board_scan_dir_sq
                         }
                         return result;
                 };
-                return std::apply([=](auto... dirs) { return std::array{table_for(dirs)...}; }, Directions{});
+                return tabula::transform_to_array(Directions{}, table_for);
         }();
 public:
         constexpr auto operator()(std::size_t sq, std::size_t index) const noexcept
