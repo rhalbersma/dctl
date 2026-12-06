@@ -171,7 +171,7 @@ private:
                 -> void
         {
                 assert(m_actions.empty() or std::is_eq(precedence{m_candidate_action} <=> precedence{m_actions.back()}));
-                if (std::same_as<DuplicatesPolicy, keep_duplicates_tag> or m_actions.empty() or is_small() or is_unique()) {
+                if (m_actions.empty() or is_new()) {
                         m_actions.push_back(m_candidate_action);
                 }
         }
@@ -192,8 +192,18 @@ private:
                         m_actions.push_back(m_candidate_action);
                         return;
                 }
-                if (std::same_as<DuplicatesPolicy, keep_duplicates_tag> or is_small() or is_unique()) {
+                if (is_new()) {
                         m_actions.push_back(m_candidate_action);
+                }
+        }
+
+        [[nodiscard]] constexpr auto is_new() const
+                -> bool
+        {
+                if constexpr (std::same_as<DuplicatesPolicy, keep_duplicates_tag>) {
+                        return true;
+                } else {
+                        return is_small() or is_unique();
                 }
         }
 
