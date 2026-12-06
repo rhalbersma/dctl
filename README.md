@@ -55,7 +55,7 @@ The DCTL does not yet provide a fully functioning game engine that can be plugge
 
 ## Requirements
 
-These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and four sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits) and [tabula](https://github.com/rhalbersma/tabula), which supplies the board geometry. They require C++26 and CMake 3.30 or later.
+These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and four sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits) and [tabula](https://github.com/rhalbersma/tabula), which supplies the board geometry. They require C++23 and CMake 3.30 or later.
 
 ### Continuously tested toolchains
 

@@ -31,7 +31,7 @@ The library depends on Boost and on xstd-ints, xstd-misc, xstd-bits and tabula, 
 
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
-| A conforming C++26 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
+| A conforming C++23 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
 | [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it |
 | [Boost.Test](https://www.boost.io/) | the unit tests under `test/src/` | Declared, with the library's Boost dependencies, in the checked-in [`vcpkg.json`](vcpkg.json) manifest; the `*-vcpkg` presets pick it up from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | Only for the workflow below; `pip install gcovr` |

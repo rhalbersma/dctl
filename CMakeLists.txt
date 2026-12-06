@@ -86,7 +86,7 @@ target_link_libraries(
 # install(TARGETS ... FILE_SET) adds the install destination to the install interface.
 target_compile_features(
     ${PROJECT_NAME} INTERFACE
-    cxx_std_26
+    cxx_std_23
 )
 
 target_sources(
