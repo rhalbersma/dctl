@@ -29,6 +29,18 @@ template<class Board, class Direction>
         }
 }
 
+// The farthest square of a set, seen from where the step comes from.
+template<class Board, class Direction>
+[[nodiscard]] constexpr auto find_last(auto const& set) noexcept
+        -> std::size_t
+{
+        if constexpr (stride_v<Board, Direction> > 0) {
+                return set.back();
+        } else {
+                return set.front();
+        }
+}
+
 template<class Board, class Direction, int Distance = 1>
 struct next
 {

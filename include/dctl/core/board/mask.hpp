@@ -6,8 +6,11 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
+#include <dctl/core/board/direction.hpp>           // direction
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
+#include <tabula/board.hpp>                        // board
+#include <tabula/ray.hpp>                          // rays
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
@@ -22,6 +25,8 @@ namespace dctl::core {
 template<class Board>
 class basic_mask
 {
+        static constexpr auto num_directions = 8UZ;
+
 public:
         // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
         using set_type    = xstd::bit_align<xstd::bit_least<xstd::bit_fixed_set<Board::bits()>>>;
@@ -116,7 +121,28 @@ private:
                 return table;
         }();
 
+        // The squares a direction reaches from a square, the square itself excluded.
+        using ray_table_type            = std::array<std::array<set_type, Board::bits()>, num_directions>;
+        static constexpr auto ray_table = [] -> ray_table_type {
+                ray_table_type table;
+                for (auto const dir : std::views::iota(0UZ, num_directions)) {
+                        for (auto const sq : std::views::iota(0UZ, Board::bits())) {
+                                for (auto const embedded : tabula::rays<tabula::board(Board::spec)>[dir][sq + static_cast<std::size_t>(Board::first_embedded)]) {
+                                        table[dir][sq].insert(static_cast<std::size_t>(embedded - Board::first_embedded));
+                                }
+                        }
+                }
+                return table;
+        }();
+
 public:
+        static constexpr auto ray(direction const d, std::size_t const sq) noexcept // Throws: Nothing.
+                -> set_type const&
+        {
+                assert(Board::is_onboard(sq));
+                return ray_table[std::to_underlying(d)][sq];
+        }
+
         static constexpr auto initial(color const c, int const separation) // Throws: Nothing.
         {
                 assert((Board::height - separation) % 2 == 0);

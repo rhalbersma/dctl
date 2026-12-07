@@ -64,6 +64,7 @@ private:
                 return {file, rank};
         }
 
+public:
         // The lowest index the embedding gives a square, which is above 0 where an orientation empties the first row.
         static constexpr auto first_embedded = [] -> int {
                 auto first = Board::padded_size;
@@ -75,6 +76,7 @@ private:
                 return first;
         }();
 
+private:
         static constexpr auto number(square_type const square) noexcept
                 -> std::size_t
         {

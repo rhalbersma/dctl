@@ -19,39 +19,27 @@
 
 namespace dctl::core::detail {
 
+// The squares a direction reaches from a square: all of them or the nearest, the square itself or not, and the last or not.
 template<class Board, class Direction, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
-struct scan
+[[nodiscard]] constexpr auto scan(std::size_t from) noexcept
+        -> set_t<basic_mask<Board>>
 {
-        using mask_type = basic_mask<Board>;
-        using set_type  = set_t<mask_type>;
-
-        constexpr auto operator()(std::size_t from, set_type const& propagator) const
-                -> set_type
-        {
-                assert(Board::is_onboard(from));
-                auto const is_within = [&](auto sq) {
-                        return Board::is_onboard(sq) and propagator.contains(sq);
-                };
-                auto const is_valid = [&](auto sq) {
-                        return is_within(sq) and (IncludesEdge or is_within(next<Board, Direction>{}(sq)));
-                };
-                if constexpr (not IncludesFrom) {
-                        advance<Board, Direction>{}(from);
+        using set_type = set_t<basic_mask<Board>>;
+        assert(Board::is_onboard(from));
+        auto targets = basic_mask<Board>::ray(Direction::value, from);
+        if constexpr (not IncludesEdge) {
+                if (not targets.empty()) {
+                        targets.erase(find_last<Board, Direction>(targets));
                 }
-                set_type targets;
-                if constexpr (IsLongRanged) {
-                        while (is_valid(from)) {
-                                targets.insert(from);
-                                advance<Board, Direction>{}(from);
-                        }
-                } else {
-                        if (is_valid(from)) {
-                                targets.insert(from);
-                        }
-                }
-                return targets;
         }
-};
+        if constexpr (not IsLongRanged) {
+                targets = targets.empty() ? set_type{} : set_type{find_first<Board, Direction>(targets)};
+        }
+        if constexpr (IncludesFrom) {
+                targets.insert(from);
+        }
+        return targets;
+}
 
 template<class Board, class Directions, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
 class board_scan_sq_dir
@@ -64,7 +52,7 @@ class board_scan_sq_dir
                 table_type result;
                 for (auto sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[sq] = tabula::transform_to_array(Directions{}, [=](auto dir) {
-                                return scan<Board, decltype(dir), IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
+                                return scan<Board, decltype(dir), IsLongRanged, IncludesFrom, IncludesEdge>(sq);
                         });
                 }
                 return result;
@@ -90,8 +78,7 @@ class board_scan_dir_sq
                         using direction_t = decltype(dir);
                         row_type result;
                         for (auto const sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-                                result[sq] =
-                                        scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>{}(sq, mask_type::squares);
+                                result[sq] = scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>(sq);
                         }
                         return result;
                 };

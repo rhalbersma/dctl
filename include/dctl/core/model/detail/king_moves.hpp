@@ -53,7 +53,7 @@ class king_moves
                 for (auto from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[from_sq] =
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
-                                        return scan<Board, decltype(dir), Rules::is_long_ranged_king, false, true>{}(from_sq, mask_type::squares);
+                                        return scan<Board, decltype(dir), Rules::is_long_ranged_king, false, true>(from_sq);
                                 });
                 }
                 return result;
