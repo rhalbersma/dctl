@@ -7,11 +7,11 @@
 #define DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 
 #include <dctl/core/action/basic_action.hpp>     // action
-#include <dctl/core/model/container.hpp>
+#include <dctl/core/model/container.hpp>         // default_container
 #include <dctl/core/model/detail/builder.hpp>    // builder
 #include <dctl/core/model/detail/king_jumps.hpp> // king_jumps
 #include <dctl/core/model/detail/pawn_jumps.hpp> // pawn_jumps
-#include <dctl/core/rules/type_traits.hpp>
+#include <dctl/core/rules/type_traits.hpp>       // keep_duplicates_tag
 #include <dctl/core/state/color.hpp>             // color, color_
 #include <dctl/core/state/piece.hpp>             // pawn_, king_
 #include <dctl/util/type_traits.hpp>             // rules_t, board_t

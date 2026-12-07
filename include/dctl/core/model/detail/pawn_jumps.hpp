@@ -15,7 +15,7 @@
 #include <dctl/core/state/color.hpp>              // color, color_
 #include <dctl/core/state/piece.hpp>              // pawn_, king_
 #include <dctl/util/type_traits.hpp>              // action_t, board_t, rules_t, set_t
-#include <tabula/tuple.hpp>
+#include <tabula/tuple.hpp>                       // any_of, any_of_all, for_each, remove_if, transform
 #include <cassert>                                // assert
 #include <cstddef>                                // size_t
 
