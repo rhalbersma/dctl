@@ -11,7 +11,7 @@
 #include <dctl/core/model/detail/pattern.hpp>  // move_dest
 #include <dctl/core/model/detail/tables.hpp>   // board_scan_sq_dir, board_scan_dir_sq, scan
 #include <dctl/util/type_traits.hpp>           // set_t
-#include <tabula/tuple.hpp>                    // any_of, any_of_all, for_each
+#include <tabula/tuple.hpp>                    // any_of, any_of_all
 #include <array>                               // array
 #include <cassert>                             // assert
 #include <cstddef>                             // size_t
@@ -85,15 +85,10 @@ public:
 
         [[nodiscard]] static constexpr auto count(set_type const& kings, set_type const& empty) noexcept
         {
-                // Kings block one another, so each square a direction reaches is reached from one king only.
                 auto sum = 0UZ;
-                tabula::for_each(king_move_directions, [&](auto dir) {
-                        if constexpr (Rules::is_long_ranged_king) {
-                                sum += (mask_type::fill(dir, kings, empty) - kings).size();
-                        } else {
-                                sum += move_dest<Board, decltype(dir)>{}(kings, empty).size();
-                        }
-                });
+                for (auto const from_sq : kings) {
+                        sum += attacks(from_sq, empty).size();
+                }
                 return sum;
         }
 

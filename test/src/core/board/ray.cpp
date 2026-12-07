@@ -77,35 +77,6 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(RayScanIsShiftScan, T, BoardSequence)
         BOOST_CHECK((is_shift_scan<T, false, false, false>()));
 }
 
-// A fill through empty squares stops short of the first occupied square on the ray, and runs to its end without one.
-template<class Board>
-auto fills_up_to_the_blocker()
-{
-        using mask_type    = basic_mask<Board>;
-        using set_type     = set_t<mask_type>;
-        auto const squares = set_type{mask_type::squares};
-        auto result        = true;
-        tabula::for_each(all_directions, [&](auto dir) {
-                if constexpr (is_shiftable<Board, decltype(dir)>) {
-                        for (auto const sq : squares) {
-                                auto const ray  = mask_type::ray(dir.value, sq);
-                                auto const from = set_type{sq};
-                                result &= (mask_type::fill(dir, from, squares - from) - from) == ray;
-                                for (auto const blocker : ray) {
-                                        auto const beyond = mask_type::ray(dir.value, blocker) | set_type{blocker};
-                                        result &= (mask_type::fill(dir, from, squares - from - set_type{blocker}) - from) == ray - beyond;
-                                }
-                        }
-                }
-        });
-        return result;
-}
-
-BOOST_AUTO_TEST_CASE_TEMPLATE(FillStopsShortOfTheFirstBlocker, T, BoardSequence)
-{
-        BOOST_CHECK(fills_up_to_the_blocker<T>());
-}
-
 BOOST_AUTO_TEST_SUITE_END()
 
 } // namespace

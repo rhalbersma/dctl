@@ -15,7 +15,6 @@
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
-#include <algorithm>                               // max
 #include <array>                                   // array
 #include <cassert>                                 // assert
 #include <cstddef>                                 // size_t
@@ -140,16 +139,6 @@ private:
                 return table;
         }();
 
-        static constexpr auto longest_ray = [] -> int {
-                auto longest = 0UZ;
-                for (auto const& rays : ray_table) {
-                        for (auto const& ray : rays) {
-                                longest = std::max(longest, ray.size());
-                        }
-                }
-                return static_cast<int>(longest);
-        }();
-
 public:
         static constexpr auto ray(direction const d, std::size_t const sq) noexcept // Throws: Nothing.
                 -> set_type const&
@@ -172,19 +161,6 @@ public:
                 -> std::size_t
         {
                 return sq + static_cast<std::size_t>(distance * stride<D>);
-        }
-
-        // A set with every square its squares reach by repeated steps along a direction through open squares.
-        template<direction D>
-        [[nodiscard]] static constexpr auto fill(direction_c<D> dir, set_type from, set_type open) noexcept
-                -> set_type
-        {
-                // Kogge-Stone: each round doubles the distance covered, so k rounds reach 2^k - 1 squares along a ray.
-                for (auto distance = 1; distance <= longest_ray; distance *= 2) {
-                        from |= open & step(dir, from, distance);
-                        open &= step(dir, open, distance);
-                }
-                return from;
         }
 
         // The square of a non-empty set that a direction reaches first.
