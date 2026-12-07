@@ -52,7 +52,7 @@ inline constexpr auto dumm          = board{.region = tabula::rect(14, 14)};
 inline constexpr auto spantsiretti = board{.region = tabula::rect(10, 8)};
 
 // The rectangular boards of Ktar, whose a1 is a light square.
-[[nodiscard]] constexpr auto ktar(int width, int height) noexcept
+[[nodiscard]] constexpr auto ktar(int width, int height)
         -> board
 {
         return {.region = tabula::rect(width, height), .parity = 0};
