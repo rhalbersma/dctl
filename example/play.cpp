@@ -29,7 +29,7 @@ auto main() -> int
                 std::cout << fen << state;
                 // std::cout << "[" << p.reversible_actions() << "]\n";
 
-                auto actions = dctl::core::basic_model<dctl::core::drop_duplicates_tag, std::integral_constant<bool, false>>::generate(state);
+                auto actions = dctl::core::drop_duplicates_gen.generate(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                         return str_numeric(lhs) < str_numeric(rhs);
                 });

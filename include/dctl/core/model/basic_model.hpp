@@ -18,15 +18,13 @@
 
 namespace dctl::core {
 
-template<
-        class DuplicatesPolicy = drop_duplicates_tag,
-        class ReverseGenerator = std::false_type>
+template<class DuplicatesPolicy = drop_duplicates_tag>
 class basic_model
 {
         template<class Color>
         using jumps = detail::jumps<Color, DuplicatesPolicy>;
         template<class Color>
-        using moves = detail::moves<Color, ReverseGenerator>;
+        using moves = detail::moves<Color, std::false_type>;
 
         template<class Color>
         static constexpr auto assert_invariants(auto const& state [[maybe_unused]], auto const& actions [[maybe_unused]])

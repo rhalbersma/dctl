@@ -102,6 +102,15 @@ public:
                 assert_invariants();
         }
 
+        // Takes back a quiet move of the side not to move, whose piece returns to the action's destination.
+        constexpr auto retract(auto const& a) noexcept
+        {
+                assert(not a.is_jump() and a.with() == a.into());
+                m_position.make(not m_color, a);
+                pass_turn();
+                assert_invariants();
+        }
+
         [[nodiscard]] constexpr auto pieces(auto&&... args) const noexcept
                 requires (sizeof...(args) <= 2)
         {

@@ -17,6 +17,15 @@ template<class State>
         return nrv;
 }
 
+template<class State>
+[[nodiscard]] constexpr auto predecessor(State const& state, auto const& action) noexcept
+        -> State
+{
+        auto nrv(state);
+        nrv.retract(action);
+        return nrv;
+}
+
 } // namespace dctl::core
 
 #endif // DCTL_CORE_MODEL_RESULT_HPP
