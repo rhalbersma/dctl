@@ -6,7 +6,6 @@
 #include <core/board/sequence.hpp>           // BoardSequence
 #include <dctl/core/board/direction.hpp>     // direction, directions_c
 #include <dctl/core/board/mask.hpp>          // basic_mask
-#include <dctl/core/model/detail/stride.hpp> // advance, next
 #include <dctl/core/model/detail/tables.hpp> // scan
 #include <dctl/util/type_traits.hpp>         // set_t
 #include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
@@ -35,16 +34,16 @@ auto shift_scan(std::size_t from)
                 return Board::is_onboard(sq) and mask_type::squares.contains(sq);
         };
         auto const is_valid = [&](auto sq) {
-                return is_within(sq) and (IncludesEdge or is_within(next<Board, Direction>{}(sq)));
+                return is_within(sq) and (IncludesEdge or is_within(mask_type::step(Direction{}, sq)));
         };
         if constexpr (not IncludesFrom) {
-                advance<Board, Direction>{}(from);
+                from = mask_type::step(Direction{}, from);
         }
         set_t<mask_type> targets;
         if constexpr (IsLongRanged) {
                 while (is_valid(from)) {
                         targets.insert(from);
-                        advance<Board, Direction>{}(from);
+                        from = mask_type::step(Direction{}, from);
                 }
         } else if (is_valid(from)) {
                 targets.insert(from);
@@ -76,6 +75,35 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(RayScanIsShiftScan, T, BoardSequence)
         BOOST_CHECK((is_shift_scan<T, true, true, true>()));
         BOOST_CHECK((is_shift_scan<T, false, false, true>()));
         BOOST_CHECK((is_shift_scan<T, false, false, false>()));
+}
+
+// A fill through empty squares stops short of the first occupied square on the ray, and runs to its end without one.
+template<class Board>
+auto fills_up_to_the_blocker()
+{
+        using mask_type    = basic_mask<Board>;
+        using set_type     = set_t<mask_type>;
+        auto const squares = set_type{mask_type::squares};
+        auto result        = true;
+        tabula::for_each(all_directions, [&](auto dir) {
+                if constexpr (is_shiftable<Board, decltype(dir)>) {
+                        for (auto const sq : squares) {
+                                auto const ray  = mask_type::ray(dir.value, sq);
+                                auto const from = set_type{sq};
+                                result &= (mask_type::fill(dir, from, squares - from) - from) == ray;
+                                for (auto const blocker : ray) {
+                                        auto const beyond = mask_type::ray(dir.value, blocker) | set_type{blocker};
+                                        result &= (mask_type::fill(dir, from, squares - from - set_type{blocker}) - from) == ray - beyond;
+                                }
+                        }
+                }
+        });
+        return result;
+}
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(FillStopsShortOfTheFirstBlocker, T, BoardSequence)
+{
+        BOOST_CHECK(fills_up_to_the_blocker<T>());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

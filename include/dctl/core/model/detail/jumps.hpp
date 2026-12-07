@@ -6,19 +6,19 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 
-#include <dctl/core/action/basic_action.hpp> // action
+#include <dctl/core/action/basic_action.hpp>     // action
 #include <dctl/core/model/container.hpp>
 #include <dctl/core/model/detail/builder.hpp>    // builder
 #include <dctl/core/model/detail/king_jumps.hpp> // king_jumps
 #include <dctl/core/model/detail/pawn_jumps.hpp> // pawn_jumps
 #include <dctl/core/rules/type_traits.hpp>
-#include <dctl/core/state/color.hpp> // color, color_
-#include <dctl/core/state/piece.hpp> // pawn_, king_
-#include <dctl/util/type_traits.hpp> // rules_t, board_t
-#include <cassert>                   // assert
-#include <concepts>                  // same_as
-#include <cstddef>                   // size_t
-#include <type_traits>               // conditional_t
+#include <dctl/core/state/color.hpp>             // color, color_
+#include <dctl/core/state/piece.hpp>             // pawn_, king_
+#include <dctl/util/type_traits.hpp>             // rules_t, board_t
+#include <cassert>                               // assert
+#include <concepts>                              // same_as
+#include <cstddef>                               // size_t
+#include <type_traits>                           // conditional_t
 
 namespace dctl::core::detail {
 

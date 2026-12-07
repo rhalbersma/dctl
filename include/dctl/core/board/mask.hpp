@@ -6,14 +6,16 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
-#include <dctl/core/board/direction.hpp>           // direction
+#include <dctl/core/board/direction.hpp>           // direction, direction_c
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
 #include <tabula/board.hpp>                        // board
 #include <tabula/ray.hpp>                          // rays
+#include <xstd/bits/bit/shl.hpp>                   // shl
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
+#include <algorithm>                               // max
 #include <array>                                   // array
 #include <cassert>                                 // assert
 #include <cstddef>                                 // size_t
@@ -26,6 +28,9 @@ template<class Board>
 class basic_mask
 {
         static constexpr auto num_directions = 8UZ;
+
+        template<direction D>
+        static constexpr auto stride = Board::strides[std::to_underlying(D)];
 
 public:
         // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
@@ -135,12 +140,77 @@ private:
                 return table;
         }();
 
+        static constexpr auto longest_ray = [] -> int {
+                auto longest = 0UZ;
+                for (auto const& rays : ray_table) {
+                        for (auto const& ray : rays) {
+                                longest = std::max(longest, ray.size());
+                        }
+                }
+                return static_cast<int>(longest);
+        }();
+
 public:
         static constexpr auto ray(direction const d, std::size_t const sq) noexcept // Throws: Nothing.
                 -> set_type const&
         {
                 assert(Board::is_onboard(sq));
                 return ray_table[std::to_underlying(d)][sq];
+        }
+
+        // A set's squares moved a number of steps along a direction, or back along it where the number is negative.
+        template<direction D>
+        [[nodiscard]] static constexpr auto step(direction_c<D> /* dir */, set_type const& s, int const distance = 1) noexcept
+                -> set_type
+        {
+                return xstd::shl(s, distance * stride<D>);
+        }
+
+        // A step below bit 0 wraps around to a value that is_onboard turns away.
+        template<direction D>
+        [[nodiscard]] static constexpr auto step(direction_c<D> /* dir */, std::size_t const sq, int const distance = 1) noexcept
+                -> std::size_t
+        {
+                return sq + static_cast<std::size_t>(distance * stride<D>);
+        }
+
+        // A set with every square its squares reach by repeated steps along a direction through open squares.
+        template<direction D>
+        [[nodiscard]] static constexpr auto fill(direction_c<D> dir, set_type from, set_type open) noexcept
+                -> set_type
+        {
+                // Kogge-Stone: each round doubles the distance covered, so k rounds reach 2^k - 1 squares along a ray.
+                for (auto distance = 1; distance <= longest_ray; distance *= 2) {
+                        from |= open & step(dir, from, distance);
+                        open &= step(dir, open, distance);
+                }
+                return from;
+        }
+
+        // The square of a non-empty set that a direction reaches first.
+        template<direction D>
+        [[nodiscard]] static constexpr auto nearest(direction_c<D> /* dir */, set_type const& s) noexcept
+                -> std::size_t
+        {
+                assert(not s.empty());
+                if constexpr (stride<D> > 0) {
+                        return s.front();
+                } else {
+                        return s.back();
+                }
+        }
+
+        // The square of a non-empty set that a direction reaches last.
+        template<direction D>
+        [[nodiscard]] static constexpr auto farthest(direction_c<D> /* dir */, set_type const& s) noexcept
+                -> std::size_t
+        {
+                assert(not s.empty());
+                if constexpr (stride<D> > 0) {
+                        return s.back();
+                } else {
+                        return s.front();
+                }
         }
 
         static constexpr auto initial(color const c, int const separation) // Throws: Nothing.

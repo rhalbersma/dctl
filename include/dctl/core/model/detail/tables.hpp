@@ -8,7 +8,6 @@
 
 #include <dctl/core/board/mask.hpp>            // basic_mask
 #include <dctl/core/model/detail/index_of.hpp> // index_of
-#include <dctl/core/model/detail/stride.hpp>   // find_first, advance, next
 #include <dctl/util/type_traits.hpp>           // set_t
 #include <tabula/tuple.hpp>                    // transform_to_array
 #include <array>                               // array
@@ -29,11 +28,11 @@ template<class Board, class Direction, bool IsLongRanged, bool IncludesFrom, boo
         auto targets = basic_mask<Board>::ray(Direction::value, from);
         if constexpr (not IncludesEdge) {
                 if (not targets.empty()) {
-                        targets.erase(find_last<Board, Direction>(targets));
+                        targets.erase(basic_mask<Board>::farthest(Direction{}, targets));
                 }
         }
         if constexpr (not IsLongRanged) {
-                targets = targets.empty() ? set_type{} : set_type{find_first<Board, Direction>(targets)};
+                targets = targets.empty() ? set_type{} : set_type{basic_mask<Board>::nearest(Direction{}, targets)};
         }
         if constexpr (IncludesFrom) {
                 targets.insert(from);
@@ -128,7 +127,7 @@ constexpr auto king_slide(std::size_t sq, Set const& empty) noexcept
         if constexpr (Rules::is_long_ranged_king) {
                 auto targets = king_slide<Rules, Board, Direction>(sq);
                 if (auto const blockers = targets - empty; not blockers.empty()) {
-                        targets ^= blocker_and_beyond<Rules, Board, Direction>(find_first<Board, Direction>(blockers));
+                        targets ^= blocker_and_beyond<Rules, Board, Direction>(basic_mask<Board>::nearest(Direction{}, blockers));
                 }
                 return targets;
         } else {

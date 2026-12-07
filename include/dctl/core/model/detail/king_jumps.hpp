@@ -11,15 +11,14 @@
 #include <dctl/core/model/detail/orientation.hpp> // is_up, oriented
 #include <dctl/core/model/detail/pattern.hpp>     // jump_from, jump_targets
 #include <dctl/core/model/detail/raii.hpp>        // capture, lift, set_king_jump
-#include <dctl/core/model/detail/stride.hpp>      // advance, next, prev
 #include <dctl/core/model/detail/tables.hpp>      // king_jumps, king_moves
 #include <dctl/core/state/color.hpp>              // color, color_
 #include <dctl/core/state/piece.hpp>              // king_
 #include <dctl/util/type_traits.hpp>              // action_t, board_t, rules_t, set_t
 #include <tabula/tuple.hpp>
-#include <algorithm> // any_of
-#include <cassert>   // assert
-#include <cstddef>   // size_t
+#include <algorithm>                              // any_of
+#include <cassert>                                // assert
+#include <cstddef>                                // size_t
 
 namespace dctl::core::detail {
 
@@ -47,7 +46,7 @@ public:
                                         if (blockers.empty()) {
                                                 return false;
                                         }
-                                        auto const first = find_first<board_type, direction_t>(blockers);
+                                        auto const first = basic_mask<board_type>::nearest(direction_t{}, blockers);
                                         return jump_targets<board_type, direction_t>{}(targets, empty).contains(first);
                                 } else {
                                         return jump_from<board_type, direction_t>{}(targets, empty).contains(from_sq);
@@ -69,16 +68,16 @@ public:
                                         if (blockers.empty()) {
                                                 return;
                                         }
-                                        auto const first = find_first<board_type, direction_t>(blockers);
+                                        auto const first = basic_mask<board_type>::nearest(direction_t{}, blockers);
                                         if (not jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) {
                                                 return;
                                         }
-                                        capture<direction_t>(next<board_type, direction_t>{}(first), builder);
+                                        capture<direction_t>(basic_mask<board_type>::step(direction_t{}, first), builder);
                                 } else {
                                         if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(from_sq)) {
                                                 return;
                                         }
-                                        capture<direction_t>(next<board_type, direction_t, 2>{}(from_sq), builder);
+                                        capture<direction_t>(basic_mask<board_type>::step(direction_t{}, from_sq, 2), builder);
                                 }
                         });
                 }
@@ -108,11 +107,11 @@ private:
         static constexpr auto capture(std::size_t sq, auto& builder)
                 -> void
         {
-                raii::capture const guard{prev<board_type, Direction>{}(sq), builder};
-                auto const n [[maybe_unused]] = king_slide<rules_type, board_type, Direction>(prev<board_type, Direction>{}(sq), builder.pieces(empty_c)).size();
+                raii::capture const guard{basic_mask<board_type>::step(Direction{}, sq, -1), builder};
+                auto const n [[maybe_unused]] = king_slide<rules_type, board_type, Direction>(basic_mask<board_type>::step(Direction{}, sq, -1), builder.pieces(empty_c)).size();
                 if (not next_target<Direction>(sq, n, builder)) {
                         if constexpr (rules_type::is_long_ranged_king and not rules_type::is_land_behind_piece and rules_type::is_halt_behind_king) {
-                                if (builder.is_last_jumped_king(prev<board_type, Direction>{}(sq))) {
+                                if (builder.is_last_jumped_king(basic_mask<board_type>::step(Direction{}, sq, -1))) {
                                         return builder.finalize(sq);
                                 }
                                 return add_sliding_jumps<Direction>(sq, n, builder);
@@ -131,7 +130,7 @@ private:
         {
                 do {
                         builder.finalize(sq);
-                        advance<board_type, Direction>{}(sq);
+                        sq = basic_mask<board_type>::step(Direction{}, sq);
                 } while (--n);
         }
 
@@ -151,7 +150,7 @@ private:
                 } else {
                         auto found_next = scan(king_scan_directions, sq, builder);
                         while (--n) {
-                                advance<board_type, Direction>{}(sq);
+                                sq = basic_mask<board_type>::step(Direction{}, sq);
                                 found_next |= scan(king_turn_directions, sq, builder);
                         }
                         return found_next;
@@ -169,16 +168,16 @@ private:
                                 if (blockers.empty()) {
                                         return false;
                                 }
-                                auto const first = find_first<board_type, direction_t>(blockers);
+                                auto const first = basic_mask<board_type>::nearest(direction_t{}, blockers);
                                 if (not jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) {
                                         return false;
                                 }
-                                capture<direction_t>(next<board_type, direction_t>{}(first), builder);
+                                capture<direction_t>(basic_mask<board_type>::step(direction_t{}, first), builder);
                         } else {
                                 if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) {
                                         return false;
                                 }
-                                capture<direction_t>(next<board_type, direction_t, 2>{}(sq), builder);
+                                capture<direction_t>(basic_mask<board_type>::step(direction_t{}, sq, 2), builder);
                         }
                         return true;
                 });

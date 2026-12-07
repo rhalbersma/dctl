@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_PATTERN_HPP
 #define DCTL_CORE_MODEL_DETAIL_PATTERN_HPP
 
-#include <dctl/core/model/detail/stride.hpp> // next, prev
+#include <dctl/core/board/mask.hpp> // basic_mask
 
 namespace dctl::core {
 
@@ -16,7 +16,7 @@ struct move_dest
         template<class Set>
         [[nodiscard]] constexpr auto operator()(Set const& from, Set const& dest) const noexcept
         {
-                return next<Board, Direction>{}(from)&dest;
+                return basic_mask<Board>::step(Direction{}, from) & dest;
         }
 };
 
@@ -26,13 +26,13 @@ struct jump_from
         template<class Set>
         [[nodiscard]] constexpr auto operator()(Set const& from, Set const& targets, Set const& dest) const noexcept
         {
-                return from & prev<Board, Direction>{}(targets)&prev<Board, Direction, 2>{}(dest);
+                return from & basic_mask<Board>::step(Direction{}, targets, -1) & basic_mask<Board>::step(Direction{}, dest, -2);
         }
 
         template<class Set>
         [[nodiscard]] constexpr auto operator()(Set const& targets, Set const& dest) const noexcept
         {
-                return prev<Board, Direction>{}(targets)&prev<Board, Direction, 2>{}(dest);
+                return basic_mask<Board>::step(Direction{}, targets, -1) & basic_mask<Board>::step(Direction{}, dest, -2);
         }
 };
 
@@ -42,13 +42,13 @@ struct jump_targets
         template<class Set>
         [[nodiscard]] constexpr auto operator()(Set const& from, Set const& targets, Set const& dest) const noexcept
         {
-                return next<Board, Direction>{}(from)&targets & prev<Board, Direction>{}(dest);
+                return basic_mask<Board>::step(Direction{}, from) & targets & basic_mask<Board>::step(Direction{}, dest, -1);
         }
 
         template<class Set>
         [[nodiscard]] constexpr auto operator()(Set const& targets, Set const& dest) const noexcept
         {
-                return targets & prev<Board, Direction>{}(dest);
+                return targets & basic_mask<Board>::step(Direction{}, dest, -1);
         }
 };
 
