@@ -15,7 +15,7 @@
 #include <dctl/core/state/color.hpp>              // color, color_
 #include <dctl/core/state/piece.hpp>              // king_
 #include <dctl/util/type_traits.hpp>              // action_t, board_t, rules_t, set_t
-#include <tabula/tuple.hpp>
+#include <tabula/tuple.hpp>                       // any_of, any_of_all, bool_c, for_each, remove_if
 #include <algorithm>                              // any_of
 #include <cassert>                                // assert
 #include <cstddef>                                // size_t
@@ -149,7 +149,7 @@ private:
                 } else if constexpr (not rules_type::is_long_ranged_king or rules_type::is_land_behind_piece) {
                         return scan(king_scan_directions, sq, builder);
                 } else {
-                        auto found_next = scan(king_scan_directions, sq, builder);
+                        auto found_next  = scan(king_scan_directions, sq, builder);
                         auto const empty = builder.pieces(empty_c);
                         for (sq = basic_mask<board_type>::step(Direction{}, sq); empty.contains(sq); sq = basic_mask<board_type>::step(Direction{}, sq)) {
                                 found_next |= scan(king_turn_directions, sq, builder);

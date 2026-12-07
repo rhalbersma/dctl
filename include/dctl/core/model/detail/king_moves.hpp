@@ -6,16 +6,14 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_KING_MOVES_HPP
 #define DCTL_CORE_MODEL_DETAIL_KING_MOVES_HPP
 
-#include <dctl/core/board/mask.hpp>            // basic_mask
-#include <dctl/core/model/detail/index_of.hpp> // index_of
-#include <dctl/core/model/detail/pattern.hpp>  // move_dest
-#include <dctl/core/model/detail/tables.hpp>   // board_scan_sq_dir, board_scan_dir_sq, scan
-#include <dctl/util/type_traits.hpp>           // set_t
-#include <tabula/tuple.hpp>                    // any_of, any_of_all
-#include <array>                               // array
-#include <cassert>                             // assert
-#include <cstddef>                             // size_t
-#include <type_traits>                         // decay_t
+#include <dctl/core/board/mask.hpp>           // basic_mask
+#include <dctl/core/model/detail/pattern.hpp> // move_dest
+#include <dctl/core/model/detail/tables.hpp>  // scan
+#include <dctl/util/type_traits.hpp>          // set_t
+#include <tabula/tuple.hpp>                   // any_of, any_of_all
+#include <array>                              // array
+#include <cassert>                            // assert
+#include <cstddef>                            // size_t
 
 namespace dctl::core::detail {
 
@@ -26,25 +24,6 @@ class king_moves
         using set_type  = set_t<mask_type>;
 
         static constexpr auto king_move_directions = Rules::king_move_directions;
-
-        using king_move_directions_t   = std::decay_t<decltype(king_move_directions)>;
-        using basic_king_move_scan     = board_scan_sq_dir<Board, king_move_directions_t, Rules::is_long_ranged_king, false, true>;
-        using basic_blocker_and_beyond = board_scan_dir_sq<Board, king_move_directions_t, true, true, true>;
-
-        template<class Direction>
-        [[nodiscard]] static constexpr auto king_move_scan(std::size_t from_sq) noexcept
-        {
-                assert(Board::is_onboard(from_sq));
-                return basic_king_move_scan{}(from_sq, index_of<Direction>(king_move_directions));
-        }
-
-        template<class Direction>
-        [[nodiscard]] static constexpr auto blocker_and_beyond(std::size_t from_sq) noexcept
-                requires Rules::is_long_ranged_king
-        {
-                assert(Board::is_onboard(from_sq));
-                return basic_blocker_and_beyond{}(from_sq, index_of<Direction>(king_move_directions));
-        }
 
         static constexpr auto attacks_table = [] -> std::array<set_type, Board::bits()> {
                 std::array<set_type, Board::bits()> result{};
@@ -63,12 +42,14 @@ class king_moves
         {
                 assert(Board::is_onboard(from_sq));
                 if constexpr (Rules::is_long_ranged_king) {
-                        return attacks_table[from_sq] ^
-                               tabula::any_of_all(king_move_directions, [&](auto dir) {
-                                       using direction_t   = decltype(dir);
-                                       auto const blockers = king_move_scan<direction_t>(from_sq) - empty;
-                                       return blockers.empty() ? blockers : blocker_and_beyond<direction_t>(basic_mask<Board>::nearest(direction_t{}, blockers));
-                               });
+                        // Each ray cut beyond its blocker keeps the blocker, which the mask of empty squares removes.
+                        return (attacks_table[from_sq] ^
+                                tabula::any_of_all(king_move_directions, [&](auto dir) {
+                                        using direction_t   = decltype(dir);
+                                        auto const blockers = mask_type::ray(direction_t::value, from_sq) - empty;
+                                        return blockers.empty() ? blockers : mask_type::ray(direction_t::value, mask_type::nearest(direction_t{}, blockers));
+                                })) &
+                               empty;
                 } else {
                         return attacks_table[from_sq] & empty;
                 }
