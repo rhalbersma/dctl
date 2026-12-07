@@ -108,16 +108,15 @@ private:
                 -> void
         {
                 raii::capture const guard{basic_mask<board_type>::step(Direction{}, sq, -1), builder};
-                auto const n [[maybe_unused]] = king_slide<rules_type, board_type, Direction>(basic_mask<board_type>::step(Direction{}, sq, -1), builder.pieces(empty_c)).size();
-                if (not next_target<Direction>(sq, n, builder)) {
+                if (not next_target<Direction>(sq, builder)) {
                         if constexpr (rules_type::is_long_ranged_king and not rules_type::is_land_behind_piece and rules_type::is_halt_behind_king) {
                                 if (builder.is_last_jumped_king(basic_mask<board_type>::step(Direction{}, sq, -1))) {
                                         return builder.finalize(sq);
                                 }
-                                return add_sliding_jumps<Direction>(sq, n, builder);
+                                return add_sliding_jumps<Direction>(sq, builder);
                         }
                         if constexpr (rules_type::is_long_ranged_king and not rules_type::is_land_behind_piece and not rules_type::is_halt_behind_king) {
-                                return add_sliding_jumps<Direction>(sq, n, builder);
+                                return add_sliding_jumps<Direction>(sq, builder);
                         }
                         if constexpr (not rules_type::is_long_ranged_king or rules_type::is_land_behind_piece) {
                                 return builder.finalize(sq);
@@ -126,16 +125,18 @@ private:
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, std::size_t n, auto& builder)
+        [[nodiscard]] static constexpr auto add_sliding_jumps(std::size_t sq, auto& builder)
         {
+                // The landing ray ends at the first square that holds a piece or lies off the board.
+                auto const empty = builder.pieces(empty_c);
                 do {
                         builder.finalize(sq);
                         sq = basic_mask<board_type>::step(Direction{}, sq);
-                } while (--n);
+                } while (empty.contains(sq));
         }
 
         template<class Direction>
-        [[nodiscard]] static constexpr auto next_target(std::size_t sq, std::size_t n [[maybe_unused]], auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target(std::size_t sq, auto& builder) noexcept
         {
                 constexpr auto king_scan_directions [[maybe_unused]] = tabula::remove_if(king_jump_directions, [](auto dir) {
                         return dir == direction_c<reverse(Direction::value)>{};
@@ -149,8 +150,8 @@ private:
                         return scan(king_scan_directions, sq, builder);
                 } else {
                         auto found_next = scan(king_scan_directions, sq, builder);
-                        while (--n) {
-                                sq = basic_mask<board_type>::step(Direction{}, sq);
+                        auto const empty = builder.pieces(empty_c);
+                        for (sq = basic_mask<board_type>::step(Direction{}, sq); empty.contains(sq); sq = basic_mask<board_type>::step(Direction{}, sq)) {
                                 found_next |= scan(king_turn_directions, sq, builder);
                         }
                         return found_next;
