@@ -33,7 +33,7 @@ template<bool IsBulk>
 
         auto const actions = model.generate(state);
         return std::accumulate(actions.cbegin(), actions.cend(), 0UZ, [&](auto sum, auto const& action) {
-                return sum + depth_limited_count<IsBulk>(result(state, action), depth - 1, model);
+                return sum + depth_limited_count<IsBulk>(successor(state, action), depth - 1, model);
         });
 }
 
@@ -115,7 +115,7 @@ auto divide(auto const& state, int depth, auto const& model)
         stopwatch.start_stop();
         for (auto index = 1UZ; auto const& action : actions) {
                 print_move(index++, action);
-                auto const sub_count = depth_limited_count<true>(result(state, action), depth - 1, model);
+                auto const sub_count = depth_limited_count<true>(successor(state, action), depth - 1, model);
                 leaf_nodes += sub_count;
                 stopwatch.split_reset();
                 report(depth - 1, sub_count, stopwatch);

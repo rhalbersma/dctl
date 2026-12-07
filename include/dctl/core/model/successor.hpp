@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef DCTL_CORE_MODEL_RESULT_HPP
-#define DCTL_CORE_MODEL_RESULT_HPP
+#ifndef DCTL_CORE_MODEL_SUCCESSOR_HPP
+#define DCTL_CORE_MODEL_SUCCESSOR_HPP
 
 namespace dctl::core {
 
 template<class State>
-[[nodiscard]] constexpr auto result(State const& state, auto const& action) noexcept
+[[nodiscard]] constexpr auto successor(State const& state, auto const& action) noexcept
         -> State
 {
         auto nrv(state);
@@ -28,4 +28,4 @@ template<class State>
 
 } // namespace dctl::core
 
-#endif // DCTL_CORE_MODEL_RESULT_HPP
+#endif // DCTL_CORE_MODEL_SUCCESSOR_HPP

@@ -130,7 +130,7 @@ target_sources(
         include/dctl/core/model/detail/pawn_moves.hpp
         include/dctl/core/model/detail/raii.hpp
         include/dctl/core/model/detail/tables.hpp
-        include/dctl/core/model/result.hpp
+        include/dctl/core/model/successor.hpp
         include/dctl/core/rules.hpp
         include/dctl/core/rules/basic_rules.hpp
         include/dctl/core/rules/checkers.hpp

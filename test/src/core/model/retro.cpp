@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <core/variants.hpp>          // test_variants
-#include <dctl/core/model.hpp>        // keep_duplicates_gen, predecessor, result, retro_gen
+#include <dctl/core/model.hpp>        // keep_duplicates_gen, predecessor, retro_gen, successor
 #include <dctl/core/state.hpp>        // basic_state
 #include <dctl/core/ui/pdn/state.hpp> // read
 #include <dctl/core/variant.hpp>      // variants
@@ -22,28 +22,28 @@ auto check_retractions(auto const& state, int depth, std::size_t& num_checked)
         -> void
 {
         for (auto const& action : keep_duplicates_gen.generate(state)) {
-                auto const successor = result(state, action);
+                auto const after = successor(state, action);
                 if (not action.is_jump() and not action.is_promotion()) {
-                        auto const retractions = retro_gen.generate(successor);
-                        BOOST_CHECK_EQUAL(retractions.size(), retro_gen.count(successor));
-                        BOOST_CHECK(retro_gen.detect(successor));
+                        auto const retractions = retro_gen.generate(after);
+                        BOOST_CHECK_EQUAL(retractions.size(), retro_gen.count(after));
+                        BOOST_CHECK(retro_gen.detect(after));
                         BOOST_CHECK(std::ranges::any_of(retractions, [&](auto const& retraction) {
-                                return predecessor(successor, retraction) == state;
+                                return predecessor(after, retraction) == state;
                         }));
                         for (auto const& retraction : retractions) {
-                                auto const before = predecessor(successor, retraction);
+                                auto const before = predecessor(after, retraction);
                                 auto const moves  = keep_duplicates_gen.generate(before);
                                 if (moves.empty() or moves.front().is_jump()) {
                                         continue;
                                 }
                                 BOOST_CHECK(std::ranges::any_of(moves, [&](auto const& move) {
-                                        return result(before, move) == successor;
+                                        return successor(before, move) == after;
                                 }));
                         }
                         ++num_checked;
                 }
                 if (depth > 1) {
-                        check_retractions(successor, depth - 1, num_checked);
+                        check_retractions(after, depth - 1, num_checked);
                 }
         }
 }

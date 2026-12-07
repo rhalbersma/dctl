@@ -89,6 +89,6 @@ auto main() -> int
                 }
 
                 auto const a = actions[static_cast<std::size_t>(choice)];
-                game.push(result(state, a));
+                game.push(successor(state, a));
         }
 }
