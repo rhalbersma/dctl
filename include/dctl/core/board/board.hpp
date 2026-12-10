@@ -15,7 +15,7 @@
 
 namespace dctl::core {
 
-// A draughts board: its playable squares, numbered from the top left, and the columns of padding the move generator needs.
+// A draughts board: its playable squares, numbered from the top left, and the padding the move generator needs.
 struct board
 {
         tabula::region region;
