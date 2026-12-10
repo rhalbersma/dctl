@@ -9,7 +9,6 @@
 #include <dctl/core/board/direction.hpp>           // direction, direction_c
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
-#include <tabula/board.hpp>                        // board
 #include <tabula/ray.hpp>                          // rays
 #include <xstd/bits/bit/shl.hpp>                   // shl
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // bit_fixed_set
@@ -131,8 +130,8 @@ private:
                 ray_table_type table;
                 for (auto const dir : std::views::iota(0UZ, num_directions)) {
                         for (auto const sq : std::views::iota(0UZ, Board::bits())) {
-                                for (auto const embedded : tabula::rays<tabula::board(Board::spec)>[dir][sq + static_cast<std::size_t>(Board::first_embedded)]) {
-                                        table[dir][sq].insert(static_cast<std::size_t>(embedded - Board::first_embedded));
+                                for (auto const embedded : tabula::rays<Board::embedding>[dir][sq + Board::first_embedded]) {
+                                        table[dir][sq].insert(embedded - Board::first_embedded);
                                 }
                         }
                 }

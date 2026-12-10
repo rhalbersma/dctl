@@ -49,7 +49,7 @@ if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 0d11e0790afb6a7a53aa81c4d0f8a551362490d3 # main
+        GIT_TAG 0c629aed8d83e315e21a0a5171ade4cb641818d9 # main
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
@@ -60,7 +60,7 @@ if(NOT tabula_FOUND)
     FetchContent_Declare(
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG f5f22b077e4a1358d24a482f864fb0812912af91 # main
+        GIT_TAG c6c036c0acc5be0a4711d9028df9949483b9b653 # main
         SYSTEM
     )
     FetchContent_MakeAvailable(tabula)

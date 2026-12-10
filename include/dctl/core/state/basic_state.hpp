@@ -38,7 +38,7 @@ class basic_state
         using Board = basic_board<V.board>;
 
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
-        static_assert(not Rules::is_orthogonal_jumps or Board::padded_width - Board::embedding::grid.width >= 2);
+        static_assert(not Rules::is_orthogonal_jumps or Board::padding_width >= 2);
 
 public:
         static constexpr auto const& spec = V;

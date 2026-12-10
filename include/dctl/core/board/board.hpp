@@ -6,28 +6,28 @@
 #ifndef DCTL_CORE_BOARD_BOARD_HPP
 #define DCTL_CORE_BOARD_BOARD_HPP
 
-#include <tabula/board.hpp>    // board
-#include <tabula/dihedral.hpp> // dihedral
-#include <tabula/padding.hpp>  // padding, pad_right
-#include <tabula/region.hpp>   // rect, region
+#include <tabula/board.hpp>         // board
+#include <tabula/labels/labels.hpp> // labels
+#include <tabula/origin.hpp>        // origin
+#include <tabula/padded.hpp>        // padded
+#include <tabula/played.hpp>        // played
+#include <tabula/region.hpp>        // rect, region
 
 namespace dctl::core {
 
-// A draughts board: its playable squares, the colour of a1, and the columns of padding the move generator needs.
+// A draughts board: its playable squares, numbered from the top left, and the columns of padding the move generator needs.
 struct board
 {
         tabula::region region;
-        int parity              = 1;
-        tabula::padding padding = tabula::pad_right(1);
+        tabula::played played = tabula::played::even;
+        tabula::origin origin = tabula::origin::top_left;
+        tabula::labels labels = tabula::labels::numeric;
+        tabula::padded padded = {.right = 1};
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
-
-        // Squares are numbered from the top left, as the player with the white pieces sees the board.
-        [[nodiscard]] explicit constexpr operator tabula::board() const noexcept
-        {
-                return {.region = region, .parity = parity, .padding = padding, .origin = tabula::dihedral::mirror_vertical};
-        }
 };
+
+static_assert(tabula::board<board>);
 
 namespace boards {
 
@@ -39,14 +39,14 @@ inline constexpr auto czech    = checkers;
 inline constexpr auto russian  = checkers;
 inline constexpr auto thai     = checkers;
 
-inline constexpr auto latin   = board{.region = tabula::rect(8, 8), .parity = 0};
+inline constexpr auto latin   = board{.region = tabula::rect(8, 8), .played = tabula::played::odd};
 inline constexpr auto italian = latin;
 inline constexpr auto spanish = latin;
 
 inline constexpr auto international = board{.region = tabula::rect(10, 10)};
-inline constexpr auto frisian       = board{.region = tabula::rect(10, 10), .padding = tabula::pad_right(2)};
+inline constexpr auto frisian       = board{.region = tabula::rect(10, 10), .padded = {.right = 3}};
 inline constexpr auto canadian      = board{.region = tabula::rect(12, 12)};
-inline constexpr auto sri_lankan    = board{.region = tabula::rect(12, 12), .parity = 0};
+inline constexpr auto sri_lankan    = board{.region = tabula::rect(12, 12), .played = tabula::played::odd};
 inline constexpr auto dumm          = board{.region = tabula::rect(14, 14)};
 
 inline constexpr auto spantsiretti = board{.region = tabula::rect(10, 8)};
@@ -55,7 +55,7 @@ inline constexpr auto spantsiretti = board{.region = tabula::rect(10, 8)};
 [[nodiscard]] constexpr auto ktar(int width, int height)
         -> board
 {
-        return {.region = tabula::rect(width, height), .parity = 0};
+        return {.region = tabula::rect(width, height), .played = tabula::played::odd};
 }
 
 } // namespace boards

@@ -30,5 +30,5 @@ jobs:
       dependency_repos: |
         https://github.com/rhalbersma/xstd-ints.git 1775b4417e90d55f9aca97c67aaec2fff37193bf
         https://github.com/rhalbersma/xstd-misc.git 02a2477a7fd09b44b3db8eff5e45b73eea084d9d
-        https://github.com/rhalbersma/xstd-bits.git 0d11e0790afb6a7a53aa81c4d0f8a551362490d3
-        https://github.com/rhalbersma/tabula.git 7ed242e0ea83a444e06678cc078fb79dcc78260b
+        https://github.com/rhalbersma/xstd-bits.git 0c629aed8d83e315e21a0a5171ade4cb641818d9
+        https://github.com/rhalbersma/tabula.git c6c036c0acc5be0a4711d9028df9949483b9b653
