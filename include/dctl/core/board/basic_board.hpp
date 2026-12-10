@@ -49,8 +49,8 @@ public:
                 return B.played == tabula::played::even;
         }
 
-        // The columns of padding beside the board, which an orthogonal jump needs two of.
-        static constexpr auto padding_width = embedding.width() - width;
+        // The places of padding beside each embedded row, whichever way it runs; an orthogonal jump needs two.
+        static constexpr auto padding_width = B.padded.left + B.padded.right;
 
         // The index step along each compass point, numbered as the compass is.
         static constexpr auto strides = [] -> std::array<std::ptrdiff_t, tabula::compass_points> {
