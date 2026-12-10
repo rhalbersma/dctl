@@ -27,13 +27,13 @@
 namespace dctl::core {
 namespace block_adl {
 
-// A board embedded with its padding, with the tables that relate the embedding's bits to square numbers.
+// A board embedded in its narrowest orientation, with tables between the embedding's bits and square numbers.
 template<board B>
 class basic_board
 {
 public:
         static constexpr auto spec      = B;
-        static constexpr auto embedding = tabula::embedding(B, B.padded);
+        static constexpr auto embedding = tabula::least(B, B.padded);
 
         using type        = basic_board;
         using square_type = tabula::square;
