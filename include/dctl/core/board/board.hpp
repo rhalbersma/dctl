@@ -22,7 +22,8 @@ struct board
         tabula::played played = tabula::played::even;
         tabula::origin origin = tabula::origin::top_left;
         tabula::labels labels = tabula::labels::numeric;
-        tabula::padded padded = {.right = 1};
+        // The fewest columns that leave a chequer's padded width odd.
+        tabula::padded padded = {.right = region.bounding_rect().width() % 2 == 0 ? 1 : 2};
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
