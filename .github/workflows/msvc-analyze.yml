@@ -22,4 +22,4 @@ on:
 jobs:
   # MSVC's /analyze, in the role clang-tidy.yml fills for Clang, on the same ladder msvc.yml runs.
   msvc_analyze:
-    uses: rhalbersma/cpp-ci/.github/workflows/msvc-analyze.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    uses: rhalbersma/cpp-ci/.github/workflows/msvc-analyze.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0

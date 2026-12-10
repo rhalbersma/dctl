@@ -22,7 +22,7 @@ on:
 jobs:
   # The perft suites check the move generator against published counts, and run for minutes each only in Release.
   perft:
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
     with:
       tiers: stable
       build_types: Release

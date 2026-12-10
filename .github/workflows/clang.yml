@@ -25,4 +25,4 @@ jobs:
   # No inputs: this library builds on every rung of the ladder, which is what
   # the shared workflow defaults to.
   clang:
-    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
