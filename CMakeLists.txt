@@ -117,6 +117,7 @@ target_sources(
         include/dctl/core/board/mask.hpp
         include/dctl/core/model.hpp
         include/dctl/core/model/basic_model.hpp
+        include/dctl/core/model/basic_retro_model.hpp
         include/dctl/core/model/container.hpp
         include/dctl/core/model/detail/builder.hpp
         include/dctl/core/model/detail/index_of.hpp
