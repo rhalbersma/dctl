@@ -27,7 +27,7 @@ if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        GIT_TAG 19fc7d32a46e6f1e2b560b26b4ee60a69263377a # v0.2.4
+        GIT_TAG 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f # v0.2.4
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
@@ -49,7 +49,7 @@ if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 0852efcf04a5fc84a93e8bb3a5ef69ea09fc6339 # v0.1.1
+        GIT_TAG 458531914860d5d0f1f9ef85a82ac22f203aff51 # v0.1.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)

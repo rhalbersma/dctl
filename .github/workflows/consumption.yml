@@ -28,7 +28,7 @@ jobs:
       vcpkg: true
       # The revisions CMakeLists.txt pins, in dependency order; install(EXPORT) cannot export a FetchContent build tree.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git 19fc7d32a46e6f1e2b560b26b4ee60a69263377a
+        https://github.com/rhalbersma/xstd-ints.git 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f
         https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
-        https://github.com/rhalbersma/xstd-bits.git 0852efcf04a5fc84a93e8bb3a5ef69ea09fc6339
+        https://github.com/rhalbersma/xstd-bits.git 458531914860d5d0f1f9ef85a82ac22f203aff51
         https://github.com/rhalbersma/tabula.git c6c036c0acc5be0a4711d9028df9949483b9b653
