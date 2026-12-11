@@ -33,17 +33,17 @@ public:
 
         counter_container() = default;
 
-        constexpr auto back() const -> auto&
+        [[nodiscard]] constexpr auto back() const -> auto&
         {
                 return m_action;
         }
 
-        constexpr auto empty() const
+        [[nodiscard]] constexpr auto empty() const
         {
                 return m_count == 0;
         }
 
-        constexpr auto size() const
+        [[nodiscard]] constexpr auto size() const
         {
                 return m_count;
         }

@@ -66,7 +66,7 @@ private:
                 raii::capture const guard1{basic_mask<board_type>::step(Direction{}, sq, -1), builder};
                 if constexpr (rules_type::is_passing_promotion) {
                         if (mask_type::promotion(Side).contains(sq)) {
-                                raii::king_targets guard2{builder};
+                                raii::king_targets const guard2{builder};
                                 if (not king_jumps::template next_target_passing_promotion<Direction>(sq, builder)) {
                                         builder.finalize(sq, piece::king);
                                 }

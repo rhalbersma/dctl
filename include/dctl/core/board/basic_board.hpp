@@ -108,7 +108,7 @@ public:
         }();
 
 private:
-        static constexpr auto number(square_type const sq) noexcept
+        static constexpr auto number(square_type const sq)
                 -> std::size_t
         {
                 return tabula::to_numeric(B, sq) - 1;

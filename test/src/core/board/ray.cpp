@@ -12,6 +12,7 @@
 #include <tabula/tuple.hpp>                  // for_each
 #include <algorithm>                         // all_of
 #include <cstddef>                           // size_t
+#include <utility>                           // to_underlying
 
 namespace {
 
@@ -23,7 +24,7 @@ inline constexpr auto all_directions = directions_c<direction::N, direction::NE,
 
 // A shift wraps an orthogonal step around a row unless the embedding pads it by two columns or more.
 template<class Board, class Direction>
-inline constexpr auto is_shiftable = static_cast<int>(Direction::value) % 2 == 1 or Board::padding_width >= 2;
+inline constexpr auto is_shiftable = std::to_underlying(Direction::value) % 2 == 1 or Board::padding_width >= 2;
 
 // The scan by repeated shifts that the ray tables replace.
 template<class Board, class Direction, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>

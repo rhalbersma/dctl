@@ -6,11 +6,10 @@
 #ifndef DCTL_CORE_RULES_TYPE_TRAITS_HPP
 #define DCTL_CORE_RULES_TYPE_TRAITS_HPP
 
-#include <dctl/core/board/basic_board.hpp> // basic_board
-#include <dctl/util/type_traits.hpp>       // rules_t
-#include <algorithm>                       // min, max
-#include <type_traits>                     // false_type, true_type
-#include <utility>                         // forward
+#include <dctl/util/type_traits.hpp> // rules_t
+#include <algorithm>                 // min, max
+#include <type_traits>               // false_type, true_type
+#include <utility>                   // forward
 
 namespace dctl::core {
 

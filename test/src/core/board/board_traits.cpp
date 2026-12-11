@@ -5,13 +5,14 @@
 
 #include <dctl/util/type_traits.hpp>       // set_t
 #include <core/board/sequence.hpp>         // BoardSequence
-#include <dctl/core/board/basic_board.hpp> // board
+#include <dctl/core/board/basic_board.hpp> // basic_board
+#include <dctl/core/board/board.hpp>       // board
 #include <dctl/core/board/mask.hpp>        // basic_mask
 #include <dctl/core/rules/type_traits.hpp> // is_empty, is_pushable, is_jumpable, invert
 #include <dctl/core/state/color.hpp>
 #include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <tabula/played.hpp>                          // played
-#include <tabula/region.hpp>                          // rect
+#include <tabula/rect.hpp>                            // rect
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
 #include <algorithm>                                  // all_of
 #include <iterator>                                   // ssize

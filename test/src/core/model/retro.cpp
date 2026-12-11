@@ -16,8 +16,23 @@ namespace {
 
 using namespace dctl::core;
 
-// Every quiet move that does not promote is taken back by a retraction, and every retraction is taken back by a quiet
-// move, unless compulsory capture ruled that move out in the predecessor.
+// Every retraction is taken back by a quiet move, unless compulsory capture rules that move out in the predecessor.
+auto check_retractions_undone(auto const& after, auto const& retractions)
+        -> void
+{
+        for (auto const& retraction : retractions) {
+                auto const before = predecessor(after, retraction);
+                auto const moves  = keep_duplicates_gen.generate(before);
+                if (moves.empty() or moves.front().is_jump()) {
+                        continue;
+                }
+                BOOST_CHECK(std::ranges::any_of(moves, [&](auto const& move) {
+                        return successor(before, move) == after;
+                }));
+        }
+}
+
+// Every quiet move that does not promote is taken back by a retraction, and each of its retractions is undone in turn.
 auto check_retractions(auto const& state, int depth, std::size_t& num_checked)
         -> void
 {
@@ -30,16 +45,7 @@ auto check_retractions(auto const& state, int depth, std::size_t& num_checked)
                         BOOST_CHECK(std::ranges::any_of(retractions, [&](auto const& retraction) {
                                 return predecessor(after, retraction) == state;
                         }));
-                        for (auto const& retraction : retractions) {
-                                auto const before = predecessor(after, retraction);
-                                auto const moves  = keep_duplicates_gen.generate(before);
-                                if (moves.empty() or moves.front().is_jump()) {
-                                        continue;
-                                }
-                                BOOST_CHECK(std::ranges::any_of(moves, [&](auto const& move) {
-                                        return successor(before, move) == after;
-                                }));
-                        }
+                        check_retractions_undone(after, retractions);
                         ++num_checked;
                 }
                 if (depth > 1) {
@@ -66,6 +72,10 @@ auto check_initial(int depth)
         BOOST_CHECK(num_checked > 0);
 }
 
+// The depths the initial position is searched to on the 8x8 boards and on the 6x6 micro boards.
+constexpr auto small_board_depth = 5;
+constexpr auto micro_board_depth = 8;
+
 BOOST_AUTO_TEST_SUITE(ModelRetro)
 
 BOOST_AUTO_TEST_CASE(International)
@@ -83,33 +93,33 @@ BOOST_AUTO_TEST_CASE(Frisian)
 
 BOOST_AUTO_TEST_CASE(Checkers)
 {
-        check_initial<variants::checkers>(5);
+        check_initial<variants::checkers>(small_board_depth);
         check<variants::checkers>("W:WK29,K14,22,25:BK4,K18,10,7", 4);
         check<variants::checkers>("B:WK29,K14,22,25:BK4,K18,10,7", 4);
 }
 
 BOOST_AUTO_TEST_CASE(Russian)
 {
-        check_initial<variants::russian>(5);
+        check_initial<variants::russian>(small_board_depth);
         check<variants::russian>("W:WK29,K14,22,25:BK4,K18,10,7", 4);
 }
 
 BOOST_AUTO_TEST_CASE(Italian)
 {
-        check_initial<variants::italian>(5);
+        check_initial<variants::italian>(small_board_depth);
         check<variants::italian>("W:WK29,K14,22,25:BK4,K18,10,7", 4);
 }
 
 BOOST_AUTO_TEST_CASE(Thai)
 {
-        check_initial<variants::thai>(5);
+        check_initial<variants::thai>(small_board_depth);
         check<variants::thai>("W:WK29,K14,22,25:BK4,K18,10,7", 4);
 }
 
 BOOST_AUTO_TEST_CASE(Micro)
 {
-        check_initial<test_variants::international_06x06>(8);
-        check_initial<test_variants::checkers_06x06>(8);
+        check_initial<test_variants::international_06x06>(micro_board_depth);
+        check_initial<test_variants::checkers_06x06>(micro_board_depth);
         check<test_variants::international_06x06>("W:WK16,K13,11:BK3,K6,8", 4);
         check<test_variants::checkers_06x06>("W:WK16,K13,11:BK3,K6,8", 4);
 }

@@ -72,7 +72,7 @@ struct basic_rules
                 not(R.is_quantity_precedence or R.is_contents_precedence or R.is_modality_precedence or R.is_ordering_precedence);
 
         // The key by which a capture takes precedence over another, from the precedence rules the variant states.
-        static constexpr auto precedence = [] {
+        static constexpr auto precedence = [] -> auto {
                 constexpr auto q = R.is_quantity_precedence;
                 constexpr auto c = R.is_contents_precedence;
                 constexpr auto m = R.is_modality_precedence;
@@ -103,7 +103,7 @@ struct basic_rules
 
         static constexpr auto pawn_move_directions = directions_c<direction::NE, direction::NW>;
 
-        static constexpr auto pawn_jump_directions = [] {
+        static constexpr auto pawn_jump_directions = [] -> auto {
                 if constexpr (R.is_orthogonal_jumps) {
                         return directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
                 } else if constexpr (R.is_backward_pawn_jump) {
@@ -115,7 +115,7 @@ struct basic_rules
 
         static constexpr auto king_move_directions = directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
 
-        static constexpr auto king_jump_directions = [] {
+        static constexpr auto king_jump_directions = [] -> auto {
                 if constexpr (R.is_orthogonal_jumps) {
                         return directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
                 } else {

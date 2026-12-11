@@ -73,7 +73,7 @@ public:
                 return sum;
         }
 
-        static constexpr auto generate(set_type const& kings, set_type const& empty, auto& actions) noexcept
+        static constexpr auto generate(set_type const& kings, set_type const& empty, auto& actions) noexcept // NOLINT(bugprone-exception-escape): a move list holds the most moves a position has
         {
                 for (auto const from_sq : kings) {
                         for (auto const dest_sq : attacks(from_sq, empty)) {
