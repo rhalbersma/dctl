@@ -47,7 +47,6 @@ private:
         static constexpr auto span = embedding.valid_size();
 
 public:
-
         // Whether a1 is one of the squares played.
         static constexpr auto parity() noexcept
                 -> bool
