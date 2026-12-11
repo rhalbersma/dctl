@@ -1,4 +1,4 @@
-//          Copyright Rein Halbersma 2010-2023.
+//          Copyright Rein Halbersma 2010-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
@@ -6,20 +6,17 @@
 #ifndef DCTL_CORE_RULES_KILLER_HPP
 #define DCTL_CORE_RULES_KILLER_HPP
 
+#include <dctl/core/rules/rules.hpp> // rules
+
 namespace dctl::core {
-namespace block_adl {
 
-// http://www.mindsports.nl/index.php/arena/draughts/382-killer-draughts-rules
-template<class Parent>
-struct killer :
-        Parent
+// The parent rules, under which a capture halts on the square behind a captured king.
+[[nodiscard]] constexpr auto with_halt_behind_king(rules parent) noexcept
+        -> rules
 {
-        static constexpr auto is_halt_behind_king = true;
-};
-
-} // namespace block_adl
-
-using block_adl::killer;
+        parent.is_halt_behind_king = true;
+        return parent;
+}
 
 } // namespace dctl::core
 

@@ -10,13 +10,13 @@
 using namespace dctl::algo;
 using namespace dctl::core;
 
-using F = search::Fixture<basic_state<international, basic_board<tabula::draughts::international>>, search::DefaultObjective>;
+using F = search::Fixture<basic_state<variants::international>, search::DefaultObjective>;
 
 BOOST_AUTO_TEST_SUITE(SearchInitialInternational)
 
 BOOST_FIXTURE_TEST_CASE(I, F)
 {
-        auto const s = basic_state<rules_t<F>, board_t<F>>::initial();
+        auto const s = basic_state<variants::international>::initial();
         root_.analyze(drop_duplicates_gen, s, 71);
 }
 

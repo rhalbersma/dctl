@@ -16,11 +16,9 @@ using namespace dctl::algo;
 
 auto main() -> int
 {
-        using Rules = international;
-        using Board = basic_board<tabula::draughts::international>;
-        using State = basic_state<Rules, Board>;
+        using State = basic_state<variants::international>;
 
-        auto initial = pdn::read<Rules, Board>{}("B:BK17,K24:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46");
+        auto initial = pdn::read<variants::international>{}("B:BK17,K24:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46");
 
         std::stack<State> game;
         game.push(initial);
@@ -31,7 +29,7 @@ auto main() -> int
                 std::cout << fen << state;
                 // std::cout << "[" << p.reversible_actions() << "]\n";
 
-                auto actions = dctl::core::basic_model<dctl::core::drop_duplicates_tag, std::integral_constant<bool, false>>::generate(state);
+                auto actions = dctl::core::drop_duplicates_gen.generate(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                         return str_numeric(lhs) < str_numeric(rhs);
                 });
@@ -91,6 +89,6 @@ auto main() -> int
                 }
 
                 auto const a = actions[static_cast<std::size_t>(choice)];
-                game.push(result(state, a));
+                game.push(successor(state, a));
         }
 }

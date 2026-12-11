@@ -6,40 +6,78 @@
 #ifndef DCTL_CORE_BOARD_BASIC_BOARD_HPP
 #define DCTL_CORE_BOARD_BASIC_BOARD_HPP
 
-#include <tabula/square.hpp> // basic_square
-#include <algorithm>         // min
-#include <array>             // array
-#include <cassert>           // assert
-#include <cstddef>           // size_t
-#include <iomanip>           // setfill, setw
-#include <ranges>            // iota
-#include <sstream>           // stringstream
-#include <string>            // string
+#include <dctl/core/board/board.hpp>   // board
+#include <tabula/board.hpp>            // contains, size
+#include <tabula/compass.hpp>          // compass, compass_points
+#include <tabula/embedding.hpp>        // embedding
+#include <tabula/labels/algebraic.hpp> // to_algebraic
+#include <tabula/labels/numeric.hpp>   // to_numeric
+#include <tabula/played.hpp>           // played
+#include <tabula/square.hpp>           // square
+#include <algorithm>                   // min
+#include <array>                       // array
+#include <cassert>                     // assert
+#include <cstddef>                     // ptrdiff_t, size_t
+#include <iomanip>                     // setfill, setw
+#include <limits>                      // numeric_limits
+#include <ranges>                      // iota
+#include <sstream>                     // stringstream
+#include <string>                      // string
 
 namespace dctl::core {
 namespace block_adl {
 
-// A tabula board, whose embedding numbers the bits, with the tables that relate those bits to square numbers.
-template<class Board>
-class basic_board :
-        public Board
+// A board embedded in its narrowest orientation, with tables between the embedding's bits and square numbers.
+template<board B>
+class basic_board
 {
 public:
+        static constexpr auto spec      = B;
+        static constexpr auto embedding = tabula::least(B, B.padded);
+
         using type        = basic_board;
-        using square_type = tabula::basic_square<Board::grid>;
+        using square_type = tabula::square;
+
+        static constexpr auto width  = B.region.bounding_rect().width();
+        static constexpr auto height = B.region.bounding_rect().height();
+        static constexpr auto size   = static_cast<int>(tabula::size(B));
+
+private:
+        // The embedding walks the whole board to find its span, so it is walked once rather than at every bits().
+        static constexpr auto span = embedding.valid_size();
+
+public:
+        // Whether a1 is one of the squares played.
+        static constexpr auto parity() noexcept
+                -> bool
+        {
+                return B.played == tabula::played::even;
+        }
+
+        // The places of padding beside each embedded row, whichever way it runs; an orthogonal jump needs two.
+        static constexpr auto padding_width = B.padded.left + B.padded.right;
+
+        // The index step along each compass point, numbered as the compass is.
+        static constexpr auto strides = [] -> std::array<std::ptrdiff_t, tabula::compass_points> {
+                auto table = std::array<std::ptrdiff_t, tabula::compass_points>{};
+                for (auto const d : std::views::iota(0UZ, tabula::compass_points)) {
+                        table[d] = embedding.stride(static_cast<tabula::compass>(d));
+                }
+                return table;
+        }();
 
         // The number of bits the board's squares span.
         static constexpr auto bits() noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(Board::valid_size);
+                return span;
         }
 
         // The number of squares, which square numbers count from 0.
         static constexpr auto squares() noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(Board::size);
+                return static_cast<std::size_t>(size);
         }
 
         static constexpr auto is_onboard(std::size_t const n) noexcept
@@ -48,39 +86,40 @@ public:
                 return n < bits();
         }
 
-private:
-        static constexpr auto squares_in_grid = std::views::iota(0, Board::grid.size());
-
-        static constexpr auto square_at(int const index) noexcept
-                -> square_type
+        static constexpr auto is_valid(square_type const sq) noexcept
+                -> bool
         {
-                auto const [file, rank] = Board::grid.coordinates(index);
-                return {file, rank};
+                return tabula::contains(B, sq);
         }
 
-        // The lowest index the embedding gives a square, which is above 0 where an orientation empties the first row.
-        static constexpr auto first_embedded = [] -> int {
-                auto first = Board::padded_size;
-                for (auto const index : squares_in_grid) {
-                        if (auto const square = square_at(index); Board::is_valid(square)) {
-                                first = std::min(first, Board::embedded(square));
+private:
+        static constexpr auto bounds = B.region.bounding_rect();
+
+public:
+        // The lowest index the embedding gives a square, which bit 0 stands for.
+        static constexpr auto first_embedded = [] -> std::size_t {
+                auto first = std::numeric_limits<std::size_t>::max();
+                for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                        if (auto const sq = bounds[n]; is_valid(sq)) {
+                                first = std::min(first, embedding[sq]);
                         }
                 }
                 return first;
         }();
 
-        static constexpr auto number(square_type const square) noexcept
+private:
+        static constexpr auto number(square_type const sq)
                 -> std::size_t
         {
-                return static_cast<std::size_t>(Board::numeric(square) - 1);
+                return tabula::to_numeric(B, sq) - 1;
         }
 
 public:
         // The square's bit, counted from the first square the embedding reaches.
-        static constexpr auto bit(square_type const square) noexcept
+        static constexpr auto bit(square_type const sq) noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(Board::embedded(square) - first_embedded);
+                return embedding[sq] - first_embedded;
         }
 
 private:
@@ -88,9 +127,9 @@ private:
         static constexpr auto numeric0_table = [] -> std::array<std::size_t, bits()> {
                 auto table = std::array<std::size_t, bits()>{};
                 table.fill(squares());
-                for (auto const index : squares_in_grid) {
-                        if (auto const square = square_at(index); Board::is_valid(square)) {
-                                table[bit(square)] = number(square);
+                for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                        if (auto const sq = bounds[n]; is_valid(sq)) {
+                                table[bit(sq)] = number(sq);
                         }
                 }
                 return table;
@@ -98,9 +137,9 @@ private:
 
         static constexpr auto embedding0_table = [] -> std::array<std::size_t, squares()> {
                 auto table = std::array<std::size_t, squares()>{};
-                for (auto const index : squares_in_grid) {
-                        if (auto const square = square_at(index); Board::is_valid(square)) {
-                                table[number(square)] = bit(square);
+                for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                        if (auto const sq = bounds[n]; is_valid(sq)) {
+                                table[number(sq)] = bit(sq);
                         }
                 }
                 return table;
@@ -108,9 +147,9 @@ private:
 
         static constexpr auto square_table = [] -> std::array<square_type, bits()> {
                 auto table = std::array<square_type, bits()>{};
-                for (auto const index : squares_in_grid) {
-                        if (auto const square = square_at(index); Board::is_valid(square)) {
-                                table[bit(square)] = square;
+                for (auto const n : std::views::iota(0UZ, bounds.size())) {
+                        if (auto const sq = bounds[n]; is_valid(sq)) {
+                                table[bit(sq)] = sq;
                         }
                 }
                 return table;
@@ -162,7 +201,7 @@ public:
         static auto algebraic_from_bit(std::size_t const n)
                 -> std::string
         {
-                return Board::algebraic(square(n));
+                return tabula::to_algebraic(square(n));
         }
 };
 

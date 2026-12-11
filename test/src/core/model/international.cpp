@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <core/model/fixture.hpp>   // run
-#include <dctl/core/rules.hpp>      // international
+#include <dctl/core/variant.hpp>    // international
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_FIXTURE_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <string>                   // string
 #include <vector>                   // vector
@@ -15,7 +15,7 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(ActionsInternational)
 
-using F = Fixture<international>;
+using F = Fixture<variants::international>;
 
 BOOST_AUTO_TEST_SUITE(FrenchTutorial)
 

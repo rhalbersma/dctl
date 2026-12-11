@@ -4,8 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/core/model.hpp>        // drop_duplicates_gen, keep_duplicates_gen
-#include <dctl/core/rules.hpp>        // international
 #include <dctl/core/ui/pdn/state.hpp> // read
+#include <dctl/core/variant.hpp>      // international
 #include <boost/test/unit_test.hpp>   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 #include <cstddef>                    // size_t
 
@@ -16,7 +16,7 @@ using namespace dctl::core;
 auto check_captures(char const* const fen, std::size_t with_duplicates, std::size_t without_duplicates)
         -> void
 {
-        auto const state = pdn::read<international>{}(fen);
+        auto const state = pdn::read<variants::international>{}(fen);
         BOOST_CHECK_EQUAL(keep_duplicates_gen.count(state), with_duplicates);
         BOOST_CHECK_EQUAL(drop_duplicates_gen.count(state), without_duplicates);
 }

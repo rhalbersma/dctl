@@ -26,7 +26,7 @@ jobs:
   # MSVC STL instead of cl. Its own cache prefix, since the two callers build
   # the dependencies with different compilers.
   clang_cl:
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
       toolset: ClangCL,host=x64
       preview_toolset_prefix: "ClangCL,"

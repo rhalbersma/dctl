@@ -27,7 +27,7 @@ if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        GIT_TAG 1775b4417e90d55f9aca97c67aaec2fff37193bf # v0.2.2
+        GIT_TAG 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f # v0.2.4
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
@@ -38,29 +38,29 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        GIT_TAG 02a2477a7fd09b44b3db8eff5e45b73eea084d9d # v0.2.0
+        GIT_TAG 0406b1081adae62bf18f8e09e3d6c6599be33d7c # v0.2.2
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
 
-find_package(xstd-bits CONFIG QUIET)
+find_package(xstd-bits 0.1.1 CONFIG QUIET)
 if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 0d11e0790afb6a7a53aa81c4d0f8a551362490d3 # main
+        GIT_TAG 458531914860d5d0f1f9ef85a82ac22f203aff51 # v0.1.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
 endif()
 
-find_package(tabula CONFIG QUIET)
+find_package(tabula 0.2.0 CONFIG QUIET)
 if(NOT tabula_FOUND)
     FetchContent_Declare(
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG 7ed242e0ea83a444e06678cc078fb79dcc78260b # main
+        GIT_TAG a0c2c3e11a57681a99ed9acf5b7924744d44b110 # v0.2.0
         SYSTEM
     )
     FetchContent_MakeAvailable(tabula)
@@ -112,10 +112,12 @@ target_sources(
         include/dctl/core/action/ostream.hpp
         include/dctl/core/board.hpp
         include/dctl/core/board/basic_board.hpp
+        include/dctl/core/board/board.hpp
         include/dctl/core/board/direction.hpp
         include/dctl/core/board/mask.hpp
         include/dctl/core/model.hpp
         include/dctl/core/model/basic_model.hpp
+        include/dctl/core/model/basic_retro_model.hpp
         include/dctl/core/model/container.hpp
         include/dctl/core/model/detail/builder.hpp
         include/dctl/core/model/detail/index_of.hpp
@@ -128,10 +130,10 @@ target_sources(
         include/dctl/core/model/detail/pawn_jumps.hpp
         include/dctl/core/model/detail/pawn_moves.hpp
         include/dctl/core/model/detail/raii.hpp
-        include/dctl/core/model/detail/stride.hpp
         include/dctl/core/model/detail/tables.hpp
-        include/dctl/core/model/result.hpp
+        include/dctl/core/model/successor.hpp
         include/dctl/core/rules.hpp
+        include/dctl/core/rules/basic_rules.hpp
         include/dctl/core/rules/checkers.hpp
         include/dctl/core/rules/czech.hpp
         include/dctl/core/rules/frisian.hpp
@@ -139,11 +141,13 @@ target_sources(
         include/dctl/core/rules/italian.hpp
         include/dctl/core/rules/killer.hpp
         include/dctl/core/rules/pool.hpp
+        include/dctl/core/rules/rules.hpp
         include/dctl/core/rules/russian.hpp
         include/dctl/core/rules/spanish.hpp
         include/dctl/core/rules/thai.hpp
         include/dctl/core/rules/type_traits.hpp
         include/dctl/core/state.hpp
+        include/dctl/core/variant.hpp
         include/dctl/core/state/basic_state.hpp
         include/dctl/core/state/color.hpp
         include/dctl/core/state/ostream.hpp
@@ -182,7 +186,6 @@ target_sources(
         include/dctl/util/hash/replace.hpp
         include/dctl/util/statistics.hpp
         include/dctl/util/stopwatch.hpp
-        include/dctl/util/tti.hpp
         include/dctl/util/type_traits.hpp
         include/dctl/util/units.hpp
         include/dctl/util/zobrist/accumulate.hpp

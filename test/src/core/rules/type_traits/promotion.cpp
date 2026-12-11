@@ -3,10 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/rules.hpp>             // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
-#include <dctl/core/rules/type_traits.hpp> // is_passing_promotion
-#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
-#include <tuple>                           // tuple
+#include <dctl/core/rules.hpp>      // checkers, czech, frisian, international, italian, pool, russian, spanish, thai
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <tuple>                    // tuple
 
 namespace {
 
@@ -19,7 +18,7 @@ using VariantsStoppedpromotionTag = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsStoppedpromotionTag, T, VariantsStoppedpromotionTag)
 {
-        static_assert(not is_passing_promotion_v<T>);
+        static_assert(not T::is_passing_promotion);
 }
 
 using VariantsPassingpromotionTag = std::tuple<
@@ -27,7 +26,7 @@ using VariantsPassingpromotionTag = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsPassingpromotionTag, T, VariantsPassingpromotionTag)
 {
-        static_assert(is_passing_promotion_v<T>);
+        static_assert(T::is_passing_promotion);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

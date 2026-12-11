@@ -6,8 +6,11 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
+#include <dctl/core/board/direction.hpp>           // direction, direction_c
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
+#include <tabula/ray.hpp>                          // rays
+#include <xstd/bits/bit/shl.hpp>                   // shl
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
@@ -22,6 +25,11 @@ namespace dctl::core {
 template<class Board>
 class basic_mask
 {
+        static constexpr auto num_directions = 8UZ;
+
+        template<direction D>
+        static constexpr auto stride = Board::strides[std::to_underlying(D)];
+
 public:
         // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
         using set_type    = xstd::bit_align<xstd::bit_least<xstd::bit_fixed_set<Board::bits()>>>;
@@ -36,29 +44,13 @@ public:
         }();
 
 private:
-        template<class UnaryPredicate>
-        static constexpr auto squares_filter(UnaryPredicate pred)
-                -> set_type
-        {
-                set_type filter;
-                for (auto const n : set_type{squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-                        if (pred(Board::square(n))) {
-                                filter.insert(n);
-                        }
-                }
-                return filter;
-        }
-
         using file_table_type            = std::array<std::array<set_type, Board::width>, std::to_underlying(color::size)>;
         static constexpr auto file_table = [] -> file_table_type {
                 file_table_type table;
-                for (auto&& c : {color::black, color::white}) {
-                        for (auto f = 0; f < Board::width; ++f) {
-                                table[std::to_underlying(c)][static_cast<std::size_t>(f)] =
-                                        squares_filter([=](auto const square) {
-                                                return square.file == (c == color::white ? f : Board::width - 1 - f);
-                                        });
-                        }
+                for (auto const n : set_type{squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                        auto const f = static_cast<std::size_t>(Board::square(n).file);
+                        table[std::to_underlying(color::white)][f].insert(n);
+                        table[std::to_underlying(color::black)][static_cast<std::size_t>(Board::width) - 1 - f].insert(n);
                 }
                 return table;
         }();
@@ -66,13 +58,10 @@ private:
         using rank_table_type            = std::array<std::array<set_type, Board::height>, std::to_underlying(color::size)>;
         static constexpr auto rank_table = [] -> rank_table_type {
                 rank_table_type table;
-                for (auto&& c : {color::black, color::white}) {
-                        for (auto r = 0; r < Board::height; ++r) {
-                                table[std::to_underlying(c)][static_cast<std::size_t>(r)] =
-                                        squares_filter([=](auto const square) {
-                                                return square.rank == (c == color::white ? r : Board::height - 1 - r);
-                                        });
-                        }
+                for (auto const n : set_type{squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                        auto const r = static_cast<std::size_t>(Board::square(n).rank);
+                        table[std::to_underlying(color::white)][r].insert(n);
+                        table[std::to_underlying(color::black)][static_cast<std::size_t>(Board::height) - 1 - r].insert(n);
                 }
                 return table;
         }();
@@ -116,7 +105,70 @@ private:
                 return table;
         }();
 
+        // The squares a direction reaches from a square, the square itself excluded.
+        using ray_table_type            = std::array<std::array<set_type, Board::bits()>, num_directions>;
+        static constexpr auto ray_table = [] -> ray_table_type {
+                ray_table_type table;
+                for (auto const dir : std::views::iota(0UZ, num_directions)) {
+                        for (auto const sq : std::views::iota(0UZ, Board::bits())) {
+                                for (auto const embedded : tabula::rays<Board::embedding>[dir][sq + Board::first_embedded]) {
+                                        table[dir][sq].insert(embedded - Board::first_embedded);
+                                }
+                        }
+                }
+                return table;
+        }();
+
 public:
+        static constexpr auto ray(direction const d, std::size_t const sq) noexcept // Throws: Nothing.
+                -> set_type const&
+        {
+                assert(Board::is_onboard(sq));
+                return ray_table[std::to_underlying(d)][sq];
+        }
+
+        // A set's squares moved a number of steps along a direction, or back along it where the number is negative.
+        template<direction D>
+        [[nodiscard]] static constexpr auto step(direction_c<D> /* dir */, set_type const& s, int const distance = 1) noexcept
+                -> set_type
+        {
+                return xstd::shl(s, distance * stride<D>);
+        }
+
+        // A step below bit 0 wraps around to a value that is_onboard turns away.
+        template<direction D>
+        [[nodiscard]] static constexpr auto step(direction_c<D> /* dir */, std::size_t const sq, int const distance = 1) noexcept
+                -> std::size_t
+        {
+                return sq + static_cast<std::size_t>(distance * stride<D>);
+        }
+
+        // The square of a non-empty set that a direction reaches first.
+        template<direction D>
+        [[nodiscard]] static constexpr auto nearest(direction_c<D> /* dir */, set_type const& s) noexcept
+                -> std::size_t
+        {
+                assert(not s.empty());
+                if constexpr (stride<D> > 0) {
+                        return s.front();
+                } else {
+                        return s.back();
+                }
+        }
+
+        // The square of a non-empty set that a direction reaches last.
+        template<direction D>
+        [[nodiscard]] static constexpr auto farthest(direction_c<D> /* dir */, set_type const& s) noexcept
+                -> std::size_t
+        {
+                assert(not s.empty());
+                if constexpr (stride<D> > 0) {
+                        return s.back();
+                } else {
+                        return s.front();
+                }
+        }
+
         static constexpr auto initial(color const c, int const separation) // Throws: Nothing.
         {
                 assert((Board::height - separation) % 2 == 0);

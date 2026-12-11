@@ -18,7 +18,7 @@ BOOST_AUTO_TEST_SUITE(TraversalKillerLetouzey)
 
 BOOST_AUTO_TEST_CASE(Random178)
 {
-        auto const state = pdn::read<killer<international>>{}(
+        auto const state = pdn::read<variants::killer>{}(
                 "B:BK17,K24:W6,9,10,11,20,21,22,23,30,K31,33,37,41,42,43,44,46"
         );
         auto const leafs = std::vector<std::size_t>{
@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE(Random178)
 
 BOOST_AUTO_TEST_CASE(Woldouby)
 {
-        auto const state = pdn::read<killer<international>>{}(
+        auto const state = pdn::read<variants::killer>{}(
                 "W:B12,13,14,16,18,19,21,23,24,26:W25,27,28,30,32,33,34,35,37,38"
         );
         auto const leafs = std::vector<std::size_t>{

@@ -6,19 +6,19 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_JUMPS_HPP
 
-#include <dctl/core/action/basic_action.hpp> // action
-#include <dctl/core/model/container.hpp>
+#include <dctl/core/action/basic_action.hpp>     // action
+#include <dctl/core/model/container.hpp>         // default_container
 #include <dctl/core/model/detail/builder.hpp>    // builder
 #include <dctl/core/model/detail/king_jumps.hpp> // king_jumps
 #include <dctl/core/model/detail/pawn_jumps.hpp> // pawn_jumps
-#include <dctl/core/rules/type_traits.hpp>
-#include <dctl/core/state/color.hpp> // color, color_
-#include <dctl/core/state/piece.hpp> // pawn_, king_
-#include <dctl/util/type_traits.hpp> // rules_t, board_t
-#include <cassert>                   // assert
-#include <concepts>                  // same_as
-#include <cstddef>                   // size_t
-#include <type_traits>               // conditional_t
+#include <dctl/core/rules/type_traits.hpp>       // keep_duplicates_tag
+#include <dctl/core/state/color.hpp>             // color, color_
+#include <dctl/core/state/piece.hpp>             // pawn_, king_
+#include <dctl/util/type_traits.hpp>             // rules_t, board_t
+#include <cassert>                               // assert
+#include <concepts>                              // same_as
+#include <cstddef>                               // size_t
+#include <type_traits>                           // conditional_t
 
 namespace dctl::core::detail {
 
@@ -33,17 +33,17 @@ public:
 
         counter_container() = default;
 
-        constexpr auto back() const -> auto&
+        [[nodiscard]] constexpr auto back() const -> auto&
         {
                 return m_action;
         }
 
-        constexpr auto empty() const
+        [[nodiscard]] constexpr auto empty() const
         {
                 return m_count == 0;
         }
 
-        constexpr auto size() const
+        [[nodiscard]] constexpr auto size() const
         {
                 return m_count;
         }
@@ -77,7 +77,7 @@ class jumps<color_<Side>, DuplicatesPolicy>
         using pawn_jumps = detail::pawn_jumps<rules_t<State>, board_t<State>, to_move_>;
 
         template<class State>
-        static constexpr bool MSVC_WORKAROUND = is_trivial_precedence_v<rules_t<State>> and std::same_as<DuplicatesPolicy, keep_duplicates_tag>;
+        static constexpr bool MSVC_WORKAROUND = rules_t<State>::is_trivial_precedence and std::same_as<DuplicatesPolicy, keep_duplicates_tag>;
 
         template<class State, class Action>
         using container_type = std::conditional_t<

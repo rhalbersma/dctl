@@ -99,6 +99,8 @@ target_compile_options(
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<PLATFORM_ID:Windows>>>:-march=native>
     # A perft unit inlines past GCC's default budget: at the default, GCC 15 runs board_large 1.9 times slower.
     $<$<CXX_COMPILER_ID:GNU>:--param=inline-unit-growth=200>
+    # The king capture's recursion sits at GCC's per-function limit, where a few instructions decide whether it inlines.
+    $<$<CXX_COMPILER_ID:GNU>:--param=max-inline-insns-single=400>
 )
 
 # Each public header is compiled as its own translation unit, with the unit tests' warnings, proving it self-sufficient.

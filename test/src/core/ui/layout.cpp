@@ -3,15 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/core/state/color.hpp> // color
-#include <dctl/core/state/piece.hpp> // piece
-#include <dctl/util/type_traits.hpp> // board_t, set_t, square_t
 #include <core/board/sequence.hpp>
 #include <dctl/core/action.hpp>
 #include <dctl/core/board.hpp> // basic_board
 #include <dctl/core/rules.hpp>
 #include <dctl/core/state.hpp>
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <dctl/core/state/color.hpp> // color
+#include <dctl/core/state/piece.hpp> // piece
+#include <dctl/core/variant.hpp>     // variant, variants
+#include <dctl/util/type_traits.hpp> // board_t, set_t, square_t
+#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
 #include <tuple> // tuple
 
@@ -21,41 +22,52 @@ using namespace dctl::core;
 
 BOOST_AUTO_TEST_SUITE(SetupLayout)
 
-using RSequence = std::tuple<
-        checkers,
-        czech,
-        frisian,
-        international,
-        italian,
-        pool,
-        russian,
-        spanish,
-        thai>;
+template<variant const& V>
+struct variant_c
+{
+        static constexpr auto const& value = V; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+};
+
+template<class Board>
+inline constexpr auto international_on = variant{.rules = rule_sets::international, .board = Board::spec};
+
+using VSequence = std::tuple<
+        variant_c<variants::checkers>,
+        variant_c<variants::czech>,
+        variant_c<variants::frisian>,
+        variant_c<variants::international>,
+        variant_c<variants::italian>,
+        variant_c<variants::pool>,
+        variant_c<variants::russian>,
+        variant_c<variants::spanish>,
+        variant_c<variants::thai>>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(initial, T, BoardSequence)
 {
-        auto const s = basic_state<international, T>::initial();
+        auto const s = basic_state<international_on<T>>::initial();
         std::cout << diag << s;
         std::cout << "W = " << T::width << ", H = " << T::height << ", P = " << T::parity() << ", bits = " << T::bits() << "\n\n";
 }
 
-BOOST_AUTO_TEST_CASE_TEMPLATE(ActionSize, T, RSequence)
+BOOST_AUTO_TEST_CASE_TEMPLATE(ActionSize, V, VSequence)
 {
-        using A = basic_action<T, default_board_t<T>>;
+        using T = basic_rules<V::value.rules>;
+        using A = basic_action<T, basic_board<V::value.board>>;
         std::cout << "sizeof(Action) = " << sizeof(A) << "\n";
-        if constexpr (not is_contents_precedence_v<T> and not is_ordering_precedence_v<T>) {
-                using mask = basic_mask<default_board_t<T>>;
+        if constexpr (not T::is_contents_precedence and not T::is_ordering_precedence) {
+                using mask = basic_mask<basic_board<V::value.board>>;
                 // Both precedence members absent: their two empty types take no room beside the members held.
                 auto const held = sizeof(set_t<mask>) + (2 * sizeof(square_t<mask>)) + (2 * sizeof(piece));
                 BOOST_CHECK_EQUAL(sizeof(A), (held + alignof(A) - 1) / alignof(A) * alignof(A));
         }
 }
 
-BOOST_AUTO_TEST_CASE_TEMPLATE(StateSize, T, RSequence)
+BOOST_AUTO_TEST_CASE_TEMPLATE(StateSize, V, VSequence)
 {
-        using state = basic_state<T, default_board_t<T>>;
+        using T     = basic_rules<V::value.rules>;
+        using state = basic_state<V::value>;
         std::cout << "sizeof(state) = " << sizeof(state) << "(" << sizeof(square_t<basic_mask<board_t<state>>>) << ")" << "\n";
-        if constexpr (not is_restricted_king_move_v<T>) {
+        if constexpr (not T::is_restricted_king_move) {
                 // The king-move counter absent: its empty type takes no room beside the position and the side to move.
                 auto const held = sizeof(typename state::position_type) + sizeof(color);
                 BOOST_CHECK_EQUAL(sizeof(state), (held + alignof(state) - 1) / alignof(state) * alignof(state));

@@ -6,10 +6,12 @@
 #ifndef DCTL_CORE_STATE_BASIC_STATE_HPP
 #define DCTL_CORE_STATE_BASIC_STATE_HPP
 
-#include <dctl/core/rules/type_traits.hpp> // is_orthogonal_jumps_v, is_restricted_king_move_v
+#include <dctl/core/board/basic_board.hpp> // basic_board
+#include <dctl/core/rules/basic_rules.hpp> // basic_rules
 #include <dctl/core/state/color.hpp>
 #include <dctl/core/state/piece.hpp>
 #include <dctl/core/state/position.hpp>
+#include <dctl/core/variant.hpp>                             // variant
 #include <dctl/util/type_traits.hpp>                         // set_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
 #include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
@@ -29,13 +31,18 @@ struct most_recently_pushed_king
         auto operator==(most_recently_pushed_king const&) const -> bool = default;
 };
 
-template<class Rules, class Board>
+template<variant const& V>
 class basic_state
 {
+        using Rules = basic_rules<V.rules>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+        using Board = basic_board<V.board>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
-        static_assert(not is_orthogonal_jumps_v<Rules> or Board::padded_width - Board::embedding::grid.width >= 2);
+        static_assert(not Rules::is_orthogonal_jumps or Board::padding_width >= 2);
 
 public:
+        static constexpr auto const& spec = V; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+
         using rules_type    = Rules;
         using board_type    = Board;
         using position_type = bwk::position<Board>;
@@ -48,7 +55,7 @@ private:
         struct most_recently_pushed_king_tag
         {};
 
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<is_restricted_king_move_v<Rules>, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_restricted_king_move, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
         color m_color;
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
@@ -72,7 +79,7 @@ public:
 
         auto operator==(basic_state const&) const -> bool = default;
 
-        [[nodiscard]] static constexpr auto initial(int separation = initial_position_gap_v<Rules> + (Board::height % 2)) noexcept
+        [[nodiscard]] static constexpr auto initial(int separation = Rules::initial_position_gap + (Board::height % 2)) noexcept
                 -> basic_state
         {
                 return {
@@ -95,6 +102,15 @@ public:
                 assert_invariants();
         }
 
+        // Takes back a quiet move of the side not to move, whose piece returns to the action's destination.
+        constexpr auto retract(auto const& a) noexcept
+        {
+                assert(not a.is_jump() and a.with() == a.into());
+                m_position.make(not m_color, a);
+                pass_turn();
+                assert_invariants();
+        }
+
         [[nodiscard]] constexpr auto pieces(auto&&... args) const noexcept
                 requires (sizeof...(args) <= 2)
         {
@@ -110,7 +126,7 @@ public:
         [[nodiscard]] constexpr auto targets(auto c, auto p) const noexcept
                 requires is_integral_constant_v<decltype(c), color> and is_integral_constant_v<decltype(p), piece>
         {
-                if constexpr (p == pawn_c and is_superior_rank_jump_v<Rules>) {
+                if constexpr (p == pawn_c and Rules::is_superior_rank_jump) {
                         return pieces(not c, pawn_c);
                 } else {
                         return pieces(not c);

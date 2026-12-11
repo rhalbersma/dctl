@@ -47,7 +47,7 @@ public:
                 assert(is_legal<board_type>(black_pawns, white_pawns));
         }
 
-        [[nodiscard]] constexpr auto make(color c, auto const& a) noexcept
+        [[nodiscard]] constexpr auto make(color c, auto const& a) noexcept // NOLINT(bugprone-exception-escape): an action names squares on the board, which no set refuses
         {
                 if (a.is_jump()) {
                         pieces(not c) ^= a.captured_pieces();

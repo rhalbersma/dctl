@@ -40,7 +40,7 @@ BOOST_FIXTURE_TEST_CASE(MesanderMessageExamples, Fixture)
         }
         BOOST_CHECK_THROW(parse("This is not a valid DXP message"), std::invalid_argument);
         /*
-                        auto const initial = basic_state<international, basic_board<tabula::draughts::international>>::initial();
+                        auto const initial = basic_state<variants::international>::initial();
                         auto gamereq = parse(messages[0]);
                         BOOST_CHECK_EQUAL(std::visit(to_state, gamereq), initial);
                         for (auto it = std::next(messages.begin()); it != messages.end(); ++it) {

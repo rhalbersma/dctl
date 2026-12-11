@@ -9,7 +9,9 @@
 #include <dctl/core/action.hpp>
 #include <dctl/core/board.hpp>
 #include <dctl/core/model.hpp> // drop_duplicates_gen
+#include <dctl/core/rules.hpp> // basic_rules
 #include <dctl/core/state.hpp>
+#include <dctl/core/variant.hpp>      // variant
 #include <boost/algorithm/string.hpp> // trim_copy
 #include <boost/test/unit_test.hpp>   // BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                  // is_permutation, transform
@@ -19,14 +21,14 @@
 
 namespace dctl::core {
 
-template<class Rules, class Board = default_board_t<Rules>>
+template<variant const& V>
 struct Fixture
 {
         template<class Range>
         void test(std::string const& fen, Range const& rng)
         {
-                auto const state = pdn::read<Rules, Board>{}(fen);
-                std::vector<basic_action<Rules, Board>> actions;
+                auto const state = pdn::read<V>{}(fen);
+                std::vector<basic_action<basic_rules<V.rules>, basic_board<V.board>>> actions;
                 drop_duplicates_gen.generate(state, actions);
 
                 BOOST_CHECK_EQUAL(actions.size(), rng.size());

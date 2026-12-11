@@ -7,7 +7,7 @@
 #define DCTL_CORE_ACTION_OSTREAM_HPP
 
 #include <dctl/core/action/basic_action.hpp> // basic_action
-#include <dctl/core/rules/type_traits.hpp>   // pushsep_v, jumpsep_v, notation_v
+#include <dctl/core/rules/basic_rules.hpp>   // notation
 #include <dctl/util/type_traits.hpp>         // board_t, rules_t
 #include <cassert>                           // assert
 #include <ios>                               // ios_base
@@ -82,12 +82,12 @@ auto separator(std::ios_base& str, Action const& a)
                 if (auto const iword = str.iword(setpushsep::index()); iword) {
                         return static_cast<char>(iword);
                 }
-                return jumpsep_v<rules_type>;
+                return rules_type::jumpsep;
         }
         if (auto const iword = str.iword(setpushsep::index()); iword) {
                 return static_cast<char>(iword);
         }
-        return pushsep_v<rules_type>;
+        return rules_type::pushsep;
 }
 
 inline auto setnotation()
@@ -103,7 +103,7 @@ auto getnotation(std::ios_base& str, Action const&)
         if (auto const iword = str.iword(setnotation()); iword) {
                 return static_cast<notation>(iword);
         }
-        return notation_v<rules_type>;
+        return rules_type::notation;
 }
 
 template<class CharT, class Traits, class Action>
