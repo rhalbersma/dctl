@@ -59,7 +59,7 @@ auto check(char const* const fen, int depth)
         -> void
 {
         auto num_checked = 0UZ;
-        check_retractions(pdn::read<V>{}(fen), depth, num_checked);
+        check_retractions(pdn::read<V>{}(fen), depth, num_checked); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         BOOST_CHECK(num_checked > 0);
 }
 
@@ -68,7 +68,7 @@ auto check_initial(int depth)
         -> void
 {
         auto num_checked = 0UZ;
-        check_retractions(basic_state<V>::initial(), depth, num_checked);
+        check_retractions(basic_state<V>::initial(), depth, num_checked); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         BOOST_CHECK(num_checked > 0);
 }
 

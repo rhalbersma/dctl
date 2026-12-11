@@ -30,11 +30,11 @@ using token_set = basic_token_set<'Z', 'W', 'e'>;
 template<variant const& V, class Token = token_set>
 struct read
 {
-        using Rules = basic_rules<V.rules>;
-        using Board = basic_board<V.board>;
+        using Rules = basic_rules<V.rules>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+        using Board = basic_board<V.board>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
         auto operator()(std::string const& s) const
-                -> basic_state<V>
+                -> basic_state<V> // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         {
                 using mask_type = basic_mask<Board>;
                 using set_type  = set_t<mask_type>;

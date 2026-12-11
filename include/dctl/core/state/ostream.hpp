@@ -46,11 +46,11 @@ inline auto getstateformat(std::ios_base& str)
 } // namespace detail
 
 template<class CharT, class Traits, variant const& V>
-auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<V> const& s) -> auto&
+auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<V> const& s) -> auto& // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 {
         switch (detail::getstateformat(ostr)) {
                 case detail::stateformat::diag:
-                        return ostr << diagram<board_t<basic_state<V>>>{}([&](auto const n) { return content<pdn::token_set>(s, n); });
+                        return ostr << diagram<board_t<basic_state<V>>>{}([&](auto const n) { return content<pdn::token_set>(s, n); }); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
                 case detail::stateformat::fen:
                         return ostr << pdn::write<>{}(s);
                 default:

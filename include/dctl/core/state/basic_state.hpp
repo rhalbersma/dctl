@@ -34,14 +34,14 @@ struct most_recently_pushed_king
 template<variant const& V>
 class basic_state
 {
-        using Rules = basic_rules<V.rules>;
-        using Board = basic_board<V.board>;
+        using Rules = basic_rules<V.rules>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+        using Board = basic_board<V.board>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
         // An orthogonal jump from the edge wraps onto the next row of a board padded by one column, such as the international one.
         static_assert(not Rules::is_orthogonal_jumps or Board::padding_width >= 2);
 
 public:
-        static constexpr auto const& spec = V;
+        static constexpr auto const& spec = V; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
         using rules_type    = Rules;
         using board_type    = Board;
