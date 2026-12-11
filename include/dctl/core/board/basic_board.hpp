@@ -42,6 +42,12 @@ public:
         static constexpr auto height = B.region.bounding_rect().height();
         static constexpr auto size   = static_cast<int>(tabula::size(B));
 
+private:
+        // The embedding walks the whole board to find its span, so it is walked once rather than at every bits().
+        static constexpr auto span = embedding.valid_size();
+
+public:
+
         // Whether a1 is one of the squares played.
         static constexpr auto parity() noexcept
                 -> bool
@@ -65,7 +71,7 @@ public:
         static constexpr auto bits() noexcept
                 -> std::size_t
         {
-                return embedding.valid_size();
+                return span;
         }
 
         // The number of squares, which square numbers count from 0.

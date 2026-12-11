@@ -44,29 +44,13 @@ public:
         }();
 
 private:
-        template<class UnaryPredicate>
-        static constexpr auto squares_filter(UnaryPredicate pred)
-                -> set_type
-        {
-                set_type filter;
-                for (auto const n : set_type{squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-                        if (pred(Board::square(n))) {
-                                filter.insert(n);
-                        }
-                }
-                return filter;
-        }
-
         using file_table_type            = std::array<std::array<set_type, Board::width>, std::to_underlying(color::size)>;
         static constexpr auto file_table = [] -> file_table_type {
                 file_table_type table;
-                for (auto&& c : {color::black, color::white}) {
-                        for (auto f = 0; f < Board::width; ++f) {
-                                table[std::to_underlying(c)][static_cast<std::size_t>(f)] =
-                                        squares_filter([=](auto const square) {
-                                                return square.file == (c == color::white ? f : Board::width - 1 - f);
-                                        });
-                        }
+                for (auto const n : set_type{squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                        auto const f = static_cast<std::size_t>(Board::square(n).file);
+                        table[std::to_underlying(color::white)][f].insert(n);
+                        table[std::to_underlying(color::black)][static_cast<std::size_t>(Board::width) - 1 - f].insert(n);
                 }
                 return table;
         }();
@@ -74,13 +58,10 @@ private:
         using rank_table_type            = std::array<std::array<set_type, Board::height>, std::to_underlying(color::size)>;
         static constexpr auto rank_table = [] -> rank_table_type {
                 rank_table_type table;
-                for (auto&& c : {color::black, color::white}) {
-                        for (auto r = 0; r < Board::height; ++r) {
-                                table[std::to_underlying(c)][static_cast<std::size_t>(r)] =
-                                        squares_filter([=](auto const square) {
-                                                return square.rank == (c == color::white ? r : Board::height - 1 - r);
-                                        });
-                        }
+                for (auto const n : set_type{squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                        auto const r = static_cast<std::size_t>(Board::square(n).rank);
+                        table[std::to_underlying(color::white)][r].insert(n);
+                        table[std::to_underlying(color::black)][static_cast<std::size_t>(Board::height) - 1 - r].insert(n);
                 }
                 return table;
         }();
