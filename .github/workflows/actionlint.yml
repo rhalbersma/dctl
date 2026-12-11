@@ -22,4 +22,4 @@ on:
 jobs:
   # No inputs: the defaults are the policy this repository already had.
   actionlint:
-    uses: rhalbersma/cpp-ci/.github/workflows/actionlint.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    uses: rhalbersma/cpp-ci/.github/workflows/actionlint.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0

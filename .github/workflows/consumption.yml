@@ -22,13 +22,13 @@ on:
 jobs:
   # The three models live under test/consumer, which is where the shared workflow looks.
   consumption:
-    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@a634ddb30dc4da914d7eb281029e8f9bb85e2d63 # v0.16.0
+    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
       # CMakeLists.txt find_package()s Boost unconditionally, so every configure here needs vcpkg.
       vcpkg: true
       # The revisions CMakeLists.txt pins, in dependency order; install(EXPORT) cannot export a FetchContent build tree.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git 1775b4417e90d55f9aca97c67aaec2fff37193bf
-        https://github.com/rhalbersma/xstd-misc.git 02a2477a7fd09b44b3db8eff5e45b73eea084d9d
-        https://github.com/rhalbersma/xstd-bits.git 0c629aed8d83e315e21a0a5171ade4cb641818d9
+        https://github.com/rhalbersma/xstd-ints.git 19fc7d32a46e6f1e2b560b26b4ee60a69263377a
+        https://github.com/rhalbersma/xstd-misc.git 0406b1081adae62bf18f8e09e3d6c6599be33d7c
+        https://github.com/rhalbersma/xstd-bits.git 0852efcf04a5fc84a93e8bb3a5ef69ea09fc6339
         https://github.com/rhalbersma/tabula.git c6c036c0acc5be0a4711d9028df9949483b9b653

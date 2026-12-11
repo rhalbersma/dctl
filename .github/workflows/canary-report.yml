@@ -1,0 +1,31 @@
+#          Copyright Rein Halbersma 2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Canary Report
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The canary calls the compiler workflows rather than dispatching them, so its own run is the one to read back:
+# six hours after it starts, by when its longest leg has finished.
+on:
+  schedule:
+    - cron: '30 11 * * 1'
+  workflow_dispatch:
+
+jobs:
+  # How the canary's latest run ended, kept in one issue labelled canary while any of its legs fails.
+  report:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      - uses: rhalbersma/cpp-ci/.github/actions/canary-report@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+        with:
+          workflows: canary.yml

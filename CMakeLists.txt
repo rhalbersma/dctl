@@ -27,7 +27,7 @@ if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        GIT_TAG 1775b4417e90d55f9aca97c67aaec2fff37193bf # v0.2.2
+        GIT_TAG 19fc7d32a46e6f1e2b560b26b4ee60a69263377a # v0.2.4
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
@@ -38,29 +38,29 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        GIT_TAG 02a2477a7fd09b44b3db8eff5e45b73eea084d9d # v0.2.0
+        GIT_TAG 0406b1081adae62bf18f8e09e3d6c6599be33d7c # v0.2.2
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
 
-find_package(xstd-bits CONFIG QUIET)
+find_package(xstd-bits 0.1.1 CONFIG QUIET)
 if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 0c629aed8d83e315e21a0a5171ade4cb641818d9 # main
+        GIT_TAG 0852efcf04a5fc84a93e8bb3a5ef69ea09fc6339 # v0.1.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
 endif()
 
-find_package(tabula CONFIG QUIET)
+find_package(tabula 0.2.0 CONFIG QUIET)
 if(NOT tabula_FOUND)
     FetchContent_Declare(
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG c6c036c0acc5be0a4711d9028df9949483b9b653 # main
+        GIT_TAG c6c036c0acc5be0a4711d9028df9949483b9b653 # v0.2.0
         SYSTEM
     )
     FetchContent_MakeAvailable(tabula)
