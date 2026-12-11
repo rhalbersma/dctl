@@ -6,23 +6,23 @@
 #ifndef DCTL_CORE_BOARD_BASIC_BOARD_HPP
 #define DCTL_CORE_BOARD_BASIC_BOARD_HPP
 
-#include <dctl/core/board/board.hpp>    // board
-#include <tabula/board.hpp>             // contains, size
-#include <tabula/compass.hpp>           // compass, compass_points
-#include <tabula/embedding.hpp>         // embedding
-#include <tabula/labels/algebraic.hpp>  // to_algebraic
-#include <tabula/labels/numeric.hpp>    // to_numeric
-#include <tabula/played.hpp>            // played
-#include <tabula/square.hpp>            // square
-#include <algorithm>                    // min
-#include <array>                        // array
-#include <cassert>                      // assert
-#include <cstddef>                      // ptrdiff_t, size_t
-#include <iomanip>                      // setfill, setw
-#include <limits>                       // numeric_limits
-#include <ranges>                       // iota
-#include <sstream>                      // stringstream
-#include <string>                       // string
+#include <dctl/core/board/board.hpp>   // board
+#include <tabula/board.hpp>            // contains, size
+#include <tabula/compass.hpp>          // compass, compass_points
+#include <tabula/embedding.hpp>        // embedding
+#include <tabula/labels/algebraic.hpp> // to_algebraic
+#include <tabula/labels/numeric.hpp>   // to_numeric
+#include <tabula/played.hpp>           // played
+#include <tabula/square.hpp>           // square
+#include <algorithm>                   // min
+#include <array>                       // array
+#include <cassert>                     // assert
+#include <cstddef>                     // ptrdiff_t, size_t
+#include <iomanip>                     // setfill, setw
+#include <limits>                      // numeric_limits
+#include <ranges>                      // iota
+#include <sstream>                     // stringstream
+#include <string>                      // string
 
 namespace dctl::core {
 namespace block_adl {
