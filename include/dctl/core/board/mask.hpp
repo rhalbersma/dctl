@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
-#include <dctl/core/board/direction.hpp>           // direction
+#include <dctl/core/board/direction.hpp>           // direction, num_directions
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
 #include <tabula/ray.hpp>                          // rays
@@ -25,8 +25,6 @@ namespace dctl::core {
 template<class Board>
 class basic_mask
 {
-        static constexpr auto num_directions = 8UZ;
-
 public:
         // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
         using set_type    = xstd::bit_align<xstd::bit_least<xstd::bit_fixed_set<Board::bits()>>>;

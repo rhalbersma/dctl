@@ -6,16 +6,13 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_TABLES_HPP
 #define DCTL_CORE_MODEL_DETAIL_TABLES_HPP
 
-#include <dctl/core/board/direction.hpp>       // direction
-#include <dctl/core/board/mask.hpp>            // basic_mask
-#include <dctl/core/model/detail/index_of.hpp> // index_of
-#include <dctl/util/type_traits.hpp>           // set_t
-#include <tabula/tuple.hpp>                    // transform_to_array
-#include <array>                               // array
-#include <cassert>                             // assert
-#include <cstddef>                             // size_t
-#include <tuple>                               // tuple_size_v
-#include <type_traits>                         // decay_t
+#include <dctl/core/board/direction.hpp> // direction
+#include <dctl/core/board/mask.hpp>      // basic_mask
+#include <dctl/util/type_traits.hpp>     // set_t
+#include <array>                         // array
+#include <cassert>                       // assert
+#include <cstddef>                       // size_t
+#include <ranges>                        // iota
 
 namespace dctl::core::detail {
 
@@ -53,26 +50,27 @@ template<class Board>
 // The squares a long-ranged king could capture on, per square and direction: never the farthest square of a ray.
 template<class Rules, class Board>
 inline constexpr auto king_jump_table = [] -> auto {
-        using mask_type    = basic_mask<Board>;
-        using directions_t = std::decay_t<decltype(Rules::king_jump_directions)>;
-        using set_type     = set_t<mask_type>;
-        using table_type   = std::array<std::array<set_type, std::tuple_size_v<directions_t>>, Board::bits()>;
+        using mask_type           = basic_mask<Board>;
+        using set_type            = set_t<mask_type>;
+        constexpr auto directions = Rules::king_jump_directions;
+        using table_type          = std::array<std::array<set_type, directions.size()>, Board::bits()>;
         table_type result{};
         for (auto const sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-                result[sq] = tabula::transform_to_array(directions_t{}, [=](auto dir) -> set_type {
-                        auto targets = mask_type::ray(dir, sq); // a named set: MSVC's constant evaluator loses a temporary's derived type in operator&
-                        targets &= has_next<Board>(dir);
-                        return targets;
-                });
+                for (auto const n : std::views::iota(0UZ, directions.size())) {
+                        auto targets = mask_type::ray(directions[n], sq); // a named set: MSVC's constant evaluator loses a temporary's derived type in operator&
+                        targets &= has_next<Board>(directions[n]);
+                        result[sq][n] = targets;
+                }
         }
         return result;
 }();
 
-template<class Rules, class Board, class Direction, class Set>
-constexpr auto king_jump(std::size_t sq, Set const& empty) noexcept
+// The squares beyond a king along a constant direction that hold a piece, up to the farthest square it could capture on.
+template<class Rules, class Board, class Set>
+constexpr auto king_jump(auto dir, std::size_t sq, Set const& empty) noexcept
 {
         static_assert(Rules::is_long_ranged_king);
-        constexpr auto index = index_of<Direction>(Rules::king_jump_directions);
+        constexpr auto index = Rules::king_jump_directions.index_of(decltype(dir)::value);
         return king_jump_table<Rules, Board>[sq][index] - empty;
 }
 

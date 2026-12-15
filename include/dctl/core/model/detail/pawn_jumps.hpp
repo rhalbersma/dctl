@@ -6,16 +6,16 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP
 #define DCTL_CORE_MODEL_DETAIL_PAWN_JUMPS_HPP
 
-#include <dctl/core/board/direction.hpp>          // direction_c, reverse
+#include <dctl/core/board/direction.hpp>          // direction, remove_if, reverse, transform
 #include <dctl/core/board/mask.hpp>               // basic_mask
 #include <dctl/core/model/detail/king_jumps.hpp>  // promote_en_passant
 #include <dctl/core/model/detail/orientation.hpp> // oriented
 #include <dctl/core/model/detail/pattern.hpp>     // jump_from, jump_targets
 #include <dctl/core/model/detail/raii.hpp>        // capture, lift
+#include <dctl/core/model/detail/unroll.hpp>      // any_of, any_of_all, for_each
 #include <dctl/core/state/color.hpp>              // color, color_
 #include <dctl/core/state/piece.hpp>              // pawn_, king_
 #include <dctl/util/type_traits.hpp>              // action_t, board_t, rules_t, set_t
-#include <tabula/tuple.hpp>                       // any_of, any_of_all, for_each, remove_if, transform
 #include <cassert>                                // assert
 #include <cstddef>                                // size_t
 
@@ -33,70 +33,64 @@ class pawn_jumps<Rules, Board, color_<Side>>
         using set_type   = set_t<mask_type>;
         using king_jumps = detail::king_jumps<rules_type, board_type, color_<Side>>;
 
-        static constexpr auto pawn_jump_directions = tabula::transform(rules_type::pawn_jump_directions, [](auto dir) {
-                return direction_c<oriented<Side == color::black>(dir)>{};
-        });
+        static constexpr auto pawn_jump_directions = transform(rules_type::pawn_jump_directions, oriented<Side == color::black>);
 
 public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& targets, set_type const& empty) noexcept
         {
-                return tabula::any_of(pawn_jump_directions, [&](auto dir) {
+                return any_of<pawn_jump_directions>([&](auto dir) {
                         return not jump_targets<board_type>(dir, pawns, targets, empty).empty();
                 });
         }
 
-        [[nodiscard]] static constexpr auto generate(auto& builder) noexcept
+        [[nodiscard]] static constexpr auto generate(auto& builder) noexcept // NOLINT(bugprone-exception-escape): a move list holds the most moves a position has
         {
                 builder.with(piece::pawn);
                 raii::king_targets const guard1{builder};
-                tabula::for_each(pawn_jump_directions, [&](auto dir) {
-                        using direction_t = decltype(dir);
+                for_each<pawn_jump_directions>([&](auto dir) {
                         for (auto const from_sq : jump_from<board_type>(dir, builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
                                 raii::lift const guard2{from_sq, builder};
-                                capture<direction_t>(basic_mask<board_type>::step(dir, from_sq, 2), builder);
+                                capture(dir, basic_mask<board_type>::step(dir, from_sq, 2), builder);
                         }
                 });
         }
 
 private:
-        template<class Direction>
-        static constexpr auto capture(std::size_t sq, auto& builder)
+        static constexpr auto capture(auto dir, std::size_t sq, auto& builder)
                 -> void
         {
-                raii::capture const guard1{basic_mask<board_type>::step(Direction::value, sq, -1), builder};
+                raii::capture const guard1{basic_mask<board_type>::step(dir, sq, -1), builder};
                 if constexpr (rules_type::is_passing_promotion) {
                         if (mask_type::promotion(Side).contains(sq)) {
                                 raii::king_targets const guard2{builder};
-                                if (not king_jumps::template next_target_passing_promotion<Direction>(sq, builder)) {
+                                if (not king_jumps::next_target_passing_promotion(dir, sq, builder)) {
                                         builder.finalize(sq, piece::king);
                                 }
                         } else {
-                                if (next_target<Direction>(sq, builder)) {
+                                if (next_target(dir, sq, builder)) {
                                         return;
                                 }
                                 builder.finalize(sq, piece::pawn);
                         }
                 } else {
-                        if (next_target<Direction>(sq, builder)) {
+                        if (next_target(dir, sq, builder)) {
                                 return;
                         }
                         builder.finalize(sq, mask_type::promotion(Side).contains(sq) ? piece::king : piece::pawn);
                 }
         }
 
-        template<class Direction>
-        [[nodiscard]] static constexpr auto next_target(std::size_t sq, auto& builder) noexcept
+        [[nodiscard]] static constexpr auto next_target(auto dir, std::size_t sq, auto& builder) noexcept // NOLINT(bugprone-exception-escape): a move list holds the most moves a position has
         {
-                constexpr auto is_reverse = [](auto dir) {
-                        return dir == direction_c<reverse(Direction::value)>{};
-                };
+                constexpr auto scan_directions = remove_if(pawn_jump_directions, [](direction d) -> bool {
+                        return d == reverse(decltype(dir)::value);
+                });
 
-                return tabula::any_of_all(tabula::remove_if(pawn_jump_directions, is_reverse), [&](auto dir) {
-                        using direction_t = decltype(dir);
-                        if (not jump_from<board_type>(dir, builder.targets(), builder.pieces(empty_c)).contains(sq)) {
+                return any_of_all<scan_directions>([&](auto next) {
+                        if (not jump_from<board_type>(next, builder.targets(), builder.pieces(empty_c)).contains(sq)) {
                                 return false;
                         }
-                        capture<direction_t>(basic_mask<board_type>::step(dir, sq, 2), builder);
+                        capture(next, basic_mask<board_type>::step(next, sq, 2), builder);
                         return true;
                 });
         }

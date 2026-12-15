@@ -9,8 +9,8 @@
 #include <dctl/core/board/mask.hpp>           // basic_mask
 #include <dctl/core/model/detail/pattern.hpp> // move_dest
 #include <dctl/core/model/detail/tables.hpp>  // scan
+#include <dctl/core/model/detail/unroll.hpp>  // any_of, any_of_all
 #include <dctl/util/type_traits.hpp>          // set_t
-#include <tabula/tuple.hpp>                   // any_of, any_of_all
 #include <array>                              // array
 #include <cassert>                            // assert
 #include <cstddef>                            // size_t
@@ -29,7 +29,7 @@ class king_moves
                 std::array<set_type, Board::bits()> result{};
                 for (auto from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[from_sq] =
-                                tabula::any_of_all(king_move_directions, [&](auto dir) {
+                                any_of_all<king_move_directions>([&](auto dir) {
                                         return scan<Board, Rules::is_long_ranged_king, false, true>(dir, from_sq);
                                 });
                 }
@@ -44,7 +44,7 @@ class king_moves
                 if constexpr (Rules::is_long_ranged_king) {
                         // Each ray cut beyond its blocker keeps the blocker, which the mask of empty squares removes.
                         return (attacks_table[from_sq] ^
-                                tabula::any_of_all(king_move_directions, [&](auto dir) {
+                                any_of_all<king_move_directions>([&](auto dir) {
                                         auto const blockers = mask_type::ray(dir, from_sq) - empty;
                                         return blockers.empty() ? blockers : mask_type::ray(dir, mask_type::nearest(dir, blockers));
                                 })) &
@@ -58,7 +58,7 @@ public:
         [[nodiscard]] static constexpr auto detect(set_type const& kings, set_type const& empty) noexcept
         {
                 // A king of any range has a move exactly where a neighbouring square is empty.
-                return tabula::any_of(king_move_directions, [&](auto dir) {
+                return any_of<king_move_directions>([&](auto dir) {
                         return not move_dest<Board>(dir, kings, empty).empty();
                 });
         }
