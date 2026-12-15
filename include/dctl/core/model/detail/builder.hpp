@@ -105,7 +105,7 @@ public:
                 precedence_duplicates();
         }
 
-        [[nodiscard]] [[nodiscard]] [[nodiscard]] [[nodiscard]] [[nodiscard]] constexpr auto pieces(auto&&... args) const noexcept
+        [[nodiscard]] constexpr auto pieces(auto&&... args) const noexcept
                 requires (sizeof...(args) <= 2)
         {
                 return m_state.pieces(std::forward<decltype(args)>(args)...);
