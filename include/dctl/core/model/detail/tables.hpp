@@ -6,6 +6,7 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_TABLES_HPP
 #define DCTL_CORE_MODEL_DETAIL_TABLES_HPP
 
+#include <dctl/core/board/direction.hpp>       // direction
 #include <dctl/core/board/mask.hpp>            // basic_mask
 #include <dctl/core/model/detail/index_of.hpp> // index_of
 #include <dctl/util/type_traits.hpp>           // set_t
@@ -19,20 +20,20 @@
 namespace dctl::core::detail {
 
 // The squares a direction reaches from a square: all of them or the nearest, the square itself or not, and the last or not.
-template<class Board, class Direction, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
-[[nodiscard]] constexpr auto scan(std::size_t from)
+template<class Board, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
+[[nodiscard]] constexpr auto scan(direction const dir, std::size_t const from)
         -> set_t<basic_mask<Board>>
 {
         using set_type = set_t<basic_mask<Board>>;
         assert(Board::is_onboard(from));
-        auto targets = basic_mask<Board>::ray(Direction::value, from);
+        auto targets = basic_mask<Board>::ray(dir, from);
         if constexpr (not IncludesEdge) {
                 if (not targets.empty()) {
-                        targets.erase(basic_mask<Board>::farthest(Direction{}, targets));
+                        targets.erase(basic_mask<Board>::farthest(dir, targets));
                 }
         }
         if constexpr (not IsLongRanged) {
-                targets = targets.empty() ? set_type{} : set_type{basic_mask<Board>::nearest(Direction{}, targets)};
+                targets = targets.empty() ? set_type{} : set_type{basic_mask<Board>::nearest(dir, targets)};
         }
         if constexpr (IncludesFrom) {
                 targets.insert(from);
@@ -41,11 +42,13 @@ template<class Board, class Direction, bool IsLongRanged, bool IncludesFrom, boo
 }
 
 // The squares from which a direction steps onto another square: every square of a ray but its farthest.
-template<class Board, class Direction>
-inline constexpr auto has_next = [] -> set_t<basic_mask<Board>> {
+template<class Board>
+[[nodiscard]] constexpr auto has_next(direction const dir)
+        -> set_t<basic_mask<Board>>
+{
         auto const squares = set_t<basic_mask<Board>>{basic_mask<Board>::squares}; // a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-        return squares & basic_mask<Board>::step(Direction{}, squares, -1);
-}();
+        return squares & basic_mask<Board>::step(dir, squares, -1);
+}
 
 // The squares a long-ranged king could capture on, per square and direction: never the farthest square of a ray.
 template<class Rules, class Board>
@@ -57,8 +60,8 @@ inline constexpr auto king_jump_table = [] -> auto {
         table_type result{};
         for (auto const sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                 result[sq] = tabula::transform_to_array(directions_t{}, [=](auto dir) -> set_type {
-                        auto targets = mask_type::ray(decltype(dir)::value, sq); // a named set: MSVC's constant evaluator loses a temporary's derived type in operator&
-                        targets &= has_next<Board, decltype(dir)>;
+                        auto targets = mask_type::ray(dir, sq); // a named set: MSVC's constant evaluator loses a temporary's derived type in operator&
+                        targets &= has_next<Board>(dir);
                         return targets;
                 });
         }

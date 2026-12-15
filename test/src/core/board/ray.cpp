@@ -35,16 +35,16 @@ auto shift_scan(std::size_t from)
                 return Board::is_onboard(sq) and mask_type::squares.contains(sq);
         };
         auto const is_valid = [&](auto sq) {
-                return is_within(sq) and (IncludesEdge or is_within(mask_type::step(Direction{}, sq)));
+                return is_within(sq) and (IncludesEdge or is_within(mask_type::step(Direction::value, sq)));
         };
         if constexpr (not IncludesFrom) {
-                from = mask_type::step(Direction{}, from);
+                from = mask_type::step(Direction::value, from);
         }
         set_t<mask_type> targets;
         if constexpr (IsLongRanged) {
                 while (is_valid(from)) {
                         targets.insert(from);
-                        from = mask_type::step(Direction{}, from);
+                        from = mask_type::step(Direction::value, from);
                 }
         } else if (is_valid(from)) {
                 targets.insert(from);
@@ -61,8 +61,8 @@ auto is_shift_scan()
                 using direction_t = decltype(dir);
                 if constexpr (is_shiftable<Board, direction_t>) {
                         auto const squares = set_t<mask_type>{mask_type::squares};
-                        result &= std::ranges::all_of(squares, [](auto sq) {
-                                return detail::scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>(sq) == shift_scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>(sq);
+                        result &= std::ranges::all_of(squares, [dir](auto sq) {
+                                return detail::scan<Board, IsLongRanged, IncludesFrom, IncludesEdge>(dir, sq) == shift_scan<Board, direction_t, IsLongRanged, IncludesFrom, IncludesEdge>(sq);
                         });
                 }
         });
