@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
-#include <dctl/core/board/direction.hpp>           // direction, direction_c
+#include <dctl/core/board/direction.hpp>           // direction
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
 #include <tabula/ray.hpp>                          // rays
@@ -16,7 +16,7 @@
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
 #include <array>                                   // array
 #include <cassert>                                 // assert
-#include <cstddef>                                 // size_t
+#include <cstddef>                                 // ptrdiff_t, size_t
 #include <ranges>                                  // iota
 #include <utility>                                 // to_underlying
 
@@ -26,9 +26,6 @@ template<class Board>
 class basic_mask
 {
         static constexpr auto num_directions = 8UZ;
-
-        template<direction D>
-        static constexpr auto stride = Board::strides[std::to_underlying(D)];
 
 public:
         // The narrowest block that holds the board, filled to whole blocks so that a shift needs no trim of an unused tail.
@@ -127,46 +124,41 @@ public:
                 return ray_table[std::to_underlying(d)][sq];
         }
 
+        // The index step along a direction.
+        [[nodiscard]] static constexpr auto stride(direction const d) noexcept
+                -> std::ptrdiff_t
+        {
+                return Board::strides[std::to_underlying(d)];
+        }
+
         // A set's squares moved a number of steps along a direction, or back along it where the number is negative.
-        template<direction D>
-        [[nodiscard]] static constexpr auto step(direction_c<D> /* dir */, set_type const& s, int const distance = 1) noexcept
+        [[nodiscard]] static constexpr auto step(direction const d, set_type const& s, int const distance = 1) noexcept
                 -> set_type
         {
-                return xstd::shl(s, distance * stride<D>);
+                return xstd::shl(s, distance * stride(d));
         }
 
         // A step below bit 0 wraps around to a value that is_onboard turns away.
-        template<direction D>
-        [[nodiscard]] static constexpr auto step(direction_c<D> /* dir */, std::size_t const sq, int const distance = 1) noexcept
+        [[nodiscard]] static constexpr auto step(direction const d, std::size_t const sq, int const distance = 1) noexcept
                 -> std::size_t
         {
-                return sq + static_cast<std::size_t>(distance * stride<D>);
+                return sq + static_cast<std::size_t>(distance * stride(d));
         }
 
         // The square of a non-empty set that a direction reaches first.
-        template<direction D>
-        [[nodiscard]] static constexpr auto nearest(direction_c<D> /* dir */, set_type const& s) noexcept
+        [[nodiscard]] static constexpr auto nearest(direction const d, set_type const& s) noexcept
                 -> std::size_t
         {
                 assert(not s.empty());
-                if constexpr (stride<D> > 0) {
-                        return s.front();
-                } else {
-                        return s.back();
-                }
+                return stride(d) > 0 ? s.front() : s.back();
         }
 
         // The square of a non-empty set that a direction reaches last.
-        template<direction D>
-        [[nodiscard]] static constexpr auto farthest(direction_c<D> /* dir */, set_type const& s) noexcept
+        [[nodiscard]] static constexpr auto farthest(direction const d, set_type const& s) noexcept
                 -> std::size_t
         {
                 assert(not s.empty());
-                if constexpr (stride<D> > 0) {
-                        return s.back();
-                } else {
-                        return s.front();
-                }
+                return stride(d) > 0 ? s.back() : s.front();
         }
 
         static constexpr auto initial(color const c, int const separation) // Throws: Nothing.

@@ -6,51 +6,48 @@
 #ifndef DCTL_CORE_MODEL_DETAIL_PATTERN_HPP
 #define DCTL_CORE_MODEL_DETAIL_PATTERN_HPP
 
-#include <dctl/core/board/mask.hpp> // basic_mask
+#include <dctl/core/board/direction.hpp> // direction
+#include <dctl/core/board/mask.hpp>      // basic_mask
 
 namespace dctl::core {
 
-template<class Board, class Direction>
-struct move_dest
+// The squares a step along a direction reaches from a set, among the destinations.
+template<class Board, class Set>
+[[nodiscard]] constexpr auto move_dest(direction const dir, Set const& from, Set const& dest) noexcept
+        -> Set
 {
-        template<class Set>
-        [[nodiscard]] constexpr auto operator()(Set const& from, Set const& dest) const noexcept
-        {
-                return basic_mask<Board>::step(Direction{}, from) & dest;
-        }
-};
+        return basic_mask<Board>::step(dir, from) & dest;
+}
 
-template<class Board, class Direction>
-struct jump_from
+// The squares from which a jump along a direction takes a target and lands on a destination.
+template<class Board, class Set>
+[[nodiscard]] constexpr auto jump_from(direction const dir, Set const& targets, Set const& dest) noexcept
+        -> Set
 {
-        template<class Set>
-        [[nodiscard]] constexpr auto operator()(Set const& from, Set const& targets, Set const& dest) const noexcept
-        {
-                return from & basic_mask<Board>::step(Direction{}, targets, -1) & basic_mask<Board>::step(Direction{}, dest, -2);
-        }
+        return basic_mask<Board>::step(dir, targets, -1) & basic_mask<Board>::step(dir, dest, -2);
+}
 
-        template<class Set>
-        [[nodiscard]] constexpr auto operator()(Set const& targets, Set const& dest) const noexcept
-        {
-                return basic_mask<Board>::step(Direction{}, targets, -1) & basic_mask<Board>::step(Direction{}, dest, -2);
-        }
-};
-
-template<class Board, class Direction>
-struct jump_targets
+template<class Board, class Set>
+[[nodiscard]] constexpr auto jump_from(direction const dir, Set const& from, Set const& targets, Set const& dest) noexcept
+        -> Set
 {
-        template<class Set>
-        [[nodiscard]] constexpr auto operator()(Set const& from, Set const& targets, Set const& dest) const noexcept
-        {
-                return basic_mask<Board>::step(Direction{}, from) & targets & basic_mask<Board>::step(Direction{}, dest, -1);
-        }
+        return from & jump_from<Board>(dir, targets, dest);
+}
 
-        template<class Set>
-        [[nodiscard]] constexpr auto operator()(Set const& targets, Set const& dest) const noexcept
-        {
-                return targets & basic_mask<Board>::step(Direction{}, dest, -1);
-        }
-};
+// The targets a jump along a direction takes, landing on a destination.
+template<class Board, class Set>
+[[nodiscard]] constexpr auto jump_targets(direction const dir, Set const& targets, Set const& dest) noexcept
+        -> Set
+{
+        return targets & basic_mask<Board>::step(dir, dest, -1);
+}
+
+template<class Board, class Set>
+[[nodiscard]] constexpr auto jump_targets(direction const dir, Set const& from, Set const& targets, Set const& dest) noexcept
+        -> Set
+{
+        return basic_mask<Board>::step(dir, from) & jump_targets<Board>(dir, targets, dest);
+}
 
 } // namespace dctl::core
 

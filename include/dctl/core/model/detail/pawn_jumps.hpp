@@ -41,7 +41,7 @@ public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& targets, set_type const& empty) noexcept
         {
                 return tabula::any_of(pawn_jump_directions, [&](auto dir) {
-                        return not jump_targets<board_type, decltype(dir)>{}(pawns, targets, empty).empty();
+                        return not jump_targets<board_type>(dir, pawns, targets, empty).empty();
                 });
         }
 
@@ -51,9 +51,9 @@ public:
                 raii::king_targets const guard1{builder};
                 tabula::for_each(pawn_jump_directions, [&](auto dir) {
                         using direction_t = decltype(dir);
-                        for (auto const from_sq : jump_from<board_type, direction_t>{}(builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
+                        for (auto const from_sq : jump_from<board_type>(dir, builder.pieces(color_c<Side>, pawn_c), builder.targets(), builder.pieces(empty_c))) {
                                 raii::lift const guard2{from_sq, builder};
-                                capture<direction_t>(basic_mask<board_type>::step(direction_t{}, from_sq, 2), builder);
+                                capture<direction_t>(basic_mask<board_type>::step(dir, from_sq, 2), builder);
                         }
                 });
         }
@@ -63,7 +63,7 @@ private:
         static constexpr auto capture(std::size_t sq, auto& builder)
                 -> void
         {
-                raii::capture const guard1{basic_mask<board_type>::step(Direction{}, sq, -1), builder};
+                raii::capture const guard1{basic_mask<board_type>::step(Direction::value, sq, -1), builder};
                 if constexpr (rules_type::is_passing_promotion) {
                         if (mask_type::promotion(Side).contains(sq)) {
                                 raii::king_targets const guard2{builder};
@@ -93,10 +93,10 @@ private:
 
                 return tabula::any_of_all(tabula::remove_if(pawn_jump_directions, is_reverse), [&](auto dir) {
                         using direction_t = decltype(dir);
-                        if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) {
+                        if (not jump_from<board_type>(dir, builder.targets(), builder.pieces(empty_c)).contains(sq)) {
                                 return false;
                         }
-                        capture<direction_t>(basic_mask<board_type>::step(direction_t{}, sq, 2), builder);
+                        capture<direction_t>(basic_mask<board_type>::step(dir, sq, 2), builder);
                         return true;
                 });
         }

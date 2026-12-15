@@ -46,10 +46,10 @@ public:
                                         if (blockers.empty()) {
                                                 return false;
                                         }
-                                        auto const first = basic_mask<board_type>::nearest(direction_t{}, blockers);
-                                        return jump_targets<board_type, direction_t>{}(targets, empty).contains(first);
+                                        auto const first = basic_mask<board_type>::nearest(dir, blockers);
+                                        return jump_targets<board_type>(dir, targets, empty).contains(first);
                                 } else {
-                                        return jump_from<board_type, direction_t>{}(targets, empty).contains(from_sq);
+                                        return jump_from<board_type>(dir, targets, empty).contains(from_sq);
                                 }
                         });
                 });
@@ -68,16 +68,16 @@ public:
                                         if (blockers.empty()) {
                                                 return;
                                         }
-                                        auto const first = basic_mask<board_type>::nearest(direction_t{}, blockers);
-                                        if (not jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) {
+                                        auto const first = basic_mask<board_type>::nearest(dir, blockers);
+                                        if (not jump_targets<board_type>(dir, builder.targets(), builder.pieces(empty_c)).contains(first)) {
                                                 return;
                                         }
-                                        capture<direction_t>(basic_mask<board_type>::step(direction_t{}, first), builder);
+                                        capture<direction_t>(basic_mask<board_type>::step(dir, first), builder);
                                 } else {
-                                        if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(from_sq)) {
+                                        if (not jump_from<board_type>(dir, builder.targets(), builder.pieces(empty_c)).contains(from_sq)) {
                                                 return;
                                         }
-                                        capture<direction_t>(basic_mask<board_type>::step(direction_t{}, from_sq, 2), builder);
+                                        capture<direction_t>(basic_mask<board_type>::step(dir, from_sq, 2), builder);
                                 }
                         });
                 }
@@ -107,10 +107,10 @@ private:
         static constexpr auto capture(std::size_t sq, auto& builder)
                 -> void
         {
-                raii::capture const guard{basic_mask<board_type>::step(Direction{}, sq, -1), builder};
+                raii::capture const guard{basic_mask<board_type>::step(Direction::value, sq, -1), builder};
                 if (not next_target<Direction>(sq, builder)) {
                         if constexpr (rules_type::is_long_ranged_king and not rules_type::is_land_behind_piece and rules_type::is_halt_behind_king) {
-                                if (builder.is_last_jumped_king(basic_mask<board_type>::step(Direction{}, sq, -1))) {
+                                if (builder.is_last_jumped_king(basic_mask<board_type>::step(Direction::value, sq, -1))) {
                                         return builder.finalize(sq);
                                 }
                                 return add_sliding_jumps<Direction>(sq, builder);
@@ -131,7 +131,7 @@ private:
                 auto const empty = builder.pieces(empty_c);
                 do {
                         builder.finalize(sq);
-                        sq = basic_mask<board_type>::step(Direction{}, sq);
+                        sq = basic_mask<board_type>::step(Direction::value, sq);
                 } while (empty.contains(sq));
         }
 
@@ -151,7 +151,7 @@ private:
                 } else {
                         auto found_next  = scan(king_scan_directions, sq, builder);
                         auto const empty = builder.pieces(empty_c);
-                        for (sq = basic_mask<board_type>::step(Direction{}, sq); empty.contains(sq); sq = basic_mask<board_type>::step(Direction{}, sq)) {
+                        for (sq = basic_mask<board_type>::step(Direction::value, sq); empty.contains(sq); sq = basic_mask<board_type>::step(Direction::value, sq)) {
                                 found_next |= scan(king_turn_directions, sq, builder);
                         }
                         return found_next;
@@ -169,16 +169,16 @@ private:
                                 if (blockers.empty()) {
                                         return false;
                                 }
-                                auto const first = basic_mask<board_type>::nearest(direction_t{}, blockers);
-                                if (not jump_targets<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(first)) {
+                                auto const first = basic_mask<board_type>::nearest(dir, blockers);
+                                if (not jump_targets<board_type>(dir, builder.targets(), builder.pieces(empty_c)).contains(first)) {
                                         return false;
                                 }
-                                capture<direction_t>(basic_mask<board_type>::step(direction_t{}, first), builder);
+                                capture<direction_t>(basic_mask<board_type>::step(dir, first), builder);
                         } else {
-                                if (not jump_from<board_type, direction_t>{}(builder.targets(), builder.pieces(empty_c)).contains(sq)) {
+                                if (not jump_from<board_type>(dir, builder.targets(), builder.pieces(empty_c)).contains(sq)) {
                                         return false;
                                 }
-                                capture<direction_t>(basic_mask<board_type>::step(direction_t{}, sq, 2), builder);
+                                capture<direction_t>(basic_mask<board_type>::step(dir, sq, 2), builder);
                         }
                         return true;
                 });

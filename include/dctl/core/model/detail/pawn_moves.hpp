@@ -33,7 +33,7 @@ public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& empty) noexcept
         {
                 return tabula::any_of(pawn_move_directions, [&](auto dir) {
-                        return not move_dest<Board, decltype(dir)>{}(pawns, empty).empty();
+                        return not move_dest<Board>(dir, pawns, empty).empty();
                 });
         }
 
@@ -41,7 +41,7 @@ public:
         {
                 return tabula::accumulate(
                         tabula::transform(pawn_move_directions, [&](auto dir) {
-                                return move_dest<Board, decltype(dir)>{}(pawns, empty).size();
+                                return move_dest<Board>(dir, pawns, empty).size();
                         })
                 );
         }
@@ -49,9 +49,8 @@ public:
         static constexpr auto generate(set_type const& pawns, set_type const& empty, auto& actions) noexcept
         {
                 tabula::for_each(pawn_move_directions, [&](auto dir) {
-                        using direction_t = decltype(dir);
-                        for (auto const dest_sq : move_dest<Board, direction_t>{}(pawns, empty)) {
-                                actions.emplace_back(basic_mask<Board>::step(direction_t{}, dest_sq, -1), dest_sq, mask_type::promotion(Side).contains(dest_sq));
+                        for (auto const dest_sq : move_dest<Board>(dir, pawns, empty)) {
+                                actions.emplace_back(basic_mask<Board>::step(dir, dest_sq, -1), dest_sq, mask_type::promotion(Side).contains(dest_sq));
                         }
                 });
         }

@@ -30,7 +30,7 @@ class king_moves
                 for (auto from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[from_sq] =
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
-                                        return scan<Board, decltype(dir), Rules::is_long_ranged_king, false, true>(from_sq);
+                                        return scan<Board, Rules::is_long_ranged_king, false, true>(dir, from_sq);
                                 });
                 }
                 return result;
@@ -45,9 +45,8 @@ class king_moves
                         // Each ray cut beyond its blocker keeps the blocker, which the mask of empty squares removes.
                         return (attacks_table[from_sq] ^
                                 tabula::any_of_all(king_move_directions, [&](auto dir) {
-                                        using direction_t   = decltype(dir);
-                                        auto const blockers = mask_type::ray(direction_t::value, from_sq) - empty;
-                                        return blockers.empty() ? blockers : mask_type::ray(direction_t::value, mask_type::nearest(direction_t{}, blockers));
+                                        auto const blockers = mask_type::ray(dir, from_sq) - empty;
+                                        return blockers.empty() ? blockers : mask_type::ray(dir, mask_type::nearest(dir, blockers));
                                 })) &
                                empty;
                 } else {
@@ -60,7 +59,7 @@ public:
         {
                 // A king of any range has a move exactly where a neighbouring square is empty.
                 return tabula::any_of(king_move_directions, [&](auto dir) {
-                        return not move_dest<Board, decltype(dir)>{}(kings, empty).empty();
+                        return not move_dest<Board>(dir, kings, empty).empty();
                 });
         }
 
