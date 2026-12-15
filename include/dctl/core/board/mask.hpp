@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_BOARD_MASK_HPP
 #define DCTL_CORE_BOARD_MASK_HPP
 
-#include <dctl/core/board/direction.hpp>           // direction, num_directions
+#include <dctl/core/board/direction.hpp>           // direction, direction_c, num_directions
 #include <dctl/core/state/color.hpp>               // black, white
 #include <boost/integer.hpp>                       // uint_value_t
 #include <tabula/ray.hpp>                          // rays
@@ -144,19 +144,29 @@ public:
         }
 
         // The square of a non-empty set that a direction reaches first.
-        [[nodiscard]] static constexpr auto nearest(direction const d, set_type const& s) noexcept
+        template<direction D>
+        [[nodiscard]] static constexpr auto nearest(direction_c<D>, set_type const& s) noexcept
                 -> std::size_t
         {
                 assert(not s.empty());
-                return stride(d) > 0 ? s.front() : s.back();
+                if constexpr (stride(D) > 0) {
+                        return s.front();
+                } else {
+                        return s.back();
+                }
         }
 
         // The square of a non-empty set that a direction reaches last.
-        [[nodiscard]] static constexpr auto farthest(direction const d, set_type const& s) noexcept
+        template<direction D>
+        [[nodiscard]] static constexpr auto farthest(direction_c<D>, set_type const& s) noexcept
                 -> std::size_t
         {
                 assert(not s.empty());
-                return stride(d) > 0 ? s.back() : s.front();
+                if constexpr (stride(D) > 0) {
+                        return s.back();
+                } else {
+                        return s.front();
+                }
         }
 
         static constexpr auto initial(color const c, int const separation) // Throws: Nothing.

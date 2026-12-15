@@ -18,7 +18,7 @@ namespace dctl::core::detail {
 
 // The squares a direction reaches from a square: all of them or the nearest, the square itself or not, and the last or not.
 template<class Board, bool IsLongRanged, bool IncludesFrom, bool IncludesEdge>
-[[nodiscard]] constexpr auto scan(direction const dir, std::size_t const from)
+[[nodiscard]] constexpr auto scan(auto const dir, std::size_t const from)
         -> set_t<basic_mask<Board>>
 {
         using set_type = set_t<basic_mask<Board>>;

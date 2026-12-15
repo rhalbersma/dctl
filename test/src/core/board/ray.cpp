@@ -7,6 +7,7 @@
 #include <dctl/core/board/direction.hpp>     // direction, direction_set
 #include <dctl/core/board/mask.hpp>          // basic_mask
 #include <dctl/core/model/detail/tables.hpp> // scan
+#include <dctl/core/model/detail/unroll.hpp> // for_each
 #include <dctl/util/type_traits.hpp>         // set_t
 #include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <algorithm>                         // all_of
@@ -60,14 +61,14 @@ auto is_shift_scan()
 {
         using mask_type = basic_mask<Board>;
         auto result     = true;
-        for (auto const dir : all_directions) {
+        detail::for_each<all_directions>([&](auto dir) -> void {
                 if (is_shiftable<Board>(dir)) {
                         auto const squares = set_t<mask_type>{mask_type::squares};
-                        result &= std::ranges::all_of(squares, [dir](auto sq) {
+                        result &= std::ranges::all_of(squares, [dir](auto sq) -> bool {
                                 return detail::scan<Board, IsLongRanged, IncludesFrom, IncludesEdge>(dir, sq) == shift_scan<Board, IsLongRanged, IncludesFrom, IncludesEdge>(dir, sq);
                         });
                 }
-        }
+        });
         return result;
 }
 
