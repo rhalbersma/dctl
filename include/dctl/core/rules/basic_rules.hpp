@@ -6,7 +6,7 @@
 #ifndef DCTL_CORE_RULES_BASIC_RULES_HPP
 #define DCTL_CORE_RULES_BASIC_RULES_HPP
 
-#include <dctl/core/board/direction.hpp> // direction, directions_c
+#include <dctl/core/board/direction.hpp> // direction, direction_set
 #include <dctl/core/rules/rules.hpp>     // rules
 #include <dctl/util/type_traits.hpp>     // board_t
 #include <cstdint>                       // uint8_t
@@ -101,27 +101,18 @@ struct basic_rules
                 }
         }();
 
-        static constexpr auto pawn_move_directions = directions_c<direction::NE, direction::NW>;
+        static constexpr auto pawn_move_directions = direction_set{direction::NE, direction::NW};
 
-        static constexpr auto pawn_jump_directions = [] -> auto {
-                if constexpr (R.is_orthogonal_jumps) {
-                        return directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
-                } else if constexpr (R.is_backward_pawn_jump) {
-                        return directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
-                } else {
-                        return directions_c<direction::NE, direction::NW>;
-                }
-        }();
+        static constexpr auto pawn_jump_directions =
+                R.is_orthogonal_jumps     ? direction_set{direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE}
+                : R.is_backward_pawn_jump ? direction_set{direction::NE, direction::NW, direction::SW, direction::SE}
+                                          : direction_set{direction::NE, direction::NW};
 
-        static constexpr auto king_move_directions = directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
+        static constexpr auto king_move_directions = direction_set{direction::NE, direction::NW, direction::SW, direction::SE};
 
-        static constexpr auto king_jump_directions = [] -> auto {
-                if constexpr (R.is_orthogonal_jumps) {
-                        return directions_c<direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE>;
-                } else {
-                        return directions_c<direction::NE, direction::NW, direction::SW, direction::SE>;
-                }
-        }();
+        static constexpr auto king_jump_directions =
+                R.is_orthogonal_jumps ? direction_set{direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE}
+                                      : direction_set{direction::NE, direction::NW, direction::SW, direction::SE};
 };
 
 } // namespace dctl::core
