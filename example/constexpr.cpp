@@ -14,13 +14,13 @@ auto main() -> int
         /*
         #ifdef __cpp_lib_constexpr_vector
           static_assert(
-            traversal::depth_limited_count<true>( // perft with bulk-counting
+            tabula::perft(                        // perft with bulk-counting
+              drop_duplicates_gen,                // no duplicate captures
               basic_state<
                 international,
                 basic_board<boards::international>
               >::initial(),                       // the starting position in International Draughts
-              7,                                  // depth = 7
-              drop_duplicates_gen                 // no duplicate captures
+              7                                   // depth = 7
             ) == 1'049'442
           );
         #endif

@@ -7,35 +7,15 @@
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
 #include <dctl/core.hpp>
+#include <tabula/game/perft.hpp> // perft
 #include <dctl/util/stopwatch.hpp>
 #include <algorithm> // sort
 #include <chrono>    // milliseconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
-#include <numeric>
 
 namespace dctl::algo::traversal {
-
-template<bool IsBulk>
-[[nodiscard]] constexpr auto depth_limited_count(auto const& state, int depth, auto const& model) noexcept
-        -> std::size_t
-{
-        if constexpr (IsBulk) {
-                if (depth == 1) {
-                        return model.count(state);
-                }
-        } else {
-                if (depth == 0) {
-                        return 1;
-                }
-        }
-
-        auto const actions = model.generate(state);
-        return std::accumulate(actions.cbegin(), actions.cend(), 0UZ, [&](auto sum, auto const& action) {
-                return sum + depth_limited_count<IsBulk>(successor(state, action), depth - 1, model);
-        });
-}
 
 void announce(auto const& state, int depth)
 {
@@ -95,7 +75,7 @@ constexpr auto perft(auto const& state, int depth_limit, auto const& model)
         stopwatch.start_stop();
         for (auto depth = 1; depth <= depth_limit; ++depth) {
                 stopwatch.split_reset();
-                auto const nodes = depth_limited_count<true>(state, depth, model);
+                auto const nodes = tabula::perft(model, state, static_cast<std::size_t>(depth));
                 stopwatch.split_reset();
                 report(depth, nodes, stopwatch);
         }
@@ -115,7 +95,7 @@ auto divide(auto const& state, int depth, auto const& model)
         stopwatch.start_stop();
         for (auto index = 1UZ; auto const& action : actions) {
                 print_move(index++, action);
-                auto const sub_count = depth_limited_count<true>(successor(state, action), depth - 1, model);
+                auto const sub_count = tabula::perft(model, model.result(state, action), static_cast<std::size_t>(depth - 1));
                 leaf_nodes += sub_count;
                 stopwatch.split_reset();
                 report(depth - 1, sub_count, stopwatch);
