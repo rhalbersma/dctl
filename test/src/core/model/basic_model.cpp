@@ -6,7 +6,7 @@
 #include <dctl/core/model.hpp>      // drop_duplicates_gen, keep_duplicates_gen
 #include <dctl/core/state.hpp>      // basic_state
 #include <dctl/core/variant.hpp>    // frisian, international
-#include <tabula/game/model.hpp>    // count, detect, transition_model
+#include <tabula/game/model.hpp>    // count, detect, model
 #include <tabula/game/perft.hpp>    // divide, perft
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 #include <cstddef>                  // size_t
@@ -24,9 +24,9 @@ BOOST_AUTO_TEST_SUITE(ModelBasicModel)
 // The move generator is a transition model, keeping or dropping duplicate captures alike.
 BOOST_AUTO_TEST_CASE(IsATransitionModel)
 {
-        static_assert(tabula::transition_model<basic_model<keep_duplicates_tag>, international_state>);
-        static_assert(tabula::transition_model<basic_model<drop_duplicates_tag>, international_state>);
-        static_assert(tabula::transition_model<basic_model<drop_duplicates_tag>, frisian_state>);
+        static_assert(tabula::model<basic_model<keep_duplicates_tag>, international_state>);
+        static_assert(tabula::model<basic_model<drop_duplicates_tag>, international_state>);
+        static_assert(tabula::model<basic_model<drop_duplicates_tag>, frisian_state>);
         BOOST_CHECK(true);
 }
 

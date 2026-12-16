@@ -9,8 +9,7 @@
 #include <dctl/core/board/mask.hpp>                          // basic_mask
 #include <dctl/core/state/piece.hpp>                         // pawn, king
 #include <dctl/util/type_traits.hpp>                         // set_t, square_t
-#include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member_t
-#include <xstd/misc/type_traits/no_unique_address.hpp>       // XSTD_NO_UNIQUE_ADDRESS
+#include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
 #include <cassert>                                           // assert
 #include <cstddef>                                           // size_t
 
