@@ -22,45 +22,45 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # SYSTEM keeps their headers out of this project's warnings, as an installed package's already are.
 include(FetchContent)
 
-find_package(xstd-ints 0.2.2 CONFIG QUIET)
+find_package(xstd-ints 0.4.0 CONFIG QUIET)
 if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        GIT_TAG 0e3f8a3cb8c6fe47e2f39b842e6bdb5de4f9d19f # v0.2.4
+        GIT_TAG cc82a9f5b691826b5a4028433319ec1ac5c3dd43 # v0.4.0
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
 endif()
 
-find_package(xstd-misc 0.2.0 CONFIG QUIET)
+find_package(xstd-misc 0.3.0 CONFIG QUIET)
 if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        GIT_TAG 0406b1081adae62bf18f8e09e3d6c6599be33d7c # v0.2.2
+        GIT_TAG c1e6218a82756b292c9e1f5ea3e0e1475585a57a # v0.3.0
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
 
-find_package(xstd-bits 0.1.1 CONFIG QUIET)
+find_package(xstd-bits 0.2.0 CONFIG QUIET)
 if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 458531914860d5d0f1f9ef85a82ac22f203aff51 # v0.1.1
+        GIT_TAG 69e9aa6eafac331640b46b6008f0007cc36bb115 # v0.2.0
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
 endif()
 
-find_package(tabula 0.2.0 CONFIG QUIET)
+find_package(tabula 0.3.0 CONFIG QUIET)
 if(NOT tabula_FOUND)
     FetchContent_Declare(
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG a0c2c3e11a57681a99ed9acf5b7924744d44b110 # v0.2.0
+        GIT_TAG 85ae18cb9ddbcc39ff9ebdf0c06c5e9311632262 # main after v0.3.0
         SYSTEM
     )
     FetchContent_MakeAvailable(tabula)
