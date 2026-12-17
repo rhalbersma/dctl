@@ -24,7 +24,7 @@ class basic_retro_transition
         using model = basic_retro_model;
 
 public:
-        using state_type  = basic_state<V>;
+        using state_type  = basic_state<V>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 sees parentheses around a reference template argument
         using action_type = basic_action<rules_t<state_type>, board_t<state_type>>;
 
         [[nodiscard]] constexpr auto generate(state_type const& s) const

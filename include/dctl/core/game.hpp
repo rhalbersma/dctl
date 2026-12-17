@@ -33,8 +33,8 @@ template<variant const& V, objective O = objectives::standard>
 class basic_game
 {
 public:
-        using transition_type = basic_transition<V>;
-        using state_type      = basic_state<V>;
+        using transition_type = basic_transition<V>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 sees parentheses around a reference template argument
+        using state_type      = basic_state<V>;      // NOLINT(readability-redundant-parentheses): clang-tidy 23 sees parentheses around a reference template argument
 
         [[nodiscard]] constexpr auto transition() const noexcept
                 -> transition_type
