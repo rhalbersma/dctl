@@ -55,12 +55,12 @@ if(NOT xstd-bits_FOUND)
     FetchContent_MakeAvailable(xstd-bits)
 endif()
 
-find_package(tabula 0.3.0 CONFIG QUIET)
+find_package(tabula 0.4.0 CONFIG QUIET)
 if(NOT tabula_FOUND)
     FetchContent_Declare(
         tabula
         GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG 85ae18cb9ddbcc39ff9ebdf0c06c5e9311632262 # main after v0.3.0
+        GIT_TAG ecacd1d1e9323dc750db45a7ed00a8d8aa503bb9 # v0.4.0
         SYSTEM
     )
     FetchContent_MakeAvailable(tabula)
