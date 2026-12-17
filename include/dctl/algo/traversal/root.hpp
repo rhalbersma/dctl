@@ -7,13 +7,8 @@
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
 #include <dctl/action.hpp>
-#include <dctl/board.hpp>
-#include <dctl/game.hpp>
-#include <dctl/rules.hpp>
 #include <dctl/state.hpp>
-#include <dctl/transition.hpp>
 #include <dctl/util/stopwatch.hpp>
-#include <dctl/variant.hpp>
 #include <tabula/game/perft.hpp> // perft
 #include <algorithm>             // sort
 #include <chrono>                // milliseconds

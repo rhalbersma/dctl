@@ -14,19 +14,14 @@
 #include <dctl/algo/search/score.hpp>
 #include <dctl/algo/search/transposition.hpp>
 #include <dctl/algo/search/variation.hpp>
-#include <dctl/board.hpp>
 #include <dctl/eval.hpp>
-#include <dctl/game.hpp>
-#include <dctl/rules.hpp>
 #include <dctl/state.hpp>
-#include <dctl/transition.hpp>
 #include <dctl/util/hash/extract.hpp>
 #include <dctl/util/hash/map.hpp>
 #include <dctl/util/hash/replace.hpp>
 #include <dctl/util/statistics.hpp>
 #include <dctl/util/stopwatch.hpp>
 #include <dctl/util/type_traits.hpp> // board_t, rules_t
-#include <dctl/variant.hpp>
 #include <boost/algorithm/cxx11/iota.hpp>
 #include <cassert> // assert
 #include <chrono>  // seconds
@@ -34,7 +29,6 @@
 #include <iomanip>
 #include <iostream>
 #include <iterator> // back_inserter
-#include <vector>   // vector
 
 namespace dctl::algo::search {
 

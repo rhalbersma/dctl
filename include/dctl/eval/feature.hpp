@@ -6,12 +6,13 @@
 #ifndef DCTL_EVAL_FEATURE_HPP
 #define DCTL_EVAL_FEATURE_HPP
 
-#include <dctl/eval/weight.hpp>      // Weight
-#include <dctl/state/piece.hpp>      // king_c, pawn_c
-#include <dctl/transition.hpp>       // count, select::move
-#include <dctl/util/type_traits.hpp> // board_t, mask_t, rules_t
-#include <cstdlib>                   // abs
-#include <type_traits>               // remove_cvref_t
+#include <dctl/eval/weight.hpp>                           // Weight
+#include <dctl/rules/type_traits.hpp>                     // drop_duplicates_tag
+#include <dctl/state/piece.hpp>                           // king_c, pawn_c
+#include <dctl/transition/detail/successor_generator.hpp> // successor_generator
+#include <dctl/util/type_traits.hpp>                      // board_t, mask_t, rules_t
+#include <cstdlib>                                        // abs
+#include <type_traits>                                    // remove_cvref_t
 
 namespace dctl::eval {
 
