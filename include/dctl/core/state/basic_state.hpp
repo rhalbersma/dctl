@@ -70,6 +70,8 @@ private:
         }
 
 public:
+        basic_state() = default;
+
         [[nodiscard]] constexpr basic_state(position_type const& p, color c) noexcept
                 : m_position(p)
                 , m_mrpk()

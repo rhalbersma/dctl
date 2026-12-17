@@ -13,7 +13,7 @@
 #include <tabula/game/transition.hpp>      // transition, transition_action_t, transition_state_t
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 #include <algorithm>                       // any_of
-#include <concepts>                        // same_as
+#include <concepts>                        // regular, same_as
 #include <cstddef>                         // size_t
 #include <map>                             // map
 #include <numeric>                         // accumulate
@@ -31,6 +31,7 @@ BOOST_AUTO_TEST_SUITE(ModelTransition)
 BOOST_AUTO_TEST_CASE(StatesAndActionsKeyOrderedContainers)
 {
         static_assert(tabula::state<international_state> and tabula::state<frisian_state>);
+        static_assert(std::regular<international_state> and std::regular<tabula::transition_action_t<basic_transition<variants::international>>>);
         static_assert(tabula::action<tabula::transition_action_t<basic_transition<variants::frisian>>>);
         auto const state = international_state::initial();
         auto successors  = std::map<tabula::transition_action_t<basic_transition<variants::international>>, international_state>();
