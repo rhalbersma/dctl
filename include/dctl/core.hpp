@@ -8,6 +8,7 @@
 
 #include <dctl/core/action.hpp>  // IWYU pragma: export
 #include <dctl/core/board.hpp>   // IWYU pragma: export
+#include <dctl/core/game.hpp>    // IWYU pragma: export
 #include <dctl/core/model.hpp>   // IWYU pragma: export
 #include <dctl/core/rules.hpp>   // IWYU pragma: export
 #include <dctl/core/state.hpp>   // IWYU pragma: export

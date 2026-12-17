@@ -12,6 +12,7 @@
 #include <dctl/core/state/position/legal.hpp> // is_legal
 #include <dctl/util/type_traits.hpp>          // set_t
 #include <cassert>                            // assert
+#include <compare>                            // strong_ordering
 #include <utility>                            // forward
 
 namespace dctl::core::wpo {
@@ -30,8 +31,9 @@ private:
         set_type m_occup;
 
 public:
-        position()                                     = default;
-        auto operator==(position const&) const -> bool = default;
+        position()                                                      = default;
+        auto operator==(position const&) const -> bool                  = default;
+        auto operator<=>(position const&) const -> std::strong_ordering = default;
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns, set_type black_kings, set_type white_kings) noexcept
                 : m_white(white_pawns | white_kings)

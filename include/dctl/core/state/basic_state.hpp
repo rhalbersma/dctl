@@ -15,6 +15,7 @@
 #include <dctl/util/type_traits.hpp>                         // set_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
 #include <cassert>                                           // assert
+#include <compare>                                           // strong_ordering
 #include <utility>                                           // forward
 
 namespace dctl::core {
@@ -27,7 +28,8 @@ inline constexpr auto nullmove = nullmove_t{};
 template<class Board>
 struct most_recently_pushed_king
 {
-        auto operator==(most_recently_pushed_king const&) const -> bool = default;
+        auto operator==(most_recently_pushed_king const&) const -> bool                  = default;
+        auto operator<=>(most_recently_pushed_king const&) const -> std::strong_ordering = default;
 };
 
 template<variant const& V>
@@ -76,7 +78,8 @@ public:
                 assert_invariants();
         }
 
-        auto operator==(basic_state const&) const -> bool = default;
+        auto operator==(basic_state const&) const -> bool                  = default;
+        auto operator<=>(basic_state const&) const -> std::strong_ordering = default;
 
         [[nodiscard]] static constexpr auto initial(int separation = Rules::initial_position_gap + (Board::height % 2)) noexcept
                 -> basic_state

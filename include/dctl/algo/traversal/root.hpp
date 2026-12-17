@@ -7,10 +7,10 @@
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
 #include <dctl/core.hpp>
-#include <tabula/game/perft.hpp> // perft
 #include <dctl/util/stopwatch.hpp>
-#include <algorithm> // sort
-#include <chrono>    // milliseconds
+#include <tabula/game/perft.hpp> // perft
+#include <algorithm>             // sort
+#include <chrono>                // milliseconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -68,24 +68,28 @@ inline void summary(std::size_t leafs)
         std::cout << "Total leafs: " << leafs << "\n\n";
 }
 
-constexpr auto perft(auto const& state, int depth_limit, auto const& model)
+template<class State>
+constexpr auto perft(State const& state, int depth_limit, auto const& model)
 {
+        auto const transition = core::transition_for<State>(model);
         announce(state, depth_limit);
         util::Stopwatch stopwatch;
         stopwatch.start_stop();
         for (auto depth = 1; depth <= depth_limit; ++depth) {
                 stopwatch.split_reset();
-                auto const nodes = tabula::perft(model, state, static_cast<std::size_t>(depth));
+                auto const nodes = tabula::perft(transition, state, static_cast<std::size_t>(depth));
                 stopwatch.split_reset();
                 report(depth, nodes, stopwatch);
         }
 }
 
-auto divide(auto const& state, int depth, auto const& model)
+template<class State>
+auto divide(State const& state, int depth, auto const& model)
 {
-        auto leaf_nodes = 0UZ;
+        auto const transition = core::transition_for<State>(model);
+        auto leaf_nodes       = 0UZ;
 
-        auto actions = model.generate(state);
+        auto actions = transition.generate(state);
         std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                 return str_numeric(lhs) < str_numeric(rhs);
         });
@@ -95,7 +99,7 @@ auto divide(auto const& state, int depth, auto const& model)
         stopwatch.start_stop();
         for (auto index = 1UZ; auto const& action : actions) {
                 print_move(index++, action);
-                auto const sub_count = tabula::perft(model, model.result(state, action), static_cast<std::size_t>(depth - 1));
+                auto const sub_count = tabula::perft(transition, transition.apply(state, action), static_cast<std::size_t>(depth - 1));
                 leaf_nodes += sub_count;
                 stopwatch.split_reset();
                 report(depth - 1, sub_count, stopwatch);

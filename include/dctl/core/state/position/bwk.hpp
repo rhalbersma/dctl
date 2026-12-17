@@ -13,6 +13,7 @@
 #include <dctl/util/type_traits.hpp>          // set_t
 #include <array>                              // array
 #include <cassert>                            // assert
+#include <compare>                            // strong_ordering
 #include <utility>                            // forward, to_underlying
 
 namespace dctl::core::bwk {
@@ -30,8 +31,9 @@ private:
         set_type m_kings;
 
 public:
-        position()                                     = default;
-        auto operator==(position const&) const -> bool = default;
+        position()                                                      = default;
+        auto operator==(position const&) const -> bool                  = default;
+        auto operator<=>(position const&) const -> std::strong_ordering = default;
 
         [[nodiscard]] constexpr position(set_type black_pawns, set_type white_pawns, set_type black_kings, set_type white_kings) noexcept
                 : m_color({black_pawns | black_kings, white_pawns | white_kings})

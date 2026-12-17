@@ -6,16 +6,19 @@
 #ifndef ALGO_TRAVERSAL_FIXTURE_HPP
 #define ALGO_TRAVERSAL_FIXTURE_HPP
 
-#include <tabula/game/perft.hpp>    // perft
-#include <boost/test/unit_test.hpp> // BOOST_CHECK_EQUAL
-#include <cstddef>                  // size_t
+#include <dctl/core/model/basic_transition.hpp> // transition_for
+#include <tabula/game/perft.hpp>                // perft
+#include <boost/test/unit_test.hpp>             // BOOST_CHECK_EQUAL
+#include <cstddef>                              // size_t
 
 namespace dctl::algo::traversal {
 
-void test(auto const& state, auto const& node_counts, auto const& model)
+template<class State>
+void test(State const& state, auto const& node_counts, auto const& model)
 {
+        auto const transition = core::transition_for<State>(model);
         for (auto depth = 1UZ; auto const& node_count : node_counts) {
-                BOOST_CHECK_EQUAL(node_count, tabula::perft(model, state, depth++));
+                BOOST_CHECK_EQUAL(node_count, tabula::perft(transition, state, depth++));
         }
 }
 

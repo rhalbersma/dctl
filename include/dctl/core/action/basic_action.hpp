@@ -11,6 +11,7 @@
 #include <dctl/util/type_traits.hpp>                         // set_t, square_t
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
 #include <cassert>                                           // assert
+#include <compare>                                           // strong_ordering
 #include <cstddef>                                           // size_t
 
 namespace dctl::core {
@@ -61,8 +62,9 @@ private:
         }
 
 public:
-        basic_action()                                           = default;
-        auto operator==(basic_action const& other) const -> bool = default;
+        basic_action()                                                      = default;
+        auto operator==(basic_action const&) const -> bool                  = default;
+        auto operator<=>(basic_action const&) const -> std::strong_ordering = default;
 
         [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst, bool is_promotion) noexcept
                 : m_captured_pieces()

@@ -10,7 +10,6 @@
 #include <dctl/core/model/container.hpp>
 #include <dctl/core/model/detail/jumps.hpp> // jumps
 #include <dctl/core/model/detail/moves.hpp> // moves
-#include <dctl/core/model/successor.hpp>    // successor
 #include <dctl/core/rules/type_traits.hpp>
 #include <dctl/core/state/color.hpp> // black, white
 #include <dctl/util/type_traits.hpp> // value_t
@@ -75,21 +74,6 @@ public:
                 SequenceContainer actions;
                 generate<Color>(state, actions);
                 return actions;
-        }
-
-        // The legal actions in a state, as a transition model lists them.
-        template<class State>
-        [[nodiscard]] static constexpr auto actions(State const& state)
-        {
-                return generate(state);
-        }
-
-        // The state an action leads to.
-        template<class State, class Action>
-        [[nodiscard]] static constexpr auto result(State const& state, Action const& action) noexcept
-                -> State
-        {
-                return successor(state, action);
         }
 
         [[nodiscard]] static constexpr auto generate(auto const& state, auto& actions)
