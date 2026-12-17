@@ -95,6 +95,9 @@ target_sources(
     BASE_DIRS include
     FILES
         include/dctl.hpp
+        include/dctl/action.hpp
+        include/dctl/action/basic_action.hpp
+        include/dctl/action/ostream.hpp
         include/dctl/algo.hpp
         include/dctl/algo/node.hpp
         include/dctl/algo/search/bound.hpp
@@ -106,72 +109,11 @@ target_sources(
         include/dctl/algo/search/variation.hpp
         include/dctl/algo/traversal/root.hpp
         include/dctl/algo/traversal/transposition.hpp
-        include/dctl/core.hpp
-        include/dctl/core/action.hpp
-        include/dctl/core/action/basic_action.hpp
-        include/dctl/core/action/ostream.hpp
-        include/dctl/core/board.hpp
-        include/dctl/core/board/basic_board.hpp
-        include/dctl/core/board/board.hpp
-        include/dctl/core/board/direction.hpp
-        include/dctl/core/board/mask.hpp
-        include/dctl/core/game.hpp
-        include/dctl/core/model.hpp
-        include/dctl/core/model/basic_model.hpp
-        include/dctl/core/model/basic_retro_model.hpp
-        include/dctl/core/model/basic_retro_transition.hpp
-        include/dctl/core/model/basic_transition.hpp
-        include/dctl/core/model/container.hpp
-        include/dctl/core/model/detail/builder.hpp
-        include/dctl/core/model/detail/jumps.hpp
-        include/dctl/core/model/detail/king_jumps.hpp
-        include/dctl/core/model/detail/king_moves.hpp
-        include/dctl/core/model/detail/moves.hpp
-        include/dctl/core/model/detail/orientation.hpp
-        include/dctl/core/model/detail/pattern.hpp
-        include/dctl/core/model/detail/pawn_jumps.hpp
-        include/dctl/core/model/detail/pawn_moves.hpp
-        include/dctl/core/model/detail/raii.hpp
-        include/dctl/core/model/detail/tables.hpp
-        include/dctl/core/model/detail/unroll.hpp
-        include/dctl/core/model/successor.hpp
-        include/dctl/core/rules.hpp
-        include/dctl/core/rules/basic_rules.hpp
-        include/dctl/core/rules/checkers.hpp
-        include/dctl/core/rules/czech.hpp
-        include/dctl/core/rules/frisian.hpp
-        include/dctl/core/rules/international.hpp
-        include/dctl/core/rules/italian.hpp
-        include/dctl/core/rules/killer.hpp
-        include/dctl/core/rules/pool.hpp
-        include/dctl/core/rules/rules.hpp
-        include/dctl/core/rules/russian.hpp
-        include/dctl/core/rules/spanish.hpp
-        include/dctl/core/rules/thai.hpp
-        include/dctl/core/rules/type_traits.hpp
-        include/dctl/core/state.hpp
-        include/dctl/core/variant.hpp
-        include/dctl/core/state/basic_state.hpp
-        include/dctl/core/state/color.hpp
-        include/dctl/core/state/ostream.hpp
-        include/dctl/core/state/piece.hpp
-        include/dctl/core/state/position.hpp
-        include/dctl/core/state/position/bwk.hpp
-        include/dctl/core/state/position/bwke.hpp
-        include/dctl/core/state/position/c2p2e.hpp
-        include/dctl/core/state/position/cp22e.hpp
-        include/dctl/core/state/position/legal.hpp
-        include/dctl/core/state/position/wpo.hpp
-        include/dctl/core/ui/basic_token_set.hpp
-        include/dctl/core/ui/color.hpp
-        include/dctl/core/ui/content.hpp
-        include/dctl/core/ui/diagram.hpp
-        include/dctl/core/ui/dxp.hpp
-        include/dctl/core/ui/dxp/message.hpp
-        include/dctl/core/ui/dxp/state.hpp
-        include/dctl/core/ui/pdn.hpp
-        include/dctl/core/ui/pdn/state.hpp
-        include/dctl/core/ui/string.hpp
+        include/dctl/board.hpp
+        include/dctl/board/basic_board.hpp
+        include/dctl/board/board.hpp
+        include/dctl/board/direction.hpp
+        include/dctl/board/mask.hpp
         include/dctl/egdb.hpp
         include/dctl/egdb/binomial.hpp
         include/dctl/egdb/build.hpp
@@ -183,6 +125,61 @@ target_sources(
         include/dctl/eval/feature.hpp
         include/dctl/eval/score.hpp
         include/dctl/eval/weight.hpp
+        include/dctl/game.hpp
+        include/dctl/rules.hpp
+        include/dctl/rules/basic_rules.hpp
+        include/dctl/rules/checkers.hpp
+        include/dctl/rules/czech.hpp
+        include/dctl/rules/frisian.hpp
+        include/dctl/rules/international.hpp
+        include/dctl/rules/italian.hpp
+        include/dctl/rules/killer.hpp
+        include/dctl/rules/pool.hpp
+        include/dctl/rules/rules.hpp
+        include/dctl/rules/russian.hpp
+        include/dctl/rules/spanish.hpp
+        include/dctl/rules/thai.hpp
+        include/dctl/rules/type_traits.hpp
+        include/dctl/state.hpp
+        include/dctl/state/basic_state.hpp
+        include/dctl/state/color.hpp
+        include/dctl/state/ostream.hpp
+        include/dctl/state/piece.hpp
+        include/dctl/state/position.hpp
+        include/dctl/state/position/bwk.hpp
+        include/dctl/state/position/bwke.hpp
+        include/dctl/state/position/c2p2e.hpp
+        include/dctl/state/position/cp22e.hpp
+        include/dctl/state/position/legal.hpp
+        include/dctl/state/position/wpo.hpp
+        include/dctl/transition.hpp
+        include/dctl/transition/container.hpp
+        include/dctl/transition/detail/builder.hpp
+        include/dctl/transition/detail/jumps.hpp
+        include/dctl/transition/detail/king_jumps.hpp
+        include/dctl/transition/detail/king_moves.hpp
+        include/dctl/transition/detail/moves.hpp
+        include/dctl/transition/detail/orientation.hpp
+        include/dctl/transition/detail/pattern.hpp
+        include/dctl/transition/detail/pawn_jumps.hpp
+        include/dctl/transition/detail/pawn_moves.hpp
+        include/dctl/transition/detail/predecessor_generator.hpp
+        include/dctl/transition/detail/raii.hpp
+        include/dctl/transition/detail/successor_generator.hpp
+        include/dctl/transition/detail/tables.hpp
+        include/dctl/transition/detail/unroll.hpp
+        include/dctl/transition/predecessor.hpp
+        include/dctl/transition/successor.hpp
+        include/dctl/ui/basic_token_set.hpp
+        include/dctl/ui/color.hpp
+        include/dctl/ui/content.hpp
+        include/dctl/ui/diagram.hpp
+        include/dctl/ui/dxp.hpp
+        include/dctl/ui/dxp/message.hpp
+        include/dctl/ui/dxp/state.hpp
+        include/dctl/ui/pdn.hpp
+        include/dctl/ui/pdn/state.hpp
+        include/dctl/ui/string.hpp
         include/dctl/util/hash/dual_map.hpp
         include/dctl/util/hash/extract.hpp
         include/dctl/util/hash/map.hpp
@@ -192,6 +189,7 @@ target_sources(
         include/dctl/util/type_traits.hpp
         include/dctl/util/units.hpp
         include/dctl/util/zobrist/accumulate.hpp
+        include/dctl/variant.hpp
 )
 
 # Tests and examples, and their Boost.Test dependency, only exist when dctl itself is being developed.

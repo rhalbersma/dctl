@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <core/variants.hpp> // test_variants
-#include <dctl/core.hpp>
+#include <variants.hpp> // test_variants
+#include <dctl.hpp>
 #include <dctl/egdb/divide.hpp>
 #include <dctl/util/type_traits.hpp> // position_t
 #include <cstdlib>                   // EXIT_FAILURE
 #include <exception>                 // exception
 #include <iostream>                  // cerr
 
-using namespace dctl::core;
+using namespace dctl;
 using namespace dctl::egdb;
 
 using state_type = basic_state<test_variants::international_06x06>;

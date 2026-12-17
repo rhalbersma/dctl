@@ -4,13 +4,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/traversal/fixture.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 BOOST_AUTO_TEST_SUITE(TraversalInternationalFMJD)
 
@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(Random178)
                 86'724'219,
                 1'216'917'193
         };
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<variants::international>{}, state, leafs);
 }
 
 // The "Perft" thread on the FMJD forum (results until depth=15)
@@ -61,7 +61,7 @@ BOOST_AUTO_TEST_CASE(Woldouby)
                 58'360'286,
                 346'184'885
         };
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<variants::international>{}, state, leafs);
 }
 
 // The "Perft" thread on the FMJD forum (results until depth=11)
@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE(AllKings)
                 58'381'162,
                 417'920'283
         };
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<variants::international>{}, state, leafs);
 }
 
 // The "Perft" thread on the FMJD forum (results until depth=9)
@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE(AlmostPromotion)
                 138'362'698,
                 1'799'526'674
         };
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<variants::international>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

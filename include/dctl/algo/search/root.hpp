@@ -6,6 +6,7 @@
 #ifndef DCTL_ALGO_SEARCH_ROOT_HPP
 #define DCTL_ALGO_SEARCH_ROOT_HPP
 
+#include <dctl/action.hpp>
 #include <dctl/algo/node.hpp>
 #include <dctl/algo/search/bound.hpp>
 #include <dctl/algo/search/objective.hpp>
@@ -13,14 +14,19 @@
 #include <dctl/algo/search/score.hpp>
 #include <dctl/algo/search/transposition.hpp>
 #include <dctl/algo/search/variation.hpp>
-#include <dctl/core.hpp>
+#include <dctl/board.hpp>
 #include <dctl/eval.hpp>
+#include <dctl/game.hpp>
+#include <dctl/rules.hpp>
+#include <dctl/state.hpp>
+#include <dctl/transition.hpp>
 #include <dctl/util/hash/extract.hpp>
 #include <dctl/util/hash/map.hpp>
 #include <dctl/util/hash/replace.hpp>
 #include <dctl/util/statistics.hpp>
 #include <dctl/util/stopwatch.hpp>
 #include <dctl/util/type_traits.hpp> // board_t, rules_t
+#include <dctl/variant.hpp>
 #include <boost/algorithm/cxx11/iota.hpp>
 #include <cassert> // assert
 #include <chrono>  // seconds
@@ -37,7 +43,7 @@ template<
         class Objective>
 class Root
 {
-        using node_type = node<State, core::basic_action<core::rules_t<State>, core::board_t<State>>>;
+        using node_type = node<State, basic_action<rules_t<State>, board_t<State>>>;
 
 public:
         // typdefs
@@ -49,11 +55,10 @@ public:
 
         Root() = default;
 
-        template<class Actions>
-        auto analyze(Actions successor, State const& s, int depth) -> int
+        auto analyze(auto const& transition, State const& s, int depth) -> int
         {
                 auto const n = node_type{s};
-                return iterative_deepening(successor, n, depth);
+                return iterative_deepening(transition, n, depth);
         }
 
         auto solve(State const& s, int depth) -> int
@@ -82,8 +87,8 @@ public:
         }
 
 private:
-        template<class Actions, class Node>
-        auto iterative_deepening(Actions successor, Node const& n, int depth) -> int
+        template<class Transition, class Node>
+        auto iterative_deepening(Transition transition, Node const& n, int depth) -> int
         {
                 auto score = -infinity();
 
@@ -95,18 +100,18 @@ private:
                 for (auto i = 1; i <= depth; i += ROOT_ID_INCREMENT) {
                         auto const alpha = -infinity();
                         auto const beta  = infinity();
-                        score            = pvs<PV>(successor, n, alpha, beta, i, 0, pv);
-                        insert_pv(successor, n, pv, score);
+                        score            = pvs<PV>(transition, n, alpha, beta, i, 0, pv);
+                        insert_pv(transition, n, pv, score);
                         stopwatch.split_reset();
-                        report(i, score, stopwatch, successor, n, pv);
+                        report(i, score, stopwatch, transition, n, pv);
                 }
 
                 return score;
         }
 
-        template<int NodeType, class Actions, class Node>
+        template<int NodeType, class Transition, class Node>
         // NOLINTNEXTLINE(readability-function-cognitive-complexity): principal variation search, one function per textbook
-        auto pvs(Actions successor, Node const& n, int alpha, int beta, int depth, int ply, Variation& refutation) -> int
+        auto pvs(Transition transition, Node const& n, int alpha, int beta, int depth, int ply, Variation& refutation) -> int
         {
                 statistics_.collect(ply);
 
@@ -134,7 +139,7 @@ private:
                 assert(is_pv(NodeType) == (alpha < beta - 1));
 
                 // terminal positions
-                auto const terminal_value = Objective::value(n.state(), successor);
+                auto const terminal_value = Objective::value(n.state(), transition);
                 if (is_finite(terminal_value)) {
                         if (depth > 0) {
                                 auto const type = Bound::type(terminal_value, alpha, beta);
@@ -158,7 +163,7 @@ private:
                 }
 
                 // generate moves
-                auto const moves = successor.generate(n.state());
+                auto const moves = transition.generate(n.state());
                 assert(not moves.empty());
 
                 Order move_order;
@@ -168,7 +173,7 @@ private:
                 if (not(TT_entry and TT_entry->has_move())) {
                         auto const IID_depth = is_pv(NodeType) ? depth - 2 : depth / 2;
                         if (IID_depth > 0) {
-                                pvs<NodeType>(successor, n, alpha, beta, IID_depth, ply, refutation);
+                                pvs<NodeType>(transition, n, alpha, beta, IID_depth, ply, refutation);
                                 TT_entry = TT.find(n);
                                 assert(TT_entry);
                         }
@@ -196,13 +201,13 @@ private:
                         // TODO: futility pruning
 
                         if (is_pv(NodeType) and (&i == move_order.data())) {
-                                value = -squeeze(pvs<PV>(successor, q, -stretch(beta), -stretch(alpha), depth - 1, ply + 1, continuation));
+                                value = -squeeze(pvs<PV>(transition, q, -stretch(beta), -stretch(alpha), depth - 1, ply + 1, continuation));
                         } else {
                                 // TODO: late move reductions
 
-                                value = -squeeze(pvs<ZW>(successor, q, -stretch(alpha + 1), -stretch(alpha), depth - 1, ply + 1, continuation));
+                                value = -squeeze(pvs<ZW>(transition, q, -stretch(alpha + 1), -stretch(alpha), depth - 1, ply + 1, continuation));
                                 if (is_pv(NodeType) and alpha < value and value < beta) {
-                                        value = -squeeze(pvs<PV>(successor, q, -stretch(beta), -stretch(alpha), depth - 1, ply + 1, continuation));
+                                        value = -squeeze(pvs<PV>(transition, q, -stretch(beta), -stretch(alpha), depth - 1, ply + 1, continuation));
                                 }
                         }
 
@@ -231,13 +236,13 @@ private:
 
         void announce(State const& s, int depth)
         {
-                std::cout << core::diag << s;
-                std::cout << core::fen << s << '\n';
+                std::cout << diag << s;
+                std::cout << fen << s << '\n';
                 std::cout << "Searching to nominal depth=" << depth << "\n\n";
         }
 
-        template<class Stopwatch, class Actions, class Node>
-        void report(int depth, int value, Stopwatch const& stopwatch, Actions successor, Node const& n, Variation const& pv)
+        template<class Stopwatch, class Transition, class Node>
+        void report(int depth, int value, Stopwatch const& stopwatch, Transition transition, Node const& n, Variation const& pv)
         {
                 std::cout << "info";
 
@@ -272,49 +277,43 @@ private:
                 std::cout << std::setw(4) << std::right << hashfull;
 
                 std::cout << '\n';
-                print_pv(successor, n, pv);
+                print_pv(transition, n, pv);
         }
 
-        template<class Actions, class Node>
-        void insert_pv(Actions successor, Node const& n, Variation const& pv, int value, int ply = 0)
+        template<class Transition, class Node>
+        void insert_pv(Transition transition, Node const& n, Variation const& pv, int value, int ply = 0)
         {
                 auto const depth = static_cast<int>(pv.size()) - ply;
                 if (depth == 0) {
                         assert(
                                 (value == eval::score(n.state())) or
                                 (value == draw_value() and is_draw(n.state())) or
-                                (value == loss_min() and not successor.detect(n.state()))
+                                (value == loss_min() and transition.empty(n.state()))
                                 // NOTE: with endgame databases, delayed losses can occur at the tips of the pv
                         );
                         TT.insert(n, Transposition(value, Bound::exact, depth, Transposition::no_move()));
                         return;
                 }
 
-                using R = core::rules_t<State>;
-                using B = core::board_t<State>;
-                std::vector<core::basic_action<R, B>> moves;
-                successor.generate(n.state(), moves);
+                auto const moves     = transition.generate(n.state());
                 auto const index     = static_cast<std::size_t>(pv[static_cast<std::size_t>(ply)]) % moves.size();
                 auto const best_move = moves[index];
                 TT.insert(n, Transposition(value, Bound::exact, depth, static_cast<int>(index)));
 
-                insert_pv(successor, child(n, best_move), pv, -stretch(value), ply + 1);
+                insert_pv(transition, child(n, best_move), pv, -stretch(value), ply + 1);
         }
 
-        template<class Actions, class Node>
-        void print_pv(Actions successor, Node const& n, Variation const& pv, int ply = 0)
+        template<class Transition, class Node>
+        void print_pv(Transition transition, Node const& n, Variation const& pv, int ply = 0)
         {
                 auto const depth = static_cast<int>(pv.size()) - ply;
                 if (depth == 0) {
                         std::cout << '\n' /*'\n'*/;
-                        std::cout << core::diag << n.state();
+                        std::cout << diag << n.state();
                         return;
                 }
 
-                using R = core::rules_t<State>;
-                using B = core::board_t<State>;
-                std::vector<core::basic_action<R, B>> moves;
-                successor.generate(n.state(), moves);
+                auto const moves     = transition.generate(n.state());
                 auto const best_move = moves[static_cast<std::size_t>(pv[static_cast<std::size_t>(ply)]) % moves.size()];
 
                 if (not(ply % 2)) {
@@ -327,7 +326,7 @@ private:
                 auto q = child(n, best_move);
                 // if (q.same_king_move(!q.to_move()))
                 // std::cout << "^" << q.same_king_move(!q.to_move());
-                print_pv(successor, q, pv, ply + 1);
+                print_pv(transition, q, pv, ply + 1);
         }
 
         [[nodiscard]] auto is_pv(int node) const -> bool

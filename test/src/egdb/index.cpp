@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <core/variants.hpp>         // test_variants
-#include <dctl/core.hpp>             // state, international, board
+#include <variants.hpp>              // test_variants
+#include <dctl.hpp>                  // state, international, board
 #include <dctl/egdb/index.hpp>       // subdatabase
 #include <dctl/util/type_traits.hpp> // position_t
 #include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
@@ -13,7 +13,7 @@
 namespace {
 
 using namespace dctl::egdb;
-using namespace dctl::core;
+using namespace dctl;
 
 BOOST_AUTO_TEST_SUITE(Index)
 

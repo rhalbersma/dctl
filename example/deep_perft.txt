@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/algo/node.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <chrono>               // duration_cast, milliseconds, steady_clock
 #include <iomanip>              // setw
 #include <iostream>             // cout
@@ -15,7 +15,7 @@
 #include <utility>              // pair
 #include <vector>               // vector
 
-using namespace dctl::core;
+using namespace dctl;
 using namespace dctl::algo;
 
 using rules_type = checkers;
@@ -27,7 +27,7 @@ using cache = std::map<state_type, count_type>;
 using layer = std::list<cache>;
 using trans = std::map<std::pair<state_type, std::size_t>, count_type>;
 
-auto const successor = keep_duplicates_gen;
+using transition = successor<variants::international, keep_duplicates_tag>;
 auto const memory_bound = std::size_t{16};
 auto const depth = std::size_t{28};
 
@@ -36,7 +36,7 @@ using clock_type = std::chrono::steady_clock;
 inline auto perft(state_type const& s, std::size_t d)
 {
         if (d == 1) {
-                return static_cast<count_type>(successor.count(s));
+                return static_cast<count_type>(transition::size(s));
         }
 
         auto const moves = successor.generate(s);
@@ -53,7 +53,7 @@ inline auto perft(state_type const& s, std::size_t d, trans& tt)
 
         count_type nodes;
         if (d == 1) {
-                nodes = static_cast<count_type>(successor.count(s));
+                nodes = static_cast<count_type>(transition::size(s));
         } else {
                 auto const moves = successor.generate(s);
                 nodes = std::accumulate(moves.begin(), moves.end(), count_type{0}, [&](auto const n, auto const& m) {

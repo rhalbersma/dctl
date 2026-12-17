@@ -4,13 +4,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/traversal/fixture.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 BOOST_AUTO_TEST_SUITE(TraversalInternationalShashki)
 
@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(FrontRows)
                 462'333'827,
                 1'824'763'597
         };
-        traversal::test(state, leafs, keep_duplicates_gen);
+        traversal::test(successor<variants::international, keep_duplicates_tag>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

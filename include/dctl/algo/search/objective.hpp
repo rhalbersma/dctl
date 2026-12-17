@@ -74,15 +74,15 @@ struct basic_objective
 {
         static constexpr auto spec = O;
 
-        template<class State, class Actions>
-        [[nodiscard]] static auto is_terminal(State const& s, Actions successor) -> bool
+        template<class State, class Transition>
+        [[nodiscard]] static auto is_terminal(State const& s, Transition transition) -> bool
         {
                 if constexpr (O.goal == goal::kingscourt) {
                         if (std::ssize(active_kings(s)) - std::ssize(passive_kings(s)) < 0) {
                                 return true;
                         }
                 }
-                return not successor.detect(s);
+                return transition.empty(s);
         }
 
         [[nodiscard]] static auto terminal_value() -> int
@@ -102,14 +102,14 @@ struct basic_objective
                 }
         }
 
-        template<class State, class Actions>
-        [[nodiscard]] static auto value(State const& s, Actions successor) -> int
+        template<class State, class Transition>
+        [[nodiscard]] static auto value(State const& s, Transition transition) -> int
         {
                 if (is_cycle(s)) {
                         return cycle_value(s);
                 }
 
-                if (is_terminal(s, successor)) {
+                if (is_terminal(s, transition)) {
                         return terminal_value();
                 }
 

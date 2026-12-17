@@ -6,8 +6,14 @@
 #ifndef DCTL_ALGO_TRAVERSAL_ROOT_HPP
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
-#include <dctl/core.hpp>
+#include <dctl/action.hpp>
+#include <dctl/board.hpp>
+#include <dctl/game.hpp>
+#include <dctl/rules.hpp>
+#include <dctl/state.hpp>
+#include <dctl/transition.hpp>
 #include <dctl/util/stopwatch.hpp>
+#include <dctl/variant.hpp>
 #include <tabula/game/perft.hpp> // perft
 #include <algorithm>             // sort
 #include <chrono>                // milliseconds
@@ -19,8 +25,8 @@ namespace dctl::algo::traversal {
 
 void announce(auto const& state, int depth)
 {
-        std::cout << core::diag << state;
-        std::cout << core::fen << state << '\n';
+        std::cout << diag << state;
+        std::cout << fen << state << '\n';
         std::cout << "Searching to nominal depth=" << depth << "\n\n";
 }
 
@@ -69,9 +75,8 @@ inline void summary(std::size_t leafs)
 }
 
 template<class State>
-constexpr auto perft(State const& state, int depth_limit, auto const& model)
+constexpr auto perft(auto const& transition, State const& state, int depth_limit)
 {
-        auto const transition = core::transition_for<State>(model);
         announce(state, depth_limit);
         util::Stopwatch stopwatch;
         stopwatch.start_stop();
@@ -84,10 +89,9 @@ constexpr auto perft(State const& state, int depth_limit, auto const& model)
 }
 
 template<class State>
-auto divide(State const& state, int depth, auto const& model)
+auto divide(auto const& transition, State const& state, int depth)
 {
-        auto const transition = core::transition_for<State>(model);
-        auto leaf_nodes       = 0UZ;
+        auto leaf_nodes = 0UZ;
 
         auto actions = transition.generate(state);
         std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {

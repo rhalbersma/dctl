@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <dctl.hpp>
 #include <dctl/algo/traversal/root.hpp> // perft_state
-#include <dctl/core.hpp>
 #include <cstddef>
 #include <vector>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 int main()
 {
@@ -26,6 +26,6 @@ int main()
         auto const depths = std::vector<int>{11, 9, 15, 11, 9};
 
         for (auto i = std::size_t(0); i < states.size(); ++i) {
-                traversal::perft(states[i], depths[i], drop_duplicates_gen);
+                traversal::perft(successor<variants::international>{}, states[i], depths[i]);
         }
 }
