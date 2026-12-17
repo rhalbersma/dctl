@@ -8,8 +8,8 @@
 
 #include <dctl/algo/search/objective.hpp>
 #include <dctl/algo/search/root.hpp>
-#include <dctl/core/model.hpp>
-#include <dctl/core/state.hpp>
+#include <dctl/state.hpp>
+#include <dctl/transition.hpp>
 #include <dctl/util/type_traits.hpp>
 #include <dctl/util/units.hpp>
 #include <boost/test/unit_test.hpp> // BOOST_CHECK_EQUAL
@@ -43,8 +43,8 @@ public:
         {
                 for (auto const& t : tests) {
                         root_.clear_hash();
-                        auto const position = core::pdn::read<State::spec>{}(t.first);
-                        auto const value    = root_.analyze(core::drop_duplicates_gen, position, t.second);
+                        auto const position = pdn::read<State::spec>{}(t.first);
+                        auto const value    = root_.analyze(successor<State::spec>{}, position, t.second);
                         BOOST_WARN_EQUAL(win_value(t.second), value);
                 }
         }

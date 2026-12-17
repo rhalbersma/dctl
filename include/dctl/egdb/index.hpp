@@ -6,13 +6,13 @@
 #ifndef DCTL_EGDB_INDEX_HPP
 #define DCTL_EGDB_INDEX_HPP
 
-#include <dctl/core/state/color.hpp>          // black_c, white_c
-#include <dctl/core/state/piece.hpp>          // king_c, pawn_c
-#include <dctl/core/state/position/legal.hpp> // is_off_board_pieces, is_overlapping_pieces, is_promoted_pawns
-#include <dctl/egdb/binomial.hpp>             // choose
-#include <dctl/util/type_traits.hpp>          // board_t, set_t
-#include <cassert>                            // assert
-#include <cstddef>                            // size_t
+#include <dctl/egdb/binomial.hpp>        // choose
+#include <dctl/state/color.hpp>          // black_c, white_c
+#include <dctl/state/piece.hpp>          // king_c, pawn_c
+#include <dctl/state/position/legal.hpp> // is_off_board_pieces, is_overlapping_pieces, is_promoted_pawns
+#include <dctl/util/type_traits.hpp>     // board_t, set_t
+#include <cassert>                       // assert
+#include <cstddef>                       // size_t
 #include <iostream>
 #include <numeric>  // accumulate
 #include <optional> // nullopt, optional
@@ -64,12 +64,12 @@ template<class Position>
 class subdivision
 {
 public:
-        using board_type = core::board_t<Position>;
-        using mask_type  = core::mask_t<Position>;
-        using set_type   = core::set_t<Position>;
+        using board_type = board_t<Position>;
+        using mask_type  = mask_t<Position>;
+        using set_type   = set_t<Position>;
 
-        static constexpr auto bp_squares = (mask_type::squares - mask_type::promotion(core::black_c)).size();
-        static constexpr auto wp_squares = (mask_type::squares - mask_type::promotion(core::white_c)).size();
+        static constexpr auto bp_squares = (mask_type::squares - mask_type::promotion(black_c)).size();
+        static constexpr auto wp_squares = (mask_type::squares - mask_type::promotion(white_c)).size();
         static constexpr auto bk_squares = mask_type::squares.size();
         static constexpr auto wk_squares = mask_type::squares.size();
 
@@ -122,10 +122,10 @@ public:
 
         [[nodiscard]] auto index(position_type const& p) const
         {
-                auto const bp = p.pieces(core::black_c, core::pawn_c);
-                auto const wp = p.pieces(core::white_c, core::pawn_c);
-                auto const bk = p.pieces(core::black_c, core::king_c);
-                auto const wk = p.pieces(core::white_c, core::king_c);
+                auto const bp = p.pieces(black_c, pawn_c);
+                auto const wp = p.pieces(white_c, pawn_c);
+                auto const bk = p.pieces(black_c, king_c);
+                auto const wk = p.pieces(white_c, king_c);
 
                 auto const bp_digit = reverse_colex_rank_combination(bp, bp_ext);
                 auto const wp_digit = colex_rank_combination(wp, wp_ext);
@@ -171,20 +171,20 @@ public:
                 auto const bk = colex_unrank_combination<set_type>(bk_digit, bk_squares, bk_count, bk_dep);
                 auto const wk = colex_unrank_combination<set_type>(wk_digit, wk_squares, wk_count, wk_dep);
 
-                if (core::is_overlapping_pieces(bp, wp, bk, wk)) {
+                if (is_overlapping_pieces(bp, wp, bk, wk)) {
                         return std::nullopt;
                 }
 
-                assert(not core::is_off_board_pieces<board_type>(bp | wp | bk | wk));
-                assert(not core::is_promoted_pawns<board_type>(bp, wp));
+                assert(not is_off_board_pieces<board_type>(bp | wp | bk | wk));
+                assert(not is_promoted_pawns<board_type>(bp, wp));
                 return position_type(bp, wp, bk, wk);
         }
 
 private:
         [[nodiscard]] auto count_legal() const
         {
-                auto const b0_squares     = mask_type::promotion(core::white_c).size();
-                auto const w0_squares     = mask_type::promotion(core::black_c).size();
+                auto const b0_squares     = mask_type::promotion(white_c).size();
+                auto const w0_squares     = mask_type::promotion(black_c).size();
                 auto const center_squares = board_type::squares() - b0_squares - w0_squares;
                 auto n                    = 0UZ;
                 for (auto b0_count = 0UZ; b0_count <= std::min(b0_squares, bp_count); ++b0_count) {

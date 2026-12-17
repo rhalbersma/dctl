@@ -6,41 +6,22 @@
 #ifndef DCTL_ALGO_TRAVERSAL_ROOT_HPP
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
-#include <dctl/core.hpp>
+#include <dctl/action.hpp>
+#include <dctl/state.hpp>
 #include <dctl/util/stopwatch.hpp>
-#include <algorithm> // sort
-#include <chrono>    // milliseconds
+#include <tabula/game/perft.hpp> // perft
+#include <algorithm>             // sort
+#include <chrono>                // milliseconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
-#include <numeric>
 
 namespace dctl::algo::traversal {
 
-template<bool IsBulk>
-[[nodiscard]] constexpr auto depth_limited_count(auto const& state, int depth, auto const& model) noexcept
-        -> std::size_t
-{
-        if constexpr (IsBulk) {
-                if (depth == 1) {
-                        return model.count(state);
-                }
-        } else {
-                if (depth == 0) {
-                        return 1;
-                }
-        }
-
-        auto const actions = model.generate(state);
-        return std::accumulate(actions.cbegin(), actions.cend(), 0UZ, [&](auto sum, auto const& action) {
-                return sum + depth_limited_count<IsBulk>(successor(state, action), depth - 1, model);
-        });
-}
-
 void announce(auto const& state, int depth)
 {
-        std::cout << core::diag << state;
-        std::cout << core::fen << state << '\n';
+        std::cout << diag << state;
+        std::cout << fen << state << '\n';
         std::cout << "Searching to nominal depth=" << depth << "\n\n";
 }
 
@@ -88,24 +69,26 @@ inline void summary(std::size_t leafs)
         std::cout << "Total leafs: " << leafs << "\n\n";
 }
 
-constexpr auto perft(auto const& state, int depth_limit, auto const& model)
+template<class State>
+constexpr auto perft(auto const& transition, State const& state, int depth_limit)
 {
         announce(state, depth_limit);
         util::Stopwatch stopwatch;
         stopwatch.start_stop();
         for (auto depth = 1; depth <= depth_limit; ++depth) {
                 stopwatch.split_reset();
-                auto const nodes = depth_limited_count<true>(state, depth, model);
+                auto const nodes = tabula::perft(transition, state, static_cast<std::size_t>(depth));
                 stopwatch.split_reset();
                 report(depth, nodes, stopwatch);
         }
 }
 
-auto divide(auto const& state, int depth, auto const& model)
+template<class State>
+auto divide(auto const& transition, State const& state, int depth)
 {
         auto leaf_nodes = 0UZ;
 
-        auto actions = model.generate(state);
+        auto actions = transition.generate(state);
         std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                 return str_numeric(lhs) < str_numeric(rhs);
         });
@@ -115,7 +98,7 @@ auto divide(auto const& state, int depth, auto const& model)
         stopwatch.start_stop();
         for (auto index = 1UZ; auto const& action : actions) {
                 print_move(index++, action);
-                auto const sub_count = depth_limited_count<true>(successor(state, action), depth - 1, model);
+                auto const sub_count = tabula::perft(transition, transition.apply(state, action), static_cast<std::size_t>(depth - 1));
                 leaf_nodes += sub_count;
                 stopwatch.split_reset();
                 report(depth - 1, sub_count, stopwatch);

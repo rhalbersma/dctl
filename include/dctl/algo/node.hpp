@@ -6,9 +6,10 @@
 #ifndef DCTL_ALGO_NODE_HPP
 #define DCTL_ALGO_NODE_HPP
 
-#include <cassert> // assert
-#include <cstdint> // uint64_t
-#include <tuple>   // tie
+#include <dctl/transition/successor.hpp> // successor
+#include <cassert>                       // assert
+#include <cstdint>                       // uint64_t
+#include <tuple>                         // tie
 
 namespace dctl::algo {
 
@@ -25,7 +26,7 @@ class node
         {
                 return m_parent and
                        m_action and
-                       m_state == successor(m_parent->m_state, *m_action);
+                       m_state == successor<State::spec>::apply(m_parent->m_state, *m_action);
         }
 
         State m_state;
@@ -46,7 +47,7 @@ public:
         }
 
         constexpr node(node const& n, Action const& a) noexcept
-                : m_state{successor(n.m_state, a)}
+                : m_state{successor<State::spec>::apply(n.m_state, a)}
                 , m_parent{&n}
                 , m_action{&a}
                 , m_cost{n.m_cost + 1}

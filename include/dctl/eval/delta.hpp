@@ -6,8 +6,8 @@
 #ifndef DCTL_EVAL_DELTA_HPP
 #define DCTL_EVAL_DELTA_HPP
 
-#include <dctl/core/state/color.hpp> // not_
-#include <dctl/eval/feature.hpp>     // Feature
+#include <dctl/eval/feature.hpp> // Feature
+#include <dctl/state/color.hpp>  // not_
 
 namespace dctl::eval {
 
@@ -16,7 +16,7 @@ class Delta
 {
 private:
         using Active  = Feature<Color>;
-        using Passive = Feature<core::not_<Color>>;
+        using Passive = Feature<not_<Color>>;
 
 public:
         template<class State>

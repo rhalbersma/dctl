@@ -4,13 +4,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/traversal/fixture.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 BOOST_AUTO_TEST_SUITE(TraversalKillerLetouzey)
 
@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(Random178)
                 1'133'545'351,
                 12'070'611'997
         };
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<variants::killer>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_CASE(Woldouby)
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(Woldouby)
                 2'251'657'424,
                 14'783'093'851
         };
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<variants::killer>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

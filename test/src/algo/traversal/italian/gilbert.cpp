@@ -4,13 +4,13 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/traversal/fixture.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 BOOST_AUTO_TEST_SUITE(TraversalItalianGilbert)
 
@@ -40,7 +40,7 @@ BOOST_AUTO_TEST_CASE(Position1)
                 212'130'912,
                 1'021'757'399
         };
-        traversal::test(state, leafs, keep_duplicates_gen);
+        traversal::test(successor<variants::italian, keep_duplicates_tag>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_CASE(Position2)
@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE(Position2)
                 396'940'628,
                 2'365'222'285
         };
-        traversal::test(state, leafs, keep_duplicates_gen);
+        traversal::test(successor<variants::italian, keep_duplicates_tag>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_CASE(Position3)
@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(Position3)
                 1'056'217'651,
                 6'894'949'061
         };
-        traversal::test(state, leafs, keep_duplicates_gen);
+        traversal::test(successor<variants::italian, keep_duplicates_tag>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

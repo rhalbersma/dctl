@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <core/variants.hpp> // test_variants
+#include <variants.hpp> // test_variants
 #include <algo/traversal/fixture.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 BOOST_AUTO_TEST_SUITE(TraversalInitialLarge)
 
@@ -24,12 +24,12 @@ BOOST_AUTO_TEST_CASE(Board12x12)
 
         {
                 auto const state = basic_state<variants::canadian>::initial();
-                traversal::test(state, leafs, drop_duplicates_gen);
+                traversal::test(successor<variants::canadian>{}, state, leafs);
         }
 
         {
                 auto const state = basic_state<variants::sri_lankan>::initial();
-                traversal::test(state, leafs, drop_duplicates_gen);
+                traversal::test(successor<variants::sri_lankan>{}, state, leafs);
         }
 }
 
@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE(Board14x14)
         auto const state = basic_state<test_variants::international_14x14>::initial();
         auto const leafs = std::vector<std::size_t>{13, 169, 2'042, 20'513, 195'333, 1'710'812, 15'007'858, 127'249'292, 1'093'968'733};
 
-        traversal::test(state, leafs, drop_duplicates_gen);
+        traversal::test(successor<test_variants::international_14x14>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

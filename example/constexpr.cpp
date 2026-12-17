@@ -7,20 +7,17 @@
 #include <version> // __cpp_lib_constexpr_vector
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 auto main() -> int
 {
         /*
         #ifdef __cpp_lib_constexpr_vector
           static_assert(
-            traversal::depth_limited_count<true>( // perft with bulk-counting
-              basic_state<
-                international,
-                basic_board<boards::international>
-              >::initial(),                       // the starting position in International Draughts
-              7,                                  // depth = 7
-              drop_duplicates_gen                 // no duplicate captures
+            tabula::perft(                                         // perft with bulk-counting
+              successor<variants::international>{},         // no duplicate captures
+              basic_state<variants::international>::initial(),     // the starting position in International Draughts
+              7                                                    // depth = 7
             ) == 1'049'442
           );
         #endif

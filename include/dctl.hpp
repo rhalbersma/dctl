@@ -6,9 +6,15 @@
 #ifndef DCTL_HPP
 #define DCTL_HPP
 
-#include <dctl/algo.hpp> // IWYU pragma: export
-#include <dctl/core.hpp> // IWYU pragma: export
-#include <dctl/egdb.hpp> // IWYU pragma: export
-#include <dctl/eval.hpp> // IWYU pragma: export
+#include <dctl/action.hpp>     // IWYU pragma: export
+#include <dctl/board.hpp>      // IWYU pragma: export
+#include <dctl/game.hpp>       // IWYU pragma: export
+#include <dctl/rules.hpp>      // IWYU pragma: export
+#include <dctl/state.hpp>      // IWYU pragma: export
+#include <dctl/transition.hpp> // IWYU pragma: export
+#include <dctl/variant.hpp>    // IWYU pragma: export
+#include <dctl/algo.hpp>       // IWYU pragma: export
+#include <dctl/egdb.hpp>       // IWYU pragma: export
+#include <dctl/eval.hpp>       // IWYU pragma: export
 
 #endif // DCTL_HPP

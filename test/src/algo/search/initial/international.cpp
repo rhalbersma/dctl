@@ -4,11 +4,11 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/search/fixture.hpp>
-#include <dctl/core.hpp>
+#include <dctl.hpp>
 #include <boost/test/unit_test.hpp>
 
 using namespace dctl::algo;
-using namespace dctl::core;
+using namespace dctl;
 
 using F = search::Fixture<basic_state<variants::international>, search::DefaultObjective>;
 
@@ -17,7 +17,7 @@ BOOST_AUTO_TEST_SUITE(SearchInitialInternational)
 BOOST_FIXTURE_TEST_CASE(I, F)
 {
         auto const s = basic_state<variants::international>::initial();
-        root_.analyze(drop_duplicates_gen, s, 71);
+        root_.analyze(successor<variants::international>{}, s, 71);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

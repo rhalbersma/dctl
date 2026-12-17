@@ -8,7 +8,7 @@
 
 #include <type_traits> // integral_constant
 
-namespace dctl::core {
+namespace dctl {
 
 template<class T>
 using action_t = T::action_type;
@@ -37,6 +37,6 @@ inline constexpr auto is_integral_constant_v = false;
 template<class U, U N>
 inline constexpr auto is_integral_constant_v<std::integral_constant<U, N>, U> = true;
 
-} // namespace dctl::core
+} // namespace dctl
 
 #endif // DCTL_UTIL_TYPE_TRAITS_HPP

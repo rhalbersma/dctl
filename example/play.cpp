@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <dctl.hpp>
 #include <dctl/algo/node.hpp>
-#include <dctl/core.hpp>
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
 #include <stack>
 #include <vector>
 
-using namespace dctl::core;
+using namespace dctl;
 using namespace dctl::algo;
 
 auto main() -> int
@@ -29,7 +29,7 @@ auto main() -> int
                 std::cout << fen << state;
                 // std::cout << "[" << p.reversible_actions() << "]\n";
 
-                auto actions = dctl::core::drop_duplicates_gen.generate(state);
+                auto actions = dctl::successor<variants::international>::generate(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                         return str_numeric(lhs) < str_numeric(rhs);
                 });
@@ -89,6 +89,6 @@ auto main() -> int
                 }
 
                 auto const a = actions[static_cast<std::size_t>(choice)];
-                game.push(successor(state, a));
+                game.push(successor<variants::international>::apply(state, a));
         }
 }

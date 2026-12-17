@@ -6,9 +6,9 @@
 #ifndef DCTL_EGDB_BUILD_HPP
 #define DCTL_EGDB_BUILD_HPP
 
-#include <dctl/core/state/color.hpp> // black_c, color, white_c
-#include <dctl/core/state/piece.hpp> // king_c, pawn_c
 #include <dctl/egdb/index.hpp>       // subdivision
+#include <dctl/state/color.hpp>      // black_c, color, white_c
+#include <dctl/state/piece.hpp>      // king_c, pawn_c
 #include <dctl/util/type_traits.hpp> // board_t, position_t
 #include <array>                     // array
 #include <chrono>                    // duration, system_clock
@@ -22,7 +22,7 @@ namespace dctl::egdb {
 template<class State, class Successor>
 class build
 {
-        using position_type = core::position_t<State>;
+        using position_type = position_t<State>;
         using subdb_type    = subdivision<position_type>;
         subdb_type m_subdb;
 
@@ -61,11 +61,11 @@ public:
                         }
                         num_legal += (rank_position(p.value()) == index);
 
-                        if (not Successor{}.detect(State{p.value(), core::color::black})) {
+                        if (not Successor{}.detect(State{p.value(), color::black})) {
                                 btm_dtm[index] = 0;
                                 ++btm_wld[loss];
                         }
-                        if (not Successor{}.detect(State{p.value(), core::color::white})) {
+                        if (not Successor{}.detect(State{p.value(), color::white})) {
                                 wtm_dtm[index] = 0;
                                 ++wtm_wld[loss];
                         }
@@ -126,7 +126,7 @@ public:
         {
                 std::cout << " { ";
                 for (auto const sq : is) {
-                        std::cout << core::board_t<State>::numeric0(sq) << ", ";
+                        std::cout << board_t<State>::numeric0(sq) << ", ";
                 }
                 std::cout << " } ";
         }
@@ -134,10 +134,10 @@ public:
         template<class Position>
         auto print_pos(Position const& p) const
         {
-                print_set(p.pieces(core::black_c, core::pawn_c));
-                print_set(p.pieces(core::white_c, core::pawn_c));
-                print_set(p.pieces(core::black_c, core::king_c));
-                print_set(p.pieces(core::white_c, core::king_c));
+                print_set(p.pieces(black_c, pawn_c));
+                print_set(p.pieces(white_c, pawn_c));
+                print_set(p.pieces(black_c, king_c));
+                print_set(p.pieces(white_c, king_c));
         }
 
         auto print_wld() const
