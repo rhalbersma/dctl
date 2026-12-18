@@ -14,12 +14,7 @@
 #include <dctl/algo/detail/search/transposition.hpp>
 #include <dctl/algo/detail/search/variation.hpp>
 #include <dctl/detail/action/basic_action.hpp>
-#include <dctl/detail/action/ostream.hpp>
-#include <dctl/detail/eval/delta.hpp>
-#include <dctl/detail/eval/feature.hpp>
 #include <dctl/detail/eval/score.hpp>
-#include <dctl/detail/eval/weight.hpp>
-#include <dctl/detail/state/basic_state.hpp>
 #include <dctl/detail/state/ostream.hpp>
 #include <dctl/detail/util/hash/extract.hpp>
 #include <dctl/detail/util/hash/map.hpp>
