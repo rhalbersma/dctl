@@ -6,57 +6,6 @@
 #ifndef DCTL_EVAL_DELTA_HPP
 #define DCTL_EVAL_DELTA_HPP
 
-#include <dctl/eval/feature.hpp> // Feature
-#include <dctl/state/color.hpp>  // not_
-
-namespace dctl::eval {
-
-template<class Color>
-class Delta
-{
-private:
-        using Active  = Feature<Color>;
-        using Passive = Feature<not_<Color>>;
-
-public:
-        template<class State>
-        static auto value(State const& s)
-        {
-                return Active::value(s) - Passive::value(s);
-        }
-
-private:
-        template<class State>
-        static auto material(State const& s)
-        {
-                return Active::material(s) - Passive::material(s);
-        }
-
-        template<class State>
-        static auto tempo(State const& s)
-        {
-                return Active::tempo(s) - Passive::tempo(s);
-        }
-
-        template<class State>
-        static auto center(State const& s)
-        {
-                return Active::center(s) - Passive::center(s);
-        }
-
-        template<class State>
-        static auto balance(State const& s)
-        {
-                return Active::balance(s) - Passive::balance(s);
-        }
-
-        template<class State>
-        static auto mobility(State const& s)
-        {
-                return Active::mobility(s) - Passive::mobility(s);
-        }
-};
-
-} // namespace dctl::eval
+#include <dctl/detail/eval/delta.hpp> // IWYU pragma: export; Delta
 
 #endif // DCTL_EVAL_DELTA_HPP

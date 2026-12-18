@@ -3,9 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <variants.hpp>              // test_variants
-#include <dctl.hpp>                  // state, international, board
-#include <dctl/egdb/index.hpp>       // subdatabase
+#include <variants.hpp> // test_variants
+#include <dctl.hpp>
+#include <dctl/egdb/index.hpp>
 #include <dctl/util/type_traits.hpp> // position_t
 #include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 #include <vector>                    // vector

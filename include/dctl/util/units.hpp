@@ -6,25 +6,6 @@
 #ifndef DCTL_UTIL_UNITS_HPP
 #define DCTL_UTIL_UNITS_HPP
 
-namespace dctl::inline literals::inline iec_literals {
-
-inline constexpr auto kibi_bits = 10U;
-
-constexpr auto operator""_KiB(unsigned long long n) noexcept
-{
-        return n << kibi_bits;
-}
-
-constexpr auto operator""_MiB(unsigned long long n) noexcept
-{
-        return n << (2 * kibi_bits);
-}
-
-constexpr auto operator""_GiB(unsigned long long n) noexcept
-{
-        return n << (3 * kibi_bits);
-}
-
-} // namespace dctl::inline literals::inline iec_literals
+#include <dctl/detail/util/units.hpp> // IWYU pragma: export; kibi_bits
 
 #endif // DCTL_UTIL_UNITS_HPP

@@ -6,42 +6,6 @@
 #ifndef DCTL_STATE_PIECE_HPP
 #define DCTL_STATE_PIECE_HPP
 
-#include <type_traits> // integral_constant
-
-namespace dctl {
-
-enum struct piece : unsigned char
-{
-        pawn,
-        king,
-        size,
-};
-
-template<piece P>
-using piece_ = std::integral_constant<piece, P>;
-
-using pawn_ = piece_<piece::pawn>;
-using king_ = piece_<piece::king>;
-
-template<piece P>
-inline constexpr piece_<P> piece_c{}; // NOLINT(modernize-avoid-c-style-cast): clang-tidy 22 reads the template argument as a cast
-
-inline constexpr auto pawn_c = piece_c<piece::pawn>;
-inline constexpr auto king_c = piece_c<piece::king>;
-
-struct board_
-{};
-
-struct empty_
-{};
-
-struct occup_
-{};
-
-inline constexpr auto board_c = board_();
-inline constexpr auto empty_c = empty_();
-inline constexpr auto occup_c = occup_();
-
-} // namespace dctl
+#include <dctl/detail/state/piece.hpp> // IWYU pragma: export; board_, board_c, empty_, empty_c, king_, king_c, occup_, occup_c, pawn_, pawn_c, piece_, piece_c, struct
 
 #endif // DCTL_STATE_PIECE_HPP

@@ -1,0 +1,26 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: Audit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  # The stubs render from the manifest, every name an include comment lists is used, every ranges:: names its namespace,
+  # and the headers are layered.
+  audit:
+    uses: rhalbersma/cpp-ci/.github/workflows/audit.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0

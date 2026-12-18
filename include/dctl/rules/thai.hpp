@@ -6,25 +6,6 @@
 #ifndef DCTL_RULES_THAI_HPP
 #define DCTL_RULES_THAI_HPP
 
-#include <dctl/rules/basic_rules.hpp> // basic_rules
-#include <dctl/rules/rules.hpp>       // rules
-
-namespace dctl {
-namespace rule_sets {
-
-inline constexpr auto thai = rules{
-        .initial_position_gap  = 4,
-        .is_long_ranged_king   = true,
-        .is_backward_pawn_jump = false,
-        .is_land_behind_piece  = true,
-        .is_passing_capture    = true,
-        .jumpsep               = '-',
-};
-
-} // namespace rule_sets
-
-using thai = basic_rules<rule_sets::thai>;
-
-} // namespace dctl
+#include <dctl/detail/rules/thai.hpp> // IWYU pragma: export; thai
 
 #endif // DCTL_RULES_THAI_HPP

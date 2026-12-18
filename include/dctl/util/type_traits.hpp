@@ -6,37 +6,6 @@
 #ifndef DCTL_UTIL_TYPE_TRAITS_HPP
 #define DCTL_UTIL_TYPE_TRAITS_HPP
 
-#include <type_traits> // integral_constant
-
-namespace dctl {
-
-template<class T>
-using action_t = T::action_type;
-template<class T>
-using board_t = T::board_type;
-template<class T>
-using index_t = T::index_type;
-template<class T>
-using mask_t = T::mask_type;
-template<class T>
-using position_t = T::position_type;
-template<class T>
-using rules_t = T::rules_type;
-template<class T>
-using set_t = T::set_type;
-template<class T>
-using square_t = T::square_type;
-template<class T>
-using state_t = T::state_type;
-template<class T>
-using value_t = T::value_type;
-
-template<class T, class U>
-inline constexpr auto is_integral_constant_v = false;
-
-template<class U, U N>
-inline constexpr auto is_integral_constant_v<std::integral_constant<U, N>, U> = true;
-
-} // namespace dctl
+#include <dctl/detail/util/type_traits.hpp> // IWYU pragma: export; action_t, board_t, index_t, is_integral_constant_v, mask_t, position_t, rules_t, set_t, square_t, state_t, value_t
 
 #endif // DCTL_UTIL_TYPE_TRAITS_HPP

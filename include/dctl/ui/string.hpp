@@ -6,25 +6,6 @@
 #ifndef DCTL_UI_STRING_HPP
 #define DCTL_UI_STRING_HPP
 
-#include <ranges>  // iota
-#include <sstream> // stringstream
-
-namespace dctl {
-
-template<class Board>
-struct string
-{
-        template<class UnaryFunction>
-        auto operator()(UnaryFunction fun) const
-        {
-                std::stringstream sstr;
-                for (auto const sq : std::views::iota(0UZ, Board::squares())) {
-                        sstr << fun(Board::embedding0(sq));
-                }
-                return sstr.str();
-        }
-};
-
-} // namespace dctl
+#include <dctl/ui/detail/string.hpp> // IWYU pragma: export; string
 
 #endif // DCTL_UI_STRING_HPP

@@ -6,31 +6,6 @@
 #ifndef DCTL_UI_CONTENT_HPP
 #define DCTL_UI_CONTENT_HPP
 
-#include <dctl/state/color.hpp> // black_c, white_c
-#include <dctl/state/piece.hpp> // king_c
-#include <cstddef>              // size_t
-#include <utility>              // to_underlying
-
-namespace dctl {
-
-template<class Token, class Position>
-constexpr auto content(Position const& p, std::size_t const n) noexcept
-{
-        if (p.pieces(black_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
-                        return Token::kings[std::to_underlying(black_c())];
-                }
-                return Token::pawns[std::to_underlying(black_c())];
-        }
-        if (p.pieces(white_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
-                        return Token::kings[std::to_underlying(white_c())];
-                }
-                return Token::pawns[std::to_underlying(white_c())];
-        }
-        return Token::empty;
-}
-
-} // namespace dctl
+#include <dctl/detail/ui/content.hpp> // IWYU pragma: export; content
 
 #endif // DCTL_UI_CONTENT_HPP

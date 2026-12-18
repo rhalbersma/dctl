@@ -6,48 +6,6 @@
 #ifndef DCTL_ALGO_SEARCH_BOUND_HPP
 #define DCTL_ALGO_SEARCH_BOUND_HPP
 
-#include <cstdint>   // uint8_t
-#include <sstream>   // stringstream
-#include <stdexcept> // invalid_argument
-#include <string>    // string
-
-namespace dctl::algo {
-
-struct Bound
-{
-        enum : std::uint8_t
-        {
-                lower = 1,
-                upper = 2,
-                exact = lower ^ upper,
-        };
-
-        static auto type(int value, int alpha, int beta)
-        {
-                return value >= beta ? lower : value <= alpha ? upper
-                                                              : exact;
-        }
-
-        static auto print(unsigned bound) -> std::string
-        {
-                std::stringstream sstr;
-                switch (bound) {
-                        case lower:
-                                sstr << ">=";
-                                break;
-                        case upper:
-                                sstr << "<=";
-                                break;
-                        case exact:
-                                sstr << "==";
-                                break;
-                        default:
-                                throw std::invalid_argument("Search bound must be >=, <= or ==");
-                }
-                return sstr.str();
-        }
-};
-
-} // namespace dctl::algo
+#include <dctl/algo/detail/search/bound.hpp> // IWYU pragma: export; Bound
 
 #endif // DCTL_ALGO_SEARCH_BOUND_HPP

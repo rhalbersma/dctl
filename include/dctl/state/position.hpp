@@ -6,10 +6,6 @@
 #ifndef DCTL_STATE_POSITION_HPP
 #define DCTL_STATE_POSITION_HPP
 
-#include <dctl/state/position/bwk.hpp>   // IWYU pragma: export; Kingsrow (Ed Gilbert), Scan (Fabien Letouzey)
-#include <dctl/state/position/bwke.hpp>  // IWYU pragma: export; Damy (Gerard Taille)
-#include <dctl/state/position/c2p2e.hpp> // IWYU pragma: export; Stockfish (Marco Costalba)
-#include <dctl/state/position/cp22e.hpp> // IWYU pragma: export; Damage (Bert Tuyt)
-#include <dctl/state/position/wpo.hpp>   // IWYU pragma: export; Horizon (Feike Boomstra)
+#include <dctl/detail/state/position.hpp> // IWYU pragma: export
 
 #endif // DCTL_STATE_POSITION_HPP

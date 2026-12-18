@@ -1,0 +1,78 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# What cpp-ci renders into .github/workflows: the stubs every caller shares, from this repository's own values.
+# Edit this, then run python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write; the Audit workflow
+# fails on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
+
+prefix = "DCTL"
+copyright = "2010-2026"
+pin = "9875938e1cb0f0b436a6e7c07defa1e59ca852d5"
+release = "v0.22.0"
+
+[readme]
+repository = "rhalbersma/dctl"
+
+[schedule]
+canary = "30 5 * * 1"
+claims = "53 8 * * 3"
+codeql = "17 3 * * 1"
+coverage = "30 3 * * 3"
+scorecard = "30 4 * * 1"
+
+[jobs.clang-format]
+with = """
+paths: include test example
+"""
+
+[jobs.clang-tidy]
+with = """
+# The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
+self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
+test_dir: test/src
+# The per-header pass compiles standalone, so its FetchContent dependencies and Boost (vcpkg) are named.
+adapted_dirs: >-
+  build/_deps/xstd-ints-src/include
+  build/_deps/xstd-misc-src/include
+  build/_deps/xstd-bits-src/include
+  build/_deps/tabula-src/include
+  vcpkg_installed/x64-linux/include
+  build/vcpkg_installed/x64-linux/include
+# A pull request's test pass skips the static analyzer, most of the job's time; the weekly canary runs it in full.
+pr_test_analyzer: skip
+"""
+
+[jobs.coverage]
+with = """
+exclude: "test/.* example/.* build/.*"
+fail_under_line: 0
+fail_under_branch: 0
+"""
+
+[jobs.consumption]
+with = """
+# The consumer find_package()s Boost from vcpkg, as the library's own dependencies are Boost's.
+vcpkg: true
+# The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
+dependency_repos: |
+  https://github.com/rhalbersma/xstd-ints.git cc82a9f5b691826b5a4028433319ec1ac5c3dd43
+  https://github.com/rhalbersma/xstd-misc.git c1e6218a82756b292c9e1f5ea3e0e1475585a57a
+  https://github.com/rhalbersma/xstd-bits.git 69e9aa6eafac331640b46b6008f0007cc36bb115
+  https://github.com/rhalbersma/tabula.git ecacd1d1e9323dc750db45a7ed00a8d8aa503bb9
+"""
+
+[jobs.compile-budget]
+with = """
+glob: dctl/**/*.hpp
+# The headers users include; a detail header is costed through the public ones that include it.
+exclude: "*/detail/*"
+"""
+
+# The perft suites, against published counts: minutes each, and only in Release.
+[own.perft]
+canary = true
+
+[setup]
+boost = "accumulators,algorithm,container,graph,integer,test"

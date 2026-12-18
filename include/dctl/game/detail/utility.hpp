@@ -1,0 +1,32 @@
+//          Copyright Rein Halbersma 2010-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef DCTL_GAME_DETAIL_UTILITY_HPP
+#define DCTL_GAME_DETAIL_UTILITY_HPP
+
+#include <dctl/detail/state/color.hpp>    // color
+#include <dctl/game/detail/objective.hpp> // objective
+#include <dctl/game/detail/terminal.hpp>  // terminal_type
+
+namespace dctl {
+
+// What an end of play is worth to a player under an objective: -1, 0 or +1.
+template<objective O>
+struct utility
+{
+        template<class State>
+        [[nodiscard]] static constexpr auto operator()(terminal_type t, State const& s, color p) noexcept
+                -> int
+        {
+                if (t == terminal_type::no_action_left) {
+                        return ((p == s.to_move()) != O.is_misere) ? -1 : +1;
+                }
+                return 0;
+        }
+};
+
+} // namespace dctl
+
+#endif // DCTL_GAME_DETAIL_UTILITY_HPP

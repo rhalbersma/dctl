@@ -6,44 +6,6 @@
 #ifndef DCTL_STATE_COLOR_HPP
 #define DCTL_STATE_COLOR_HPP
 
-#include <type_traits> // integral_constant
-#include <utility>     // to_underlying
-
-namespace dctl {
-
-enum struct color : unsigned char
-{
-        black,
-        white,
-        size,
-};
-
-[[nodiscard]] constexpr auto operator!(color c) noexcept
-{
-        return static_cast<color>(std::to_underlying(c) == 0);
-}
-
-template<color C>
-using color_ = std::integral_constant<color, C>;
-
-using black_ = color_<color::black>;
-using white_ = color_<color::white>;
-
-template<class Color>
-using not_ = color_<not Color::value>;
-
-template<color C>
-inline constexpr color_<C> color_c{}; // NOLINT(modernize-avoid-c-style-cast): clang-tidy 22 reads the template argument as a cast
-
-inline constexpr auto black_c = color_c<color::black>;
-inline constexpr auto white_c = color_c<color::white>;
-
-template<color C>
-[[nodiscard]] constexpr auto operator!(color_<C>) noexcept
-{
-        return color_c<not C>;
-}
-
-} // namespace dctl
+#include <dctl/detail/state/color.hpp> // IWYU pragma: export; black_, black_c, color_, color_c, not_, struct, white_, white_c
 
 #endif // DCTL_STATE_COLOR_HPP

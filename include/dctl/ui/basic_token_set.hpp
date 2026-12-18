@@ -6,34 +6,6 @@
 #ifndef DCTL_UI_BASIC_TOKEN_SET_HPP
 #define DCTL_UI_BASIC_TOKEN_SET_HPP
 
-#include <array>  // array
-#include <cctype> // tolower, toupper
-
-namespace dctl {
-
-template<char Black, char White, char Empty>
-struct basic_token_set
-{
-        static constexpr auto black = Black;
-        static constexpr auto white = White;
-        static constexpr auto empty = Empty;
-
-        static constexpr auto color = std::array{
-                black,
-                white,
-        };
-
-        static inline const auto pawns = std::array{
-                static_cast<char>(std::tolower(black)),
-                static_cast<char>(std::tolower(white)),
-        };
-
-        static inline const auto kings = std::array{
-                static_cast<char>(std::toupper(black)),
-                static_cast<char>(std::toupper(white)),
-        };
-};
-
-} // namespace dctl
+#include <dctl/detail/ui/basic_token_set.hpp> // IWYU pragma: export; basic_token_set
 
 #endif // DCTL_UI_BASIC_TOKEN_SET_HPP

@@ -6,22 +6,6 @@
 #ifndef DCTL_ALGO_SEARCH_VARIATION_HPP
 #define DCTL_ALGO_SEARCH_VARIATION_HPP
 
-#include <boost/container/small_vector.hpp> // small_vector
-
-namespace dctl::algo::search {
-
-inline constexpr auto max_variation_length = 128UZ;
-
-using Order     = boost::container::small_vector<int, max_variation_length>;
-using Variation = boost::container::small_vector<int, max_variation_length>;
-
-inline void update_variation(Variation& line, int move, Variation const& continuation)
-{
-        line.clear();
-        line.push_back(move);
-        line.insert(line.begin(), continuation.cbegin(), continuation.cend());
-}
-
-} // namespace dctl::algo::search
+#include <dctl/algo/detail/search/variation.hpp> // IWYU pragma: export; Order, Variation, max_variation_length
 
 #endif // DCTL_ALGO_SEARCH_VARIATION_HPP

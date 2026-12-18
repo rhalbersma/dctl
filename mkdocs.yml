@@ -1,0 +1,46 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# The documentation site, built by the pages workflow from the README and doc/. tools/mkdocs_hooks.py serves the
+# README as the index and points each relative link at its page, or at its file on GitHub where the site has none.
+
+site_name: dctl
+site_description: Draughts and Checkers Template Library
+site_url: https://rhalbersma.github.io/dctl/
+repo_url: https://github.com/rhalbersma/dctl
+repo_name: rhalbersma/dctl
+edit_uri: ""
+copyright: Copyright Rein Halbersma 2010-2026, under the Boost Software License, Version 1.0
+
+docs_dir: doc
+
+hooks:
+  - tools/mkdocs_hooks.py
+
+nav:
+  - Overview: index.md
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.top
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true

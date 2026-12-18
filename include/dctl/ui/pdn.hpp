@@ -7,6 +7,6 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/ui/pdn/state.hpp> // IWYU pragma: export; token_set, read, write
+#include <dctl/detail/ui/pdn/state.hpp> // IWYU pragma: export; token_set, read, write
 
 #endif // DCTL_UI_PDN_HPP

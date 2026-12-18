@@ -14,15 +14,15 @@ concurrency:
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
   pull_request:
-    branches: [ master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   # The perft suites check the move generator against published counts, and run for minutes each only in Release.
   perft:
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
       tiers: stable
       build_types: Release

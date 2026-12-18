@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Apple Clang
 
 permissions:
@@ -13,16 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches: [ master ]
-  pull_request:
-    branches: [ master ]
+  # The weekly canary dispatches this on main; GitHub's macOS arm64 runners are too scarce for pull requests.
   workflow_dispatch:
-  # canary.yml calls this weekly, so the stub stays callable itself.
-  workflow_call:
 
 jobs:
-  # Two rungs, not three: Apple publishes no Clang trunk, and the shared
-  # workflow drops the development rung with a notice rather than failing.
-  apple_clang:
-    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+  # Every rung the shared workflow resolves.
+  apple_clang_ladder:
+    uses: rhalbersma/cpp-ci/.github/workflows/apple-clang.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0

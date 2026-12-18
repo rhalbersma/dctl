@@ -6,32 +6,6 @@
 #ifndef DCTL_UI_COLOR_HPP
 #define DCTL_UI_COLOR_HPP
 
-#include <dctl/state/color.hpp> // black, white
-#include <cassert>              // assert
-#include <utility>              // to_underlying
-
-namespace dctl {
-
-template<class Token>
-constexpr auto read_color(char const c) noexcept
-{
-        switch (c) {
-                case Token::black:
-                        return color::black;
-                case Token::white:
-                        return color::white;
-                default:
-                        assert(false);
-                        return color::black;
-        }
-}
-
-template<class Token>
-constexpr auto write_color(color const c) noexcept -> char
-{
-        return Token::color[std::to_underlying(c)];
-}
-
-} // namespace dctl
+#include <dctl/detail/ui/color.hpp> // IWYU pragma: export; read_color, write_color
 
 #endif // DCTL_UI_COLOR_HPP
