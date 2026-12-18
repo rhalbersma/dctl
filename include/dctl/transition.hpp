@@ -6,7 +6,7 @@
 #ifndef DCTL_TRANSITION_HPP
 #define DCTL_TRANSITION_HPP
 
-#include <dctl/transition/predecessor.hpp> // IWYU pragma: export
-#include <dctl/transition/successor.hpp>   // IWYU pragma: export
+#include <dctl/transition/basic_predecessor.hpp> // IWYU pragma: export
+#include <dctl/transition/basic_successor.hpp>   // IWYU pragma: export
 
 #endif // DCTL_TRANSITION_HPP

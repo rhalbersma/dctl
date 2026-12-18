@@ -15,7 +15,7 @@ auto main() -> int
         #ifdef __cpp_lib_constexpr_vector
           static_assert(
             tabula::perft(                                         // perft with bulk-counting
-              successor<variants::international>{},         // no duplicate captures
+              basic_successor<variants::international>{},         // no duplicate captures
               basic_state<variants::international>::initial(),     // the starting position in International Draughts
               7                                                    // depth = 7
             ) == 1'049'442

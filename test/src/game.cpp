@@ -3,20 +3,22 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/game.hpp>            // basic_game, objectives
+#include <dctl/game.hpp>            // basic_game, game, objectives, terminal, terminal_type, utility
 #include <dctl/state/color.hpp>     // color
+#include <dctl/transition.hpp>      // basic_successor
 #include <dctl/ui/pdn/state.hpp>    // read
 #include <dctl/variant.hpp>         // variants
 #include <tabula/game/game.hpp>     // game, game_action_t, game_player_t, game_state_t
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 #include <concepts>                 // same_as
+#include <optional>                 // nullopt
 
 namespace {
 
 using namespace dctl;
 
-using international = basic_game<variants::international>;
-using giveaway      = basic_game<variants::international, objectives::giveaway>;
+using international = game<variants::international>;
+using giveaway      = game<variants::international, objectives::giveaway>;
 
 BOOST_AUTO_TEST_SUITE(Game)
 
@@ -30,10 +32,19 @@ BOOST_AUTO_TEST_CASE(InternationalAndGiveawayAreGames)
         BOOST_CHECK(true);
 }
 
+// A game is its transition, terminal test and utility, and the alias spells the variant's successor and an objective.
+BOOST_AUTO_TEST_CASE(AGameComposesItsTransitionTerminalAndUtility)
+{
+        static_assert(std::same_as<giveaway, basic_game<basic_successor<variants::international>, terminal<objectives::giveaway>, utility<objectives::giveaway>>>);
+        static_assert(std::same_as<international::transition_type, basic_successor<variants::international>>);
+        BOOST_CHECK(true);
+}
+
 BOOST_AUTO_TEST_CASE(PlayStartsOnTheInitialPosition)
 {
         constexpr auto g = international{};
         auto const s     = g.initial();
+        BOOST_CHECK(g.terminal(s) == std::nullopt);
         BOOST_CHECK(not g.is_terminal(s));
         BOOST_CHECK_EQUAL(g.utility(s, color::white), 0);
         BOOST_CHECK_EQUAL(g.transition().size(s), 9);
@@ -45,6 +56,8 @@ BOOST_AUTO_TEST_CASE(NoActionLeftLosesOrWinsTheGiveaway)
         constexpr auto standard = international{};
         constexpr auto misere   = giveaway{};
         auto const s            = pdn::read<variants::international>{}("W:W:B1");
+        BOOST_CHECK(standard.terminal(s) == terminal_type::no_action_left);
+        BOOST_CHECK(misere.terminal(s) == terminal_type::no_action_left);
         BOOST_CHECK(standard.is_terminal(s) and misere.is_terminal(s));
         BOOST_CHECK_EQUAL(standard.utility(s, color::white), -1);
         BOOST_CHECK_EQUAL(standard.utility(s, color::black), +1);

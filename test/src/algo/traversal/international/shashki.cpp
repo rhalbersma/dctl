@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(FrontRows)
                 462'333'827,
                 1'824'763'597
         };
-        traversal::test(successor<variants::international, keep_duplicates_tag>{}, state, leafs);
+        traversal::test(basic_successor<variants::international, keep_duplicates_tag>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(Random178)
                 1'133'545'351,
                 12'070'611'997
         };
-        traversal::test(successor<variants::killer>{}, state, leafs);
+        traversal::test(basic_successor<variants::killer>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_CASE(Woldouby)
@@ -60,7 +60,7 @@ BOOST_AUTO_TEST_CASE(Woldouby)
                 2'251'657'424,
                 14'783'093'851
         };
-        traversal::test(successor<variants::killer>{}, state, leafs);
+        traversal::test(basic_successor<variants::killer>{}, state, leafs);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

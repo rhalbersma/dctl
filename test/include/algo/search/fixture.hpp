@@ -44,7 +44,7 @@ public:
                 for (auto const& t : tests) {
                         root_.clear_hash();
                         auto const position = pdn::read<State::spec>{}(t.first);
-                        auto const value    = root_.analyze(successor<State::spec>{}, position, t.second);
+                        auto const value    = root_.analyze(basic_successor<State::spec>{}, position, t.second);
                         BOOST_WARN_EQUAL(win_value(t.second), value);
                 }
         }
