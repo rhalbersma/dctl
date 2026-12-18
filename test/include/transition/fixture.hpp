@@ -10,7 +10,7 @@
 #include <dctl/board.hpp>
 #include <dctl/rules.hpp> // basic_rules
 #include <dctl/state.hpp>
-#include <dctl/transition.hpp>        // successor
+#include <dctl/transition.hpp>        // basic_successor
 #include <dctl/variant.hpp>           // variant
 #include <boost/algorithm/string.hpp> // trim_copy
 #include <boost/test/unit_test.hpp>   // BOOST_CHECK, BOOST_CHECK_EQUAL
@@ -28,7 +28,7 @@ struct Fixture
         void test(std::string const& fen, Range const& rng)
         {
                 auto const state   = pdn::read<V>{}(fen);
-                auto const actions = successor<V>::generate(state);
+                auto const actions = basic_successor<V>::generate(state);
 
                 BOOST_CHECK_EQUAL(actions.size(), rng.size());
 

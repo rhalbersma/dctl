@@ -126,6 +126,10 @@ target_sources(
         include/dctl/eval/score.hpp
         include/dctl/eval/weight.hpp
         include/dctl/game.hpp
+        include/dctl/game/basic_game.hpp
+        include/dctl/game/objective.hpp
+        include/dctl/game/terminal.hpp
+        include/dctl/game/utility.hpp
         include/dctl/rules.hpp
         include/dctl/rules/basic_rules.hpp
         include/dctl/rules/checkers.hpp
@@ -168,8 +172,8 @@ target_sources(
         include/dctl/transition/detail/successor_generator.hpp
         include/dctl/transition/detail/tables.hpp
         include/dctl/transition/detail/unroll.hpp
-        include/dctl/transition/predecessor.hpp
-        include/dctl/transition/successor.hpp
+        include/dctl/transition/basic_predecessor.hpp
+        include/dctl/transition/basic_successor.hpp
         include/dctl/ui/basic_token_set.hpp
         include/dctl/ui/color.hpp
         include/dctl/ui/content.hpp

@@ -26,6 +26,6 @@ int main()
         auto const depths = std::vector<int>{11, 9, 15, 11, 9};
 
         for (auto i = std::size_t(0); i < states.size(); ++i) {
-                traversal::perft(successor<variants::international>{}, states[i], depths[i]);
+                traversal::perft(basic_successor<variants::international>{}, states[i], depths[i]);
         }
 }

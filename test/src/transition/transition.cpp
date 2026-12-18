@@ -5,7 +5,7 @@
 
 #include <dctl/rules/type_traits.hpp> // drop_duplicates_tag, keep_duplicates_tag
 #include <dctl/state.hpp>             // basic_state
-#include <dctl/transition.hpp>        // predecessor, successor
+#include <dctl/transition.hpp>        // basic_predecessor, basic_successor
 #include <dctl/variant.hpp>           // variants
 #include <tabula/game/action.hpp>     // action
 #include <tabula/game/perft.hpp>      // divide, perft
@@ -31,11 +31,11 @@ BOOST_AUTO_TEST_SUITE(Transition)
 BOOST_AUTO_TEST_CASE(StatesAndActionsKeyOrderedContainers)
 {
         static_assert(tabula::state<international_state> and tabula::state<frisian_state>);
-        static_assert(std::regular<international_state> and std::regular<tabula::transition_action_t<successor<variants::international>>>);
-        static_assert(tabula::action<tabula::transition_action_t<successor<variants::frisian>>>);
+        static_assert(std::regular<international_state> and std::regular<tabula::transition_action_t<basic_successor<variants::international>>>);
+        static_assert(tabula::action<tabula::transition_action_t<basic_successor<variants::frisian>>>);
         auto const state = international_state::initial();
-        auto successors  = std::map<tabula::transition_action_t<successor<variants::international>>, international_state>();
-        using t          = successor<variants::international>;
+        auto successors  = std::map<tabula::transition_action_t<basic_successor<variants::international>>, international_state>();
+        using t          = basic_successor<variants::international>;
         for (auto const& a : t::generate(state)) {
                 successors.emplace(a, t::apply(state, a));
         }
@@ -45,18 +45,18 @@ BOOST_AUTO_TEST_CASE(StatesAndActionsKeyOrderedContainers)
 // A successor, with duplicate captures kept or dropped, and a predecessor model the transition over a variant's states.
 BOOST_AUTO_TEST_CASE(SuccessorsAndPredecessorsAreTransitions)
 {
-        static_assert(tabula::transition<successor<variants::international, keep_duplicates_tag>>);
-        static_assert(tabula::transition<successor<variants::international, drop_duplicates_tag>>);
-        static_assert(tabula::transition<successor<variants::frisian>>);
-        static_assert(tabula::transition<predecessor<variants::international>>);
-        static_assert(std::same_as<tabula::transition_state_t<predecessor<variants::international>>, international_state>);
-        static_assert(std::same_as<tabula::transition_action_t<predecessor<variants::international>>, tabula::transition_action_t<successor<variants::international>>>);
+        static_assert(tabula::transition<basic_successor<variants::international, keep_duplicates_tag>>);
+        static_assert(tabula::transition<basic_successor<variants::international, drop_duplicates_tag>>);
+        static_assert(tabula::transition<basic_successor<variants::frisian>>);
+        static_assert(tabula::transition<basic_predecessor<variants::international>>);
+        static_assert(std::same_as<tabula::transition_state_t<basic_predecessor<variants::international>>, international_state>);
+        static_assert(std::same_as<tabula::transition_action_t<basic_predecessor<variants::international>>, tabula::transition_action_t<basic_successor<variants::international>>>);
         BOOST_CHECK(true);
 }
 
 BOOST_AUTO_TEST_CASE(SizeAndEmptyAgreeWithTheGeneratedActions)
 {
-        using t          = successor<variants::international>;
+        using t          = basic_successor<variants::international>;
         auto const state = international_state::initial();
         BOOST_CHECK_EQUAL(t::size(state), std::ranges::size(t::generate(state)));
         BOOST_CHECK_EQUAL(t::empty(state), std::ranges::empty(t::generate(state)));
@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE(SizeAndEmptyAgreeWithTheGeneratedActions)
 // A retraction is the reversed move, so each quiet move is undone by one of the retractions out of where it leads.
 BOOST_AUTO_TEST_CASE(EachMoveIsUndoneByARetraction)
 {
-        using forward    = successor<variants::international>;
-        using retro      = predecessor<variants::international>;
+        using forward    = basic_successor<variants::international>;
+        using retro      = basic_predecessor<variants::international>;
         auto const state = international_state::initial();
         for (auto const& a : forward::generate(state)) {
                 auto const next = forward::apply(state, a);
@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(EachMoveIsUndoneByARetraction)
 
 BOOST_AUTO_TEST_CASE(DivideSplitsPerftByTheFirstAction)
 {
-        constexpr auto t     = successor<variants::international>{};
+        constexpr auto t     = basic_successor<variants::international>{};
         auto const state     = international_state::initial();
         auto const subtotals = tabula::divide(t, state, 3);
         BOOST_CHECK_EQUAL(subtotals.size(), 9);

@@ -6,7 +6,7 @@
 #include <variants.hpp>             // test_variants
 #include <dctl/rules.hpp>           // keep_duplicates_tag
 #include <dctl/state.hpp>           // basic_state
-#include <dctl/transition.hpp>      // predecessor, successor
+#include <dctl/transition.hpp>      // basic_predecessor, basic_successor
 #include <dctl/ui/pdn/state.hpp>    // read
 #include <dctl/variant.hpp>         // variants
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_AUTO_TEST_SUITE_END
@@ -23,13 +23,13 @@ auto check_retractions_undone(State const& after, auto const& retractions)
         -> void
 {
         for (auto const& retraction : retractions) {
-                auto const before = predecessor<State::spec>::apply(after, retraction);
-                auto const moves  = successor<State::spec, keep_duplicates_tag>::generate(before);
+                auto const before = basic_predecessor<State::spec>::apply(after, retraction);
+                auto const moves  = basic_successor<State::spec, keep_duplicates_tag>::generate(before);
                 if (moves.empty() or moves.front().is_jump()) {
                         continue;
                 }
                 BOOST_CHECK(std::ranges::any_of(moves, [&](auto const& move) {
-                        return successor<State::spec>::apply(before, move) == after;
+                        return basic_successor<State::spec>::apply(before, move) == after;
                 }));
         }
 }
@@ -39,14 +39,14 @@ template<class State>
 auto check_retractions(State const& state, int depth, std::size_t& num_checked)
         -> void
 {
-        for (auto const& action : successor<State::spec, keep_duplicates_tag>::generate(state)) {
-                auto const after = successor<State::spec>::apply(state, action);
+        for (auto const& action : basic_successor<State::spec, keep_duplicates_tag>::generate(state)) {
+                auto const after = basic_successor<State::spec>::apply(state, action);
                 if (not action.is_jump() and not action.is_promotion()) {
-                        auto const retractions = predecessor<State::spec>::generate(after);
-                        BOOST_CHECK_EQUAL(retractions.size(), predecessor<State::spec>::size(after));
-                        BOOST_CHECK(not predecessor<State::spec>::empty(after));
+                        auto const retractions = basic_predecessor<State::spec>::generate(after);
+                        BOOST_CHECK_EQUAL(retractions.size(), basic_predecessor<State::spec>::size(after));
+                        BOOST_CHECK(not basic_predecessor<State::spec>::empty(after));
                         BOOST_CHECK(std::ranges::any_of(retractions, [&](auto const& retraction) {
-                                return predecessor<State::spec>::apply(after, retraction) == state;
+                                return basic_predecessor<State::spec>::apply(after, retraction) == state;
                         }));
                         check_retractions_undone(after, retractions);
                         ++num_checked;

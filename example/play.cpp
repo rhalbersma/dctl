@@ -29,7 +29,7 @@ auto main() -> int
                 std::cout << fen << state;
                 // std::cout << "[" << p.reversible_actions() << "]\n";
 
-                auto actions = dctl::successor<variants::international>::generate(state);
+                auto actions = dctl::basic_successor<variants::international>::generate(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                         return str_numeric(lhs) < str_numeric(rhs);
                 });
@@ -89,6 +89,6 @@ auto main() -> int
                 }
 
                 auto const a = actions[static_cast<std::size_t>(choice)];
-                game.push(successor<variants::international>::apply(state, a));
+                game.push(basic_successor<variants::international>::apply(state, a));
         }
 }

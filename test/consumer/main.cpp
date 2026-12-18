@@ -3,12 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl.hpp> // basic_board, basic_state, international, successor
+#include <dctl.hpp> // basic_board, basic_state, international, basic_successor
 
 auto main() -> int
 {
         using namespace dctl;
         auto const state = basic_state<variants::international>::initial();
         // Each side opens international draughts with nine moves.
-        return successor<variants::international>::size(state) == 9 ? 0 : 1;
+        return basic_successor<variants::international>::size(state) == 9 ? 0 : 1;
 }
