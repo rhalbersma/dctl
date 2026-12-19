@@ -17,9 +17,9 @@ concurrency:
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
   pull_request:
-    branches: [ master ]
+    branches: [ main ]
   # The Codecov CLI only queues an upload, so a report dropped on their side
   # greys the badge with every leg green; the daily re-upload self-heals that.
   schedule:
