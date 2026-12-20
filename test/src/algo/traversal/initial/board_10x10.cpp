@@ -28,7 +28,7 @@ BOOST_AUTO_TEST_CASE(International)
                 {9, 81, 658, 4'265, 27'117, 167'140, 1'049'442, 6'483'961, 41'022'423, 258'895'763, 1'665'861'398}
         };
         traversal::test(basic_successor<variants::international, keep_duplicates_tag>{}, state, leafs[0]);
-        traversal::test(basic_successor<variants::international>{}, state, leafs[1]);
+        traversal::test(basic_successor<variants::international, drop_duplicates_tag>{}, state, leafs[1]);
 }
 
 BOOST_AUTO_TEST_CASE(Killer)
@@ -39,7 +39,7 @@ BOOST_AUTO_TEST_CASE(Killer)
                 {9, 81, 658, 4'265, 27'117, 167'140, 1'049'442, 6'483'961, 41'022'423, 258'895'763, 1'665'861'398}
         };
         traversal::test(basic_successor<variants::killer, keep_duplicates_tag>{}, state, leafs[0]);
-        traversal::test(basic_successor<variants::killer>{}, state, leafs[1]);
+        traversal::test(basic_successor<variants::killer, drop_duplicates_tag>{}, state, leafs[1]);
 }
 
 // http://damforum.nl/bb3/viewtopic.php?f=53&t=2822&start=15
@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE(Frisian)
                 {9, 81, 658, 3'874, 21'265, 102'431, 540'126, 2'825'779, 15'605'069, 85'817'725, 491'186'430}
         };
         traversal::test(basic_successor<variants::frisian, keep_duplicates_tag>{}, state, leafs[0]);
-        traversal::test(basic_successor<variants::frisian>{}, state, leafs[1]);
+        traversal::test(basic_successor<variants::frisian, drop_duplicates_tag>{}, state, leafs[1]);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
