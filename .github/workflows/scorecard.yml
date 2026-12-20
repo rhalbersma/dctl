@@ -21,7 +21,7 @@ concurrency:
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
   branch_protection_rule:
   schedule:
     - cron: '30 4 * * 1'

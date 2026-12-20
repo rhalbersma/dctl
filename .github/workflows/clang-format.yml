@@ -15,9 +15,9 @@ concurrency:
 # The style is the xstd family's .clang-format, the same file xstd-misc, xstd-ints and xstd-bits carry.
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
   pull_request:
-    branches: [ master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
