@@ -11,7 +11,7 @@
 [![Clang-CL](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/clang-cl.yml)
 [![MSVC](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/msvc.yml)
 [![Perft](https://github.com/rhalbersma/dctl/actions/workflows/perft.yml/badge.svg)](https://github.com/rhalbersma/dctl/actions/workflows/perft.yml)
-[![Coverage](https://codecov.io/gh/rhalbersma/dctl/branch/master/graph/badge.svg)](https://codecov.io/gh/rhalbersma/dctl)
+[![Coverage](https://codecov.io/gh/rhalbersma/dctl/branch/main/graph/badge.svg)](https://codecov.io/gh/rhalbersma/dctl)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/dctl/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/dctl)
 [![Lines of Code](https://tokei.rs/b1/github/rhalbersma/dctl?category=code)](https://github.com/rhalbersma/dctl)
 
