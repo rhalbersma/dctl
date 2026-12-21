@@ -66,7 +66,7 @@ if(NOT tabula_FOUND)
     FetchContent_MakeAvailable(tabula)
 endif()
 
-find_package(Boost 1.83 CONFIG REQUIRED)
+find_package(Boost 1.92 CONFIG REQUIRED)
 
 add_library(
     ${PROJECT_NAME} INTERFACE
