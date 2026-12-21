@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Clang-Format
 
 permissions:
@@ -12,20 +14,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# The style is the xstd family's .clang-format, the same file xstd-misc, xstd-ints and xstd-bits carry.
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  # Its own tier, deliberately left at stable: a formatter release reformats
-  # the code base, which is not something a compiler bump should decide.
+  # Its own tier, held at stable: a formatter release reformats the code base, which no compiler bump should decide.
   clang_format:
-    uses: rhalbersma/cpp-ci/.github/workflows/clang-format.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang-format.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
     with:
-      # example/ too: the shared default is "include test", but this
-      # repository hand-writes a tree of examples as well.
       paths: include test example

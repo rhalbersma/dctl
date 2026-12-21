@@ -8,7 +8,7 @@ project(
     dctl
     VERSION 0.1.0
     DESCRIPTION "Draughts and Checkers Template Library"
-    HOMEPAGE_URL "https://github.com/rhalbersma/dctl"
+    HOMEPAGE_URL "https://github.com/rhalbersma/ludi-dctl"
     LANGUAGES CXX
 )
 

@@ -1,0 +1,30 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: Compile budget
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - include/**
+      - vcpkg.json
+      - .github/workflows/compile-budget.yml
+  workflow_dispatch:
+
+jobs:
+  # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5%
+  # fails.
+  compile_budget:
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0

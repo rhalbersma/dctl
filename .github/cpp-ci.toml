@@ -1,0 +1,74 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# What cpp-ci renders into .github/workflows: the stubs every library on cpp-ci shares, from this repository's own
+# values. Edit this, then run python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write; the Audit workflow
+# fails on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
+
+prefix = "DCTL"
+copyright = "2010-2026"
+pin = "9875938e1cb0f0b436a6e7c07defa1e59ca852d5"
+release = "v0.22.0"
+
+[readme]
+repository = "rhalbersma/ludi-dctl"
+
+[schedule]
+canary = "11 2 * * 6"
+claims = "23 9 * * 6"
+codeql = "17 6 * * 1"
+coverage = "30 2 * * 6"
+scorecard = "30 7 * * 1"
+
+[ladders.gcc.extra.perft]
+comment = "The perft suites check the move generator against published counts, and run for minutes each only in Release."
+with = """
+tiers: stable
+build_types: Release
+cmake_args: -DDCTL_BUILD_SLOW_TESTS=ON
+"""
+
+[jobs.clang-format]
+with = """
+paths: include test example
+"""
+
+[jobs.clang-tidy]
+with = """
+# The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
+self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
+test_dir: test/src
+# The per-header pass compiles standalone, so the FetchContent libraries and Boost (vcpkg) are named.
+adapted_dirs: >-
+  build/_deps/xstd-ints-src/include
+  build/_deps/xstd-misc-src/include
+  build/_deps/xstd-bits-src/include
+  build/_deps/tabula-src/include
+  vcpkg_installed/x64-linux/include
+  build/vcpkg_installed/x64-linux/include
+# A pull request's test pass skips the static analyzer, most of the job's time; the weekly canary runs it in full.
+pr_test_analyzer: skip
+"""
+
+[jobs.coverage]
+with = """
+exclude: "test/.* example/.* build/.*"
+fail_under_line: 0
+fail_under_branch: 0
+"""
+
+[jobs.consumption]
+with = """
+vcpkg: true
+# The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
+dependency_repos: |
+  https://github.com/rhalbersma/xstd-ints.git cc82a9f5b691826b5a4028433319ec1ac5c3dd43
+  https://github.com/rhalbersma/xstd-misc.git c1e6218a82756b292c9e1f5ea3e0e1475585a57a
+  https://github.com/rhalbersma/xstd-bits.git 69e9aa6eafac331640b46b6008f0007cc36bb115
+  https://github.com/rhalbersma/tabula.git ecacd1d1e9323dc750db45a7ed00a8d8aa503bb9
+"""
+
+[setup]
+boost = "accumulators,algorithm,container,graph,integer,test"
