@@ -9,8 +9,8 @@
 
 prefix = "DCTL"
 copyright = "2010-2026"
-pin = "9875938e1cb0f0b436a6e7c07defa1e59ca852d5"
-release = "v0.22.0"
+pin = "77831900f20dea6fc2fac3b027596a1357049f8e"
+release = "v0.25.0"
 
 [readme]
 repository = "rhalbersma/ludi-dctl"
