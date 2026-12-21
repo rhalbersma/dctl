@@ -8,7 +8,6 @@
 
 #include <tabula/game/perft.hpp>    // perft
 #include <boost/test/unit_test.hpp> // BOOST_CHECK_EQUAL
-#include <cstddef>                  // size_t
 
 namespace dctl::algo::traversal {
 

@@ -6,7 +6,7 @@
 #ifndef DCTL_EGDB_DIVIDE_HPP
 #define DCTL_EGDB_DIVIDE_HPP
 
-#include <dctl/egdb/index.hpp>
+#include <dctl/egdb/detail/index.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/topological_sort.hpp>
 #include <algorithm>

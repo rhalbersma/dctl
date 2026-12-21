@@ -99,6 +99,13 @@ target_sources(
         include/dctl/action/basic_action.hpp
         include/dctl/action/ostream.hpp
         include/dctl/algo.hpp
+        include/dctl/algo/detail/node.hpp
+        include/dctl/algo/detail/search/bound.hpp
+        include/dctl/algo/detail/search/objective.hpp
+        include/dctl/algo/detail/search/ply.hpp
+        include/dctl/algo/detail/search/score.hpp
+        include/dctl/algo/detail/search/transposition.hpp
+        include/dctl/algo/detail/search/variation.hpp
         include/dctl/algo/node.hpp
         include/dctl/algo/search/bound.hpp
         include/dctl/algo/search/objective.hpp
@@ -114,10 +121,74 @@ target_sources(
         include/dctl/board/board.hpp
         include/dctl/board/direction.hpp
         include/dctl/board/mask.hpp
+        include/dctl/detail/action/basic_action.hpp
+        include/dctl/detail/action/ostream.hpp
+        include/dctl/detail/board/basic_board.hpp
+        include/dctl/detail/board/board.hpp
+        include/dctl/detail/board/direction.hpp
+        include/dctl/detail/board/mask.hpp
+        include/dctl/detail/eval/delta.hpp
+        include/dctl/detail/eval/feature.hpp
+        include/dctl/detail/eval/score.hpp
+        include/dctl/detail/eval/weight.hpp
+        include/dctl/detail/rules/basic_rules.hpp
+        include/dctl/detail/rules/checkers.hpp
+        include/dctl/detail/rules/czech.hpp
+        include/dctl/detail/rules/frisian.hpp
+        include/dctl/detail/rules/international.hpp
+        include/dctl/detail/rules/italian.hpp
+        include/dctl/detail/rules/killer.hpp
+        include/dctl/detail/rules/pool.hpp
+        include/dctl/detail/rules/rules.hpp
+        include/dctl/detail/rules/russian.hpp
+        include/dctl/detail/rules/spanish.hpp
+        include/dctl/detail/rules/thai.hpp
+        include/dctl/detail/rules/type_traits.hpp
+        include/dctl/detail/state/basic_state.hpp
+        include/dctl/detail/state/color.hpp
+        include/dctl/detail/state/ostream.hpp
+        include/dctl/detail/state/piece.hpp
+        include/dctl/detail/state/position.hpp
+        include/dctl/detail/state/position/bwk.hpp
+        include/dctl/detail/state/position/bwke.hpp
+        include/dctl/detail/state/position/c2p2e.hpp
+        include/dctl/detail/state/position/cp22e.hpp
+        include/dctl/detail/state/position/legal.hpp
+        include/dctl/detail/state/position/wpo.hpp
+        include/dctl/detail/transition/basic_successor.hpp
+        include/dctl/detail/transition/builder.hpp
+        include/dctl/detail/transition/container.hpp
+        include/dctl/detail/transition/jumps.hpp
+        include/dctl/detail/transition/king_jumps.hpp
+        include/dctl/detail/transition/king_moves.hpp
+        include/dctl/detail/transition/moves.hpp
+        include/dctl/detail/transition/orientation.hpp
+        include/dctl/detail/transition/pattern.hpp
+        include/dctl/detail/transition/pawn_jumps.hpp
+        include/dctl/detail/transition/pawn_moves.hpp
+        include/dctl/detail/transition/raii.hpp
+        include/dctl/detail/transition/successor_generator.hpp
+        include/dctl/detail/transition/tables.hpp
+        include/dctl/detail/transition/unroll.hpp
+        include/dctl/detail/ui/basic_token_set.hpp
+        include/dctl/detail/ui/color.hpp
+        include/dctl/detail/ui/content.hpp
+        include/dctl/detail/ui/diagram.hpp
+        include/dctl/detail/ui/pdn/state.hpp
+        include/dctl/detail/util/hash/extract.hpp
+        include/dctl/detail/util/hash/map.hpp
+        include/dctl/detail/util/hash/replace.hpp
+        include/dctl/detail/util/statistics.hpp
+        include/dctl/detail/util/stopwatch.hpp
+        include/dctl/detail/util/type_traits.hpp
+        include/dctl/detail/util/units.hpp
+        include/dctl/detail/variant.hpp
         include/dctl/egdb.hpp
         include/dctl/egdb/binomial.hpp
         include/dctl/egdb/build.hpp
         include/dctl/egdb/database.hpp
+        include/dctl/egdb/detail/binomial.hpp
+        include/dctl/egdb/detail/index.hpp
         include/dctl/egdb/divide.hpp
         include/dctl/egdb/index.hpp
         include/dctl/eval.hpp
@@ -127,6 +198,9 @@ target_sources(
         include/dctl/eval/weight.hpp
         include/dctl/game.hpp
         include/dctl/game/basic_game.hpp
+        include/dctl/game/detail/objective.hpp
+        include/dctl/game/detail/terminal.hpp
+        include/dctl/game/detail/utility.hpp
         include/dctl/game/objective.hpp
         include/dctl/game/terminal.hpp
         include/dctl/game/utility.hpp
@@ -157,26 +231,16 @@ target_sources(
         include/dctl/state/position/legal.hpp
         include/dctl/state/position/wpo.hpp
         include/dctl/transition.hpp
-        include/dctl/transition/container.hpp
-        include/dctl/transition/detail/builder.hpp
-        include/dctl/transition/detail/jumps.hpp
-        include/dctl/transition/detail/king_jumps.hpp
-        include/dctl/transition/detail/king_moves.hpp
-        include/dctl/transition/detail/moves.hpp
-        include/dctl/transition/detail/orientation.hpp
-        include/dctl/transition/detail/pattern.hpp
-        include/dctl/transition/detail/pawn_jumps.hpp
-        include/dctl/transition/detail/pawn_moves.hpp
-        include/dctl/transition/detail/predecessor_generator.hpp
-        include/dctl/transition/detail/raii.hpp
-        include/dctl/transition/detail/successor_generator.hpp
-        include/dctl/transition/detail/tables.hpp
-        include/dctl/transition/detail/unroll.hpp
         include/dctl/transition/basic_predecessor.hpp
         include/dctl/transition/basic_successor.hpp
+        include/dctl/transition/container.hpp
+        include/dctl/transition/detail/predecessor_generator.hpp
         include/dctl/ui/basic_token_set.hpp
         include/dctl/ui/color.hpp
         include/dctl/ui/content.hpp
+        include/dctl/ui/detail/dxp/message.hpp
+        include/dctl/ui/detail/dxp/state.hpp
+        include/dctl/ui/detail/string.hpp
         include/dctl/ui/diagram.hpp
         include/dctl/ui/dxp.hpp
         include/dctl/ui/dxp/message.hpp

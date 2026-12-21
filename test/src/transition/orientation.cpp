@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/board/direction.hpp>               // direction, reverse
-#include <dctl/transition/detail/orientation.hpp> // is_up, oriented
+#include <dctl/detail/transition/orientation.hpp> // is_up, oriented
 #include <boost/test/unit_test.hpp>               // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_CHECK
 #include <algorithm>                              // all_of, count_if
 #include <array>                                  // array

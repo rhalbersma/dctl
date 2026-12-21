@@ -1,0 +1,9 @@
+# Copyright Rein Halbersma 2010-2026. Distributed under the Boost Software License, Version 1.0. (See accompanying file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+
+# The kind of each folder and top-level header under include/dctl/, for rhalbersma/cpp-ci's layering action, which the
+# Audit workflow and tools/ci-local.sh audit run. A name not listed here fails the check, so a new one says its kind.
+root = "include/dctl"
+# The bottom: every definition more than one folder needs. It includes no public header.
+shared = "detail"
+# Public fronts over the shared folder and their own detail/, never over one another.
+layers = ["action", "algo", "board", "egdb", "eval", "game", "rules", "state", "transition", "ui", "util", "variant"]

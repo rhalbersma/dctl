@@ -6,18 +6,6 @@
 #ifndef DCTL_RULES_KILLER_HPP
 #define DCTL_RULES_KILLER_HPP
 
-#include <dctl/rules/rules.hpp> // rules
-
-namespace dctl {
-
-// The parent rules, under which a capture halts on the square behind a captured king.
-[[nodiscard]] constexpr auto with_halt_behind_king(rules parent) noexcept
-        -> rules
-{
-        parent.is_halt_behind_king = true;
-        return parent;
-}
-
-} // namespace dctl
+#include <dctl/detail/rules/killer.hpp> // IWYU pragma: export
 
 #endif // DCTL_RULES_KILLER_HPP

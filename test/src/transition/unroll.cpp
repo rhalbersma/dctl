@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl/board/direction.hpp>          // direction, direction_set
-#include <dctl/transition/detail/unroll.hpp> // any_of, any_of_all, for_each
+#include <dctl/detail/transition/unroll.hpp> // any_of, any_of_all, for_each
 #include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_CHECK
 
 namespace {

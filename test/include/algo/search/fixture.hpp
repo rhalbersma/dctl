@@ -12,9 +12,9 @@
 #include <dctl/transition.hpp>
 #include <dctl/util/type_traits.hpp>
 #include <dctl/util/units.hpp>
-#include <boost/test/unit_test.hpp> // BOOST_CHECK_EQUAL
-#include <string>                   // string
-#include <utility>                  // pair
+#include <boost/test/unit_test.hpp>
+#include <string>  // string
+#include <utility> // pair
 
 namespace dctl::algo {
 namespace search {

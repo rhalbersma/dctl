@@ -6,9 +6,11 @@
 #ifndef DCTL_ALGO_TRAVERSAL_ROOT_HPP
 #define DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
-#include <dctl/action.hpp>
-#include <dctl/state.hpp>
-#include <dctl/util/stopwatch.hpp>
+#include <dctl/detail/action/basic_action.hpp>
+#include <dctl/detail/action/ostream.hpp>
+#include <dctl/detail/state/basic_state.hpp>
+#include <dctl/detail/state/ostream.hpp>
+#include <dctl/detail/util/stopwatch.hpp>
 #include <tabula/game/perft.hpp> // perft
 #include <algorithm>             // sort
 #include <chrono>                // milliseconds
