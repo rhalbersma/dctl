@@ -10,6 +10,7 @@
 #include <array>     // array
 #include <cassert>   // assert
 #include <cstddef>   // size_t
+#include <cstdint>   // uint64_t
 #include <type_traits>
 #include <utility> // unreachable
 
@@ -107,7 +108,7 @@ constexpr auto choose(std::size_t const n, std::size_t const k) // Throws: Nothi
         static_assert((N <= chess_squares and K <= N / 2) or (N <= xiangqi_points and K <= xiangqi_pieces));
         assert(n <= N);
 
-        return detail::binomial<N, K, std::size_t>::coefficient(n, k);
+        return detail::binomial<N, K, std::uint64_t>::coefficient(n, k);
 }
 
 } // namespace dctl::egdb

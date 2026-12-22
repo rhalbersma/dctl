@@ -13,6 +13,7 @@
 #include <dctl/detail/util/type_traits.hpp>     // board_t, set_t
 #include <cassert>                              // assert
 #include <cstddef>                              // size_t
+#include <cstdint>                              // uint64_t
 #include <iostream>
 #include <numeric>  // accumulate
 #include <optional> // nullopt, optional
@@ -27,7 +28,7 @@ namespace dctl::egdb {
 template<class IntSet, class UnaryFunction>
 auto reverse_colex_rank_combination(IntSet const& is, UnaryFunction fun)
 {
-        return std::accumulate(is.rbegin(), is.rend(), 0UZ, [&, i = 1UZ](auto const result, auto const sq) mutable {
+        return std::accumulate(is.rbegin(), is.rend(), std::uint64_t{0}, [&, i = 1UZ](auto const result, auto const sq) mutable {
                 return result + choose(fun(sq), i++);
         });
 }
@@ -35,13 +36,13 @@ auto reverse_colex_rank_combination(IntSet const& is, UnaryFunction fun)
 template<class IntSet, class UnaryFunction>
 auto colex_rank_combination(IntSet const& is, UnaryFunction fun)
 {
-        return std::accumulate(is.begin(), is.end(), 0UZ, [&, i = 1UZ](auto const result, auto const sq) mutable {
+        return std::accumulate(is.begin(), is.end(), std::uint64_t{0}, [&, i = 1UZ](auto const result, auto const sq) mutable {
                 return result + choose(fun(sq), i++);
         });
 }
 
 template<class IntSet, class UnaryFunction>
-auto colex_unrank_combination(std::size_t index, std::size_t const N, std::size_t const K, UnaryFunction fun)
+auto colex_unrank_combination(std::uint64_t index, std::size_t const N, std::size_t const K, UnaryFunction fun)
         -> IntSet
 {
         assert(K <= N);
@@ -75,12 +76,12 @@ public:
 
         std::size_t n_count, b_count, w_count;
         std::size_t bp_count, wp_count, bk_count, wk_count;
-        std::size_t wk_radix, bk_radix, wp_radix, bp_radix;
-        std::size_t wk_value{1}, bk_value, wp_value, bp_value;
-        std::size_t m_size, m_legal;
+        std::uint64_t wk_radix, bk_radix, wp_radix, bp_radix;
+        std::uint64_t wk_value{1}, bk_value, wp_value, bp_value;
+        std::uint64_t m_size, m_legal;
 
         using position_type = Position;
-        using index_type    = std::size_t;
+        using index_type    = std::uint64_t;
 
         subdivision(std::size_t const b, std::size_t const w, std::size_t const bp, std::size_t const wp)
                 : n_count{b + w}
@@ -186,7 +187,7 @@ private:
                 auto const b0_squares     = mask_type::promotion(white_c).size();
                 auto const w0_squares     = mask_type::promotion(black_c).size();
                 auto const center_squares = board_type::squares() - b0_squares - w0_squares;
-                auto n                    = 0UZ;
+                auto n                    = std::uint64_t{0};
                 for (auto b0_count = 0UZ; b0_count <= std::min(b0_squares, bp_count); ++b0_count) {
                         for (auto w0_count = 0UZ; w0_count <= std::min(w0_squares, wp_count); ++w0_count) {
                                 n +=

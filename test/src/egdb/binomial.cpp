@@ -5,6 +5,7 @@
 
 #include <dctl/egdb/binomial.hpp>   // choose
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
+#include <cstdint>                 // uint64_t
 
 namespace {
 
@@ -35,14 +36,14 @@ BOOST_AUTO_TEST_CASE(CoefficientsSatisfyPascalTriangle)
 
 BOOST_AUTO_TEST_CASE(CoefficientsSatisfyNewtonTheorem)
 {
-        // Type std::size_t values lie within the half-open interval [0, 2^64).
+        // Type std::uint64_t values lie within the half-open interval [0, 2^64).
         // Hence, we can test Newton's Theorem for at most n = 63.
         for (auto n = 0UZ; n < N; ++n) {
-                auto sum = 0UZ;
+                auto sum = std::uint64_t{0};
                 for (auto k = 0UZ; k < n + 1; ++k) {
                         sum += choose(n, k);
                 }
-                BOOST_CHECK_EQUAL(sum, 1UZ << n);
+                BOOST_CHECK_EQUAL(sum, std::uint64_t{1} << n);
         }
 }
 
@@ -60,10 +61,10 @@ BOOST_AUTO_TEST_CASE(SmallCoefficientsAreTrivial)
 BOOST_AUTO_TEST_CASE(LargeCoefficientsMatchWolframAlpha)
 {
         // https://www.wolframalpha.com/input/?i=binomial%5B64,+32%5D
-        BOOST_CHECK_EQUAL(choose(64, 32), 1'832'624'140'942'590'534UZ);
+        BOOST_CHECK_EQUAL(choose(64, 32), std::uint64_t{1'832'624'140'942'590'534});
 
         // https://www.wolframalpha.com/input/?i=binomial%5B90,+18%5D
-        BOOST_CHECK_EQUAL((choose<90, 18>)(90, 18), 3'789'648'142'708'598'775UZ);
+        BOOST_CHECK_EQUAL((choose<90, 18>)(90, 18), std::uint64_t{3'789'648'142'708'598'775});
 }
 
 BOOST_AUTO_TEST_SUITE_END()
