@@ -1,0 +1,80 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# What cpp-ci renders into .github/workflows: the stubs every library on cpp-ci shares, from this repository's own
+# values. Edit this, then run python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write; the Audit
+# workflow fails on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
+
+prefix = "LUDI_DCTL"
+copyright = "2010-2026"
+pin = "77831900f20dea6fc2fac3b027596a1357049f8e"
+release = "v0.25.0"
+repository = "rhalbersma/dctl"
+
+[schedule]
+canary = "30 11 * * 1"
+claims = "23 9 * * 4"
+codeql = "17 4 * * 2"
+coverage = "30 2 * * 4"
+scorecard = "30 5 * * 2"
+
+[ladders.gcc.extra.perft]
+comment = "The perft suites, which check the move generator against published node counts and run for minutes each, only in Release."
+with = """
+tiers: stable
+build_types: Release
+cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON
+"""
+
+[jobs.clang-format]
+with = """
+paths: include test example
+"""
+
+[jobs.clang-tidy]
+with = """
+# The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
+self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
+test_dir: test/src
+# The per-header pass compiles standalone, so the libraries FetchContent brings and Boost (vcpkg) are named.
+adapted_dirs: >-
+  build/_deps/xstd-ints-src/include
+  build/_deps/xstd-misc-src/include
+  build/_deps/xstd-bits-src/include
+  build/_deps/ludi-geom-src/include
+  build/_deps/ludi-tree-src/include
+  vcpkg_installed/x64-linux/include
+  build/vcpkg_installed/x64-linux/include
+# A pull request's test pass skips the static analyzer, most of the job's time; the weekly canary runs it in full.
+pr_test_analyzer: skip
+"""
+
+[jobs.consumption]
+with = """
+# The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
+dependency_repos: |
+  https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
+  https://github.com/rhalbersma/xstd-misc.git 70502867ad04840b5943a08da62d716a69b7948d
+  https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
+  https://github.com/rhalbersma/ludi-geom.git 161508dcbcd68ff49f6d7237855a6ffa16ccfdef
+  https://github.com/rhalbersma/ludi-tree.git 30f67bd7985e39bd82bb9f4d70eb61d267287929
+"""
+
+[jobs.compile-budget]
+with = """
+glob: ludi/dctl/**/*.hpp
+# The headers users include; a detail header is costed through the public ones that include it.
+exclude: "*/detail/*"
+# The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
+dependency_repos: |
+  https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
+  https://github.com/rhalbersma/xstd-misc.git 70502867ad04840b5943a08da62d716a69b7948d
+  https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
+  https://github.com/rhalbersma/ludi-geom.git 161508dcbcd68ff49f6d7237855a6ffa16ccfdef
+  https://github.com/rhalbersma/ludi-tree.git 30f67bd7985e39bd82bb9f4d70eb61d267287929
+"""
+
+[setup]
+boost = "test"

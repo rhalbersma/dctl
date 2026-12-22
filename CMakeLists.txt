@@ -61,7 +61,7 @@ if(NOT ludi-geom_FOUND)
     FetchContent_Declare(
         ludi-geom
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-geom.git
-        GIT_TAG 6e0ddc2c1067d70e7c89e91d80961174265e8962 # v0.5.1
+        GIT_TAG 161508dcbcd68ff49f6d7237855a6ffa16ccfdef # the repin to cpp-ci v0.25.0 and xstd-bits v0.3.1, queued
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-geom)
