@@ -1,0 +1,59 @@
+//          Copyright Rein Halbersma 2010-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef LUDI_DCTL_TRANSITION_BASIC_SUCCESSOR_HPP
+#define LUDI_DCTL_TRANSITION_BASIC_SUCCESSOR_HPP
+
+#include <ludi/dctl/action/basic_action.hpp>                   // basic_action
+#include <ludi/dctl/rules/type_traits.hpp>                     // drop_duplicates_tag
+#include <ludi/dctl/state/basic_state.hpp>                     // basic_state
+#include <ludi/dctl/transition/container.hpp>                  // default_container
+#include <ludi/dctl/transition/detail/successor_generator.hpp> // successor_generator
+#include <ludi/dctl/util/type_traits.hpp>                      // board_t, rules_t
+#include <ludi/dctl/variant.hpp>                               // variant
+#include <cstddef>                                        // size_t
+
+namespace ludi::dctl {
+
+// The legal actions of a variant's states, with duplicate captures kept or dropped, and the state each one leads to.
+template<variant const& V, class DuplicatesPolicy = drop_duplicates_tag>
+class basic_successor
+{
+        using generator = detail::successor_generator<DuplicatesPolicy>;
+
+public:
+        using state_type  = basic_state<V>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 sees parentheses around a reference template argument
+        using action_type = basic_action<rules_t<state_type>, board_t<state_type>>;
+
+        [[nodiscard]] static constexpr auto actions(state_type const& s)
+                -> default_container<action_type>
+        {
+                return generator::generate(s);
+        }
+
+        [[nodiscard]] static constexpr auto size(state_type const& s)
+                -> std::size_t
+        {
+                return static_cast<std::size_t>(generator::count(s));
+        }
+
+        [[nodiscard]] static constexpr auto empty(state_type const& s) noexcept
+                -> bool
+        {
+                return not generator::detect(s);
+        }
+
+        [[nodiscard]] static constexpr auto result(state_type const& s, action_type const& a) noexcept
+                -> state_type
+        {
+                auto t = s;
+                t.make(a);
+                return t;
+        }
+};
+
+} // namespace ludi::dctl
+
+#endif // LUDI_DCTL_TRANSITION_BASIC_SUCCESSOR_HPP

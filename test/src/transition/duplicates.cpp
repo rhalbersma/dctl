@@ -3,16 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/rules.hpp>           // keep_duplicates_tag
-#include <dctl/transition.hpp>      // basic_successor
-#include <dctl/ui/pdn/state.hpp>    // read
-#include <dctl/variant.hpp>         // international
+#include <ludi/dctl/rules.hpp>           // keep_duplicates_tag
+#include <ludi/dctl/transition.hpp>      // basic_successor
+#include <ludi/dctl/ui/pdn/state.hpp>    // read
+#include <ludi/dctl/variant.hpp>         // international
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 #include <cstddef>                  // size_t
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 auto check_captures(char const* const fen, std::size_t with_duplicates, std::size_t without_duplicates)
         -> void

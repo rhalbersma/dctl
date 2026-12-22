@@ -18,7 +18,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "BUILD_TESTING": "ON",
-        "DCTL_WARNINGS_AS_ERRORS": "ON"
+        "LUDI_DCTL_WARNINGS_AS_ERRORS": "ON"
       }
     },
     {
@@ -28,7 +28,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "BUILD_TESTING": "ON",
-        "DCTL_WARNINGS_AS_ERRORS": "ON"
+        "LUDI_DCTL_WARNINGS_AS_ERRORS": "ON"
       }
     },
     {

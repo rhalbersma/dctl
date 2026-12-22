@@ -9,13 +9,13 @@
 #include <algorithm>  // adjacent_find
 #include <functional> // greater_equal
 
-namespace dctl {
+namespace ludi::dctl {
 
 constexpr auto is_strictly_sorted(auto const& rng) noexcept
 {
         return std::ranges::adjacent_find(rng, std::greater_equal()) == rng.end();
 }
 
-} // namespace dctl
+} // namespace ludi::dctl
 
 #endif // CORE_RULES_PRECEDENCE_HPP

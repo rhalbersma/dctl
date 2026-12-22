@@ -3,12 +3,13 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.28)
 project(
-    dctl
+    ludi-dctl
     VERSION 0.1.0
     DESCRIPTION "Draughts and Checkers Template Library"
-    HOMEPAGE_URL "https://github.com/rhalbersma/dctl"
+    # Spelled out: project() expands its arguments before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
+    HOMEPAGE_URL "https://github.com/rhalbersma/ludi-dctl"
     LANGUAGES CXX
 )
 
@@ -22,12 +23,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # SYSTEM keeps their headers out of this project's warnings, as an installed package's already are.
 include(FetchContent)
 
-find_package(xstd-ints 0.4.0 CONFIG QUIET)
+find_package(xstd-ints 0.5.1 CONFIG QUIET)
 if(NOT xstd-ints_FOUND)
     FetchContent_Declare(
         xstd-ints
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-        GIT_TAG cc82a9f5b691826b5a4028433319ec1ac5c3dd43 # v0.4.0
+        GIT_TAG 6563c57574edc72d916505d4d79721043a1df52a # v0.5.3
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-ints)
@@ -38,32 +39,43 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        GIT_TAG c1e6218a82756b292c9e1f5ea3e0e1475585a57a # v0.3.0
+        GIT_TAG 70502867ad04840b5943a08da62d716a69b7948d # v0.4.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
 endif()
 
-find_package(xstd-bits 0.2.0 CONFIG QUIET)
+find_package(xstd-bits 0.3.0 CONFIG QUIET)
 if(NOT xstd-bits_FOUND)
     FetchContent_Declare(
         xstd-bits
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-        GIT_TAG 69e9aa6eafac331640b46b6008f0007cc36bb115 # v0.2.0
+        GIT_TAG 5a6d5ae416c464a67bd033b7972034b356f36972 # v0.3.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-bits)
 endif()
 
-find_package(tabula 0.4.0 CONFIG QUIET)
-if(NOT tabula_FOUND)
+find_package(ludi-geom 0.5.0 CONFIG QUIET)
+if(NOT ludi-geom_FOUND)
     FetchContent_Declare(
-        tabula
-        GIT_REPOSITORY https://github.com/rhalbersma/tabula.git
-        GIT_TAG ecacd1d1e9323dc750db45a7ed00a8d8aa503bb9 # v0.4.0
+        ludi-geom
+        GIT_REPOSITORY https://github.com/rhalbersma/ludi-geom.git
+        GIT_TAG 6e0ddc2c1067d70e7c89e91d80961174265e8962 # v0.5.1
         SYSTEM
     )
-    FetchContent_MakeAvailable(tabula)
+    FetchContent_MakeAvailable(ludi-geom)
+endif()
+
+find_package(ludi-tree 0.1.0 CONFIG QUIET)
+if(NOT ludi-tree_FOUND)
+    FetchContent_Declare(
+        ludi-tree
+        GIT_REPOSITORY https://github.com/rhalbersma/ludi-tree.git
+        GIT_TAG 30f67bd7985e39bd82bb9f4d70eb61d267287929 # v0.1.1
+        SYSTEM
+    )
+    FetchContent_MakeAvailable(ludi-tree)
 endif()
 
 find_package(Boost 1.83 CONFIG REQUIRED)
@@ -71,12 +83,15 @@ find_package(Boost 1.83 CONFIG REQUIRED)
 add_library(
     ${PROJECT_NAME} INTERFACE
 )
-add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+# Consumed as ludi::dctl: the package keeps the repository's name (find_package(ludi-dctl)) while the target is a component of one umbrella namespace, as ludi::geom and ludi::tree are. The alias spells what EXPORT_NAME exports, so add_subdirectory and find_package consumers name it alike.
+set_target_properties(${PROJECT_NAME} PROPERTIES EXPORT_NAME dctl)
+add_library(ludi::dctl ALIAS ${PROJECT_NAME})
 
 target_link_libraries(
     ${PROJECT_NAME} INTERFACE
     Boost::headers
-    tabula::tabula
+    ludi::geom
+    ludi::tree
     xstd::bits
     xstd::ints
     xstd::misc
@@ -94,109 +109,103 @@ target_sources(
     FILE_SET HEADERS
     BASE_DIRS include
     FILES
-        include/dctl.hpp
-        include/dctl/action.hpp
-        include/dctl/action/basic_action.hpp
-        include/dctl/action/ostream.hpp
-        include/dctl/algo.hpp
-        include/dctl/algo/node.hpp
-        include/dctl/algo/search/bound.hpp
-        include/dctl/algo/search/objective.hpp
-        include/dctl/algo/search/ply.hpp
-        include/dctl/algo/search/root.hpp
-        include/dctl/algo/search/score.hpp
-        include/dctl/algo/search/transposition.hpp
-        include/dctl/algo/search/variation.hpp
-        include/dctl/algo/traversal/root.hpp
-        include/dctl/algo/traversal/transposition.hpp
-        include/dctl/board.hpp
-        include/dctl/board/basic_board.hpp
-        include/dctl/board/board.hpp
-        include/dctl/board/direction.hpp
-        include/dctl/board/mask.hpp
-        include/dctl/egdb.hpp
-        include/dctl/egdb/binomial.hpp
-        include/dctl/egdb/build.hpp
-        include/dctl/egdb/database.hpp
-        include/dctl/egdb/divide.hpp
-        include/dctl/egdb/index.hpp
-        include/dctl/eval.hpp
-        include/dctl/eval/delta.hpp
-        include/dctl/eval/feature.hpp
-        include/dctl/eval/score.hpp
-        include/dctl/eval/weight.hpp
-        include/dctl/game.hpp
-        include/dctl/game/basic_game.hpp
-        include/dctl/game/objective.hpp
-        include/dctl/game/terminal.hpp
-        include/dctl/game/utility.hpp
-        include/dctl/rules.hpp
-        include/dctl/rules/basic_rules.hpp
-        include/dctl/rules/checkers.hpp
-        include/dctl/rules/czech.hpp
-        include/dctl/rules/frisian.hpp
-        include/dctl/rules/international.hpp
-        include/dctl/rules/italian.hpp
-        include/dctl/rules/killer.hpp
-        include/dctl/rules/pool.hpp
-        include/dctl/rules/rules.hpp
-        include/dctl/rules/russian.hpp
-        include/dctl/rules/spanish.hpp
-        include/dctl/rules/thai.hpp
-        include/dctl/rules/type_traits.hpp
-        include/dctl/state.hpp
-        include/dctl/state/basic_state.hpp
-        include/dctl/state/color.hpp
-        include/dctl/state/ostream.hpp
-        include/dctl/state/piece.hpp
-        include/dctl/state/position.hpp
-        include/dctl/state/position/bwk.hpp
-        include/dctl/state/position/bwke.hpp
-        include/dctl/state/position/c2p2e.hpp
-        include/dctl/state/position/cp22e.hpp
-        include/dctl/state/position/legal.hpp
-        include/dctl/state/position/wpo.hpp
-        include/dctl/transition.hpp
-        include/dctl/transition/container.hpp
-        include/dctl/transition/detail/builder.hpp
-        include/dctl/transition/detail/jumps.hpp
-        include/dctl/transition/detail/king_jumps.hpp
-        include/dctl/transition/detail/king_moves.hpp
-        include/dctl/transition/detail/moves.hpp
-        include/dctl/transition/detail/orientation.hpp
-        include/dctl/transition/detail/pattern.hpp
-        include/dctl/transition/detail/pawn_jumps.hpp
-        include/dctl/transition/detail/pawn_moves.hpp
-        include/dctl/transition/detail/predecessor_generator.hpp
-        include/dctl/transition/detail/raii.hpp
-        include/dctl/transition/detail/successor_generator.hpp
-        include/dctl/transition/detail/tables.hpp
-        include/dctl/transition/detail/unroll.hpp
-        include/dctl/transition/basic_predecessor.hpp
-        include/dctl/transition/basic_successor.hpp
-        include/dctl/ui/basic_token_set.hpp
-        include/dctl/ui/color.hpp
-        include/dctl/ui/content.hpp
-        include/dctl/ui/diagram.hpp
-        include/dctl/ui/dxp.hpp
-        include/dctl/ui/dxp/message.hpp
-        include/dctl/ui/dxp/state.hpp
-        include/dctl/ui/pdn.hpp
-        include/dctl/ui/pdn/state.hpp
-        include/dctl/ui/string.hpp
-        include/dctl/util/hash/dual_map.hpp
-        include/dctl/util/hash/extract.hpp
-        include/dctl/util/hash/map.hpp
-        include/dctl/util/hash/replace.hpp
-        include/dctl/util/statistics.hpp
-        include/dctl/util/stopwatch.hpp
-        include/dctl/util/type_traits.hpp
-        include/dctl/util/units.hpp
-        include/dctl/util/zobrist/accumulate.hpp
-        include/dctl/variant.hpp
+        include/ludi/dctl.hpp
+        include/ludi/dctl/action.hpp
+        include/ludi/dctl/action/basic_action.hpp
+        include/ludi/dctl/action/ostream.hpp
+        include/ludi/dctl/algo.hpp
+        include/ludi/dctl/algo/node.hpp
+        include/ludi/dctl/algo/search/bound.hpp
+        include/ludi/dctl/algo/search/objective.hpp
+        include/ludi/dctl/algo/search/ply.hpp
+        include/ludi/dctl/algo/search/root.hpp
+        include/ludi/dctl/algo/search/score.hpp
+        include/ludi/dctl/algo/search/transposition.hpp
+        include/ludi/dctl/algo/search/variation.hpp
+        include/ludi/dctl/algo/traversal/root.hpp
+        include/ludi/dctl/algo/traversal/transposition.hpp
+        include/ludi/dctl/board.hpp
+        include/ludi/dctl/board/basic_board.hpp
+        include/ludi/dctl/board/board.hpp
+        include/ludi/dctl/board/direction.hpp
+        include/ludi/dctl/board/mask.hpp
+        include/ludi/dctl/eval.hpp
+        include/ludi/dctl/eval/delta.hpp
+        include/ludi/dctl/eval/feature.hpp
+        include/ludi/dctl/eval/score.hpp
+        include/ludi/dctl/eval/weight.hpp
+        include/ludi/dctl/game.hpp
+        include/ludi/dctl/game/basic_game.hpp
+        include/ludi/dctl/game/objective.hpp
+        include/ludi/dctl/game/terminal.hpp
+        include/ludi/dctl/game/utility.hpp
+        include/ludi/dctl/rules.hpp
+        include/ludi/dctl/rules/basic_rules.hpp
+        include/ludi/dctl/rules/checkers.hpp
+        include/ludi/dctl/rules/czech.hpp
+        include/ludi/dctl/rules/frisian.hpp
+        include/ludi/dctl/rules/international.hpp
+        include/ludi/dctl/rules/italian.hpp
+        include/ludi/dctl/rules/killer.hpp
+        include/ludi/dctl/rules/pool.hpp
+        include/ludi/dctl/rules/rules.hpp
+        include/ludi/dctl/rules/russian.hpp
+        include/ludi/dctl/rules/spanish.hpp
+        include/ludi/dctl/rules/thai.hpp
+        include/ludi/dctl/rules/type_traits.hpp
+        include/ludi/dctl/state.hpp
+        include/ludi/dctl/state/basic_state.hpp
+        include/ludi/dctl/state/color.hpp
+        include/ludi/dctl/state/ostream.hpp
+        include/ludi/dctl/state/piece.hpp
+        include/ludi/dctl/state/position.hpp
+        include/ludi/dctl/state/position/bwk.hpp
+        include/ludi/dctl/state/position/bwke.hpp
+        include/ludi/dctl/state/position/c2p2e.hpp
+        include/ludi/dctl/state/position/cp22e.hpp
+        include/ludi/dctl/state/position/legal.hpp
+        include/ludi/dctl/state/position/wpo.hpp
+        include/ludi/dctl/transition.hpp
+        include/ludi/dctl/transition/container.hpp
+        include/ludi/dctl/transition/detail/builder.hpp
+        include/ludi/dctl/transition/detail/jumps.hpp
+        include/ludi/dctl/transition/detail/king_jumps.hpp
+        include/ludi/dctl/transition/detail/king_moves.hpp
+        include/ludi/dctl/transition/detail/moves.hpp
+        include/ludi/dctl/transition/detail/orientation.hpp
+        include/ludi/dctl/transition/detail/pattern.hpp
+        include/ludi/dctl/transition/detail/pawn_jumps.hpp
+        include/ludi/dctl/transition/detail/pawn_moves.hpp
+        include/ludi/dctl/transition/detail/predecessor_generator.hpp
+        include/ludi/dctl/transition/detail/raii.hpp
+        include/ludi/dctl/transition/detail/successor_generator.hpp
+        include/ludi/dctl/transition/detail/tables.hpp
+        include/ludi/dctl/transition/detail/unroll.hpp
+        include/ludi/dctl/transition/basic_predecessor.hpp
+        include/ludi/dctl/transition/basic_successor.hpp
+        include/ludi/dctl/ui/basic_token_set.hpp
+        include/ludi/dctl/ui/color.hpp
+        include/ludi/dctl/ui/content.hpp
+        include/ludi/dctl/ui/diagram.hpp
+        include/ludi/dctl/ui/dxp.hpp
+        include/ludi/dctl/ui/dxp/message.hpp
+        include/ludi/dctl/ui/dxp/state.hpp
+        include/ludi/dctl/ui/pdn.hpp
+        include/ludi/dctl/ui/pdn/state.hpp
+        include/ludi/dctl/ui/string.hpp
+        include/ludi/dctl/util/hash/dual_map.hpp
+        include/ludi/dctl/util/hash/extract.hpp
+        include/ludi/dctl/util/hash/map.hpp
+        include/ludi/dctl/util/hash/replace.hpp
+        include/ludi/dctl/util/statistics.hpp
+        include/ludi/dctl/util/stopwatch.hpp
+        include/ludi/dctl/util/type_traits.hpp
+        include/ludi/dctl/util/units.hpp
+        include/ludi/dctl/util/zobrist/accumulate.hpp
+        include/ludi/dctl/variant.hpp
 )
 
-# Tests and examples, and their Boost.Test dependency, only exist when dctl itself is being developed.
+# Tests and examples, and their Boost.Test dependency, only exist when ludi-dctl itself is being developed.
 if(PROJECT_IS_TOP_LEVEL)
     include(CTest)
     if(BUILD_TESTING)
@@ -212,11 +221,11 @@ install(
 )
 install(
     EXPORT ${PROJECT_NAME}Targets
-    NAMESPACE ${PROJECT_NAME}::
+    NAMESPACE ludi::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )
 
-# Package config and version files, so consumers can locate the installed package with find_package(dctl CONFIG).
+# Package config and version files, so consumers can locate the installed package with find_package(ludi-dctl CONFIG).
 include(CMakePackageConfigHelpers)
 configure_package_config_file(
     cmake/${PROJECT_NAME}Config.cmake.in

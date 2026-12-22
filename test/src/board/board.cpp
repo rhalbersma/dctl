@@ -10,7 +10,7 @@
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(TestBoard)
 

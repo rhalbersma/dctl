@@ -3,16 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl.hpp>
-#include <dctl/algo/node.hpp>
+#include <ludi/dctl.hpp>
+#include <ludi/dctl/algo/node.hpp>
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
 #include <stack>
 #include <vector>
 
-using namespace dctl;
-using namespace dctl::algo;
+using namespace ludi::dctl;
+using namespace ludi::dctl::algo;
 
 auto main() -> int
 {
@@ -29,7 +29,7 @@ auto main() -> int
                 std::cout << fen << state;
                 // std::cout << "[" << p.reversible_actions() << "]\n";
 
-                auto actions = dctl::basic_successor<variants::international>::generate(state);
+                auto actions = ludi::dctl::basic_successor<variants::international>::actions(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
                         return str_numeric(lhs) < str_numeric(rhs);
                 });
@@ -89,6 +89,6 @@ auto main() -> int
                 }
 
                 auto const a = actions[static_cast<std::size_t>(choice)];
-                game.push(basic_successor<variants::international>::apply(state, a));
+                game.push(basic_successor<variants::international>::result(state, a));
         }
 }

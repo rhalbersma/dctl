@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <ui/dxp/parser.hpp>
-#include <dctl/ui/dxp/message.hpp>  // factory
+#include <ludi/dctl/ui/dxp/message.hpp>  // factory
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK_EQUAL_COLLECTIONS, BOOST_AUTO_TEST_SUITE_END
 #include <stdexcept>                // invalid_argument
 #include <string>                   // string
@@ -13,7 +13,7 @@
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(DXPParser)
 

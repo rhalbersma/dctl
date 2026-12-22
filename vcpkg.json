@@ -1,14 +1,13 @@
 {
-  "name": "dctl",
+  "name": "ludi-dctl",
   "version-string": "0.1.0",
   "description": "Draughts and Checkers Template Library",
-  "homepage": "https://github.com/rhalbersma/dctl",
+  "homepage": "https://github.com/rhalbersma/ludi-dctl",
   "license": "BSL-1.0",
   "dependencies": [
     "boost-accumulators",
     "boost-algorithm",
     "boost-container",
-    "boost-graph",
     "boost-integer"
   ],
   "default-features": [

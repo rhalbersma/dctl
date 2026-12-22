@@ -4,15 +4,15 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <board/sequence.hpp>        // BoardSequence
-#include <dctl/board/direction.hpp>  // direction, direction_set, reverse
-#include <dctl/board/mask.hpp>       // basic_mask
-#include <dctl/util/type_traits.hpp> // set_t
+#include <ludi/dctl/board/direction.hpp>  // direction, direction_set, reverse
+#include <ludi/dctl/board/mask.hpp>       // basic_mask
+#include <ludi/dctl/util/type_traits.hpp> // set_t
 #include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK
 #include <algorithm>                 // all_of
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(Step)
 

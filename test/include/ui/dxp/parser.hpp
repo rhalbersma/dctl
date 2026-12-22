@@ -6,23 +6,23 @@
 #ifndef CORE_UI_DXP_PARSER_HPP
 #define CORE_UI_DXP_PARSER_HPP
 
-#include <dctl/ui/dxp/message.hpp> // factory
+#include <ludi/dctl/ui/dxp/message.hpp> // factory
 
 struct Fixture
 {
-        dctl::dxp::factory parse;
+        ludi::dctl::dxp::factory parse;
         /*
                 struct
                 {
-                        auto operator()(dctl::dxp::gamereq const& gr) const
+                        auto operator()(ludi::dctl::dxp::gamereq const& gr) const
                         {
                                 auto const state_str = std::string(1, gr.color_to_move_first()) + gr.position();
-                                return dctl::dxp::read<dctl::variants::international>{}(state_str);
+                                return ludi::dctl::dxp::read<ludi::dctl::variants::international>{}(state_str);
                         }
 
                         template<class T>
                         [[noreturn]] auto operator()(T const&) const
-                                -> dctl::basic_state<dctl::variants::international>
+                                -> ludi::dctl::basic_state<ludi::dctl::variants::international>
                         {
                                 throw std::invalid_argument("Did not match a DXP gamereq type.");
                         }

@@ -4,14 +4,14 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <transition/fixture.hpp>   // run
-#include <dctl/variant.hpp>         // international
+#include <ludi/dctl/variant.hpp>         // international
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_FIXTURE_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <string>                   // string
 #include <vector>                   // vector
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(ActionsInternational)
 

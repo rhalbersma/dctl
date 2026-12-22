@@ -6,12 +6,12 @@
 #ifndef CORE_MODEL_FIXTURE_HPP
 #define CORE_MODEL_FIXTURE_HPP
 
-#include <dctl/action.hpp>
-#include <dctl/board.hpp>
-#include <dctl/rules.hpp> // basic_rules
-#include <dctl/state.hpp>
-#include <dctl/transition.hpp>        // basic_successor
-#include <dctl/variant.hpp>           // variant
+#include <ludi/dctl/action.hpp>
+#include <ludi/dctl/board.hpp>
+#include <ludi/dctl/rules.hpp> // basic_rules
+#include <ludi/dctl/state.hpp>
+#include <ludi/dctl/transition.hpp>        // basic_successor
+#include <ludi/dctl/variant.hpp>           // variant
 #include <boost/algorithm/string.hpp> // trim_copy
 #include <boost/test/unit_test.hpp>   // BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                  // is_permutation, transform
@@ -19,7 +19,7 @@
 #include <string>                     // string
 #include <vector>                     // vector
 
-namespace dctl {
+namespace ludi::dctl {
 
 template<variant const& V>
 struct Fixture
@@ -28,7 +28,7 @@ struct Fixture
         void test(std::string const& fen, Range const& rng)
         {
                 auto const state   = pdn::read<V>{}(fen);
-                auto const actions = basic_successor<V>::generate(state);
+                auto const actions = basic_successor<V>::actions(state);
 
                 BOOST_CHECK_EQUAL(actions.size(), rng.size());
 
@@ -47,6 +47,6 @@ struct Fixture
         }
 };
 
-} // namespace dctl
+} // namespace ludi::dctl
 
 #endif // CORE_MODEL_FIXTURE_HPP

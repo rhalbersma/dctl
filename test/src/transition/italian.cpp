@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <transition/fixture.hpp>   // run
-#include <dctl/variant.hpp>         // italian
+#include <ludi/dctl/variant.hpp>         // italian
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_FIXTURE_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
 #include <cstddef>                  // size_t
 #include <string>                   // string
@@ -12,7 +12,7 @@
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(ActionsItalian)
 
