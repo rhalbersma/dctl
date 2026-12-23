@@ -6,11 +6,8 @@
 #ifndef LUDI_DCTL_UI_DETAIL_STRING_HPP
 #define LUDI_DCTL_UI_DETAIL_STRING_HPP
 
-#include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
-#include <ludi/dctl/detail/util/type_traits.hpp> // index_t
-#include <ludi/geom/labels.hpp>                  // from_numeric
-#include <ranges>                                // iota
-#include <sstream>                               // stringstream
+#include <ranges>  // iota
+#include <sstream> // stringstream
 
 namespace ludi::dctl {
 
@@ -22,7 +19,7 @@ struct string
         {
                 std::stringstream sstr;
                 for (auto const n : std::views::iota(1UZ, Board::squares() + 1)) {
-                        sstr << fun(index_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, n)));
+                        sstr << fun(Board::from_numeric(n));
                 }
                 return sstr.str();
         }

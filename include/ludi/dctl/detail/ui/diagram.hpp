@@ -6,12 +6,9 @@
 #ifndef LUDI_DCTL_DETAIL_UI_DIAGRAM_HPP
 #define LUDI_DCTL_DETAIL_UI_DIAGRAM_HPP
 
-#include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
-#include <ludi/dctl/detail/util/type_traits.hpp> // index_t
-#include <ludi/geom/square.hpp>                  // square
-#include <iomanip>                               // setw
-#include <sstream>                               // stringstream
-#include <string>                                // string
+#include <iomanip> // setw
+#include <sstream> // stringstream
+#include <string>  // string
 
 namespace ludi::dctl {
 
@@ -24,8 +21,8 @@ struct diagram
                 std::stringstream sstr;
                 for (auto r = Board::height - 1; r >= 0; --r) {
                         for (auto f = 0; f < Board::width; ++f) {
-                                if (auto const square = ludi::geom::square{.file = f, .rank = r}; Board::is_valid(square)) {
-                                        sstr << std::setw(2) << fun(index_t<basic_mask<Board>>(square));
+                                if (auto const square = typename Board::square_type{.file = f, .rank = r}; Board::is_valid(square)) {
+                                        sstr << std::setw(2) << fun(typename Board::index_type(square));
                                 } else {
                                         sstr << std::string(2, ' ');
                                 }
