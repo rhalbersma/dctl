@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <ludi/dctl/rules.hpp>        // keep_duplicates_tag
+#include <ludi/dctl/rules.hpp>        // drop_duplicates_tag, keep_duplicates_tag
 #include <ludi/dctl/transition.hpp>   // basic_successor
 #include <ludi/dctl/ui/pdn/state.hpp> // read
 #include <ludi/dctl/variant.hpp>      // international
@@ -17,9 +17,13 @@ using namespace ludi::dctl;
 auto check_captures(char const* const fen, std::size_t with_duplicates, std::size_t without_duplicates)
         -> void
 {
-        auto const state = pdn::read<variants::international>{}(fen);
-        BOOST_CHECK_EQUAL((basic_successor<variants::international, keep_duplicates_tag>::size(state)), with_duplicates);
-        BOOST_CHECK_EQUAL(basic_successor<variants::international>::size(state), without_duplicates);
+        auto const state      = pdn::read<variants::international>{}(fen);
+        using keep_duplicates = basic_successor<variants::international, keep_duplicates_tag>;
+        using drop_duplicates = basic_successor<variants::international, drop_duplicates_tag>;
+        BOOST_CHECK_EQUAL(keep_duplicates::size(state), with_duplicates);
+        BOOST_CHECK_EQUAL(keep_duplicates::actions(state).size(), with_duplicates);
+        BOOST_CHECK_EQUAL(drop_duplicates::size(state), without_duplicates);
+        BOOST_CHECK_EQUAL(drop_duplicates::actions(state).size(), without_duplicates);
 }
 
 BOOST_AUTO_TEST_SUITE(SuccessorDuplicates)
