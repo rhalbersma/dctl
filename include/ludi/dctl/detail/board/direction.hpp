@@ -7,7 +7,7 @@
 #define LUDI_DCTL_DETAIL_BOARD_DIRECTION_HPP
 
 #include <ludi/geom/compass.hpp>     // compass, compass_points
-#include <ludi/geom/compass_set.hpp> // compass_c, compass_set, remove_if, transform
+#include <ludi/geom/compass_set.hpp> // compass_c, compass_set
 #include <ludi/geom/dihedral.hpp>    // apply, dihedral
 
 namespace ludi::dctl {

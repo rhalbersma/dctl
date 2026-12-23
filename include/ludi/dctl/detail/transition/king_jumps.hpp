@@ -11,15 +11,14 @@
 #include <ludi/dctl/detail/state/color.hpp>            // color, color_
 #include <ludi/dctl/detail/state/piece.hpp>            // empty_c, king_c
 #include <ludi/dctl/detail/transition/orientation.hpp> // is_up, oriented
-#include <ludi/dctl/detail/transition/raii.hpp>        // capture, lift, set_king_jump
-#include <ludi/dctl/detail/transition/tables.hpp>      // king_jumps, king_moves
+#include <ludi/dctl/detail/transition/raii.hpp>        // capture, lift
+#include <ludi/dctl/detail/transition/tables.hpp>      // king_jumps
+#include <ludi/dctl/detail/util/type_traits.hpp>       // set_t
 #include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
-#include <ludi/dctl/detail/util/type_traits.hpp>       // action_t, board_t, rules_t, set_t
 #include <ludi/geom/bit_board.hpp>                     // hop_from, hop_over, nearest
 #include <ludi/geom/step.hpp>                          // step
 #include <algorithm>                                   // any_of
 #include <cassert>                                     // assert
-#include <cstddef>                                     // size_t
 
 namespace ludi::dctl::detail {
 

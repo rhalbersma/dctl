@@ -13,12 +13,10 @@
 #include <ludi/dctl/detail/transition/king_jumps.hpp>  // king_jumps
 #include <ludi/dctl/detail/transition/orientation.hpp> // oriented
 #include <ludi/dctl/detail/transition/raii.hpp>        // capture, lift
+#include <ludi/dctl/detail/util/type_traits.hpp>       // set_t
 #include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
-#include <ludi/dctl/detail/util/type_traits.hpp>       // action_t, board_t, rules_t, set_t
 #include <ludi/geom/bit_board.hpp>                     // hop_from, hop_over, step
 #include <ludi/geom/step.hpp>                          // step
-#include <cassert>                                     // assert
-#include <cstddef>                                     // size_t
 
 namespace ludi::dctl::detail {
 

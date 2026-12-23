@@ -9,7 +9,6 @@
 #include <ludi/dctl/detail/state/piece.hpp>      // pawn, king
 #include <ludi/dctl/detail/util/type_traits.hpp> // rules_t
 #include <cassert>                               // assert
-#include <cstddef>                               // size_t
 
 namespace ludi::dctl::raii {
 

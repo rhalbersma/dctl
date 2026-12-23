@@ -7,9 +7,9 @@
 #define LUDI_DCTL_DETAIL_TRANSITION_KING_MOVES_HPP
 
 #include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
-#include <ludi/geom/fold.hpp>                    // any_of, fold_or, for_each
 #include <ludi/dctl/detail/util/type_traits.hpp> // set_t
-#include <ludi/geom/bit_board.hpp>               // nearest, ray, step
+#include <ludi/geom/fold.hpp>                    // any_of, fold_or
+#include <ludi/geom/bit_board.hpp>               // ray, step
 #include <array>                                 // array
 #include <cassert>                               // assert
 #include <cstddef>                               // size_t

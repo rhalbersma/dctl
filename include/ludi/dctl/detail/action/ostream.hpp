@@ -11,7 +11,6 @@
 #include <ludi/dctl/detail/util/type_traits.hpp>    // board_t, rules_t
 #include <ludi/geom/labels.hpp>                     // to_algebraic, to_numeric
 #include <ludi/geom/square.hpp>                     // square
-#include <cassert>                                  // assert
 #include <format>                                   // format
 #include <ios>                                      // ios_base
 #include <ostream>                                  // basic_ostream

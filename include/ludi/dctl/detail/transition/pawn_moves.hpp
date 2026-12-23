@@ -6,12 +6,11 @@
 #ifndef LUDI_DCTL_DETAIL_TRANSITION_PAWN_MOVES_HPP
 #define LUDI_DCTL_DETAIL_TRANSITION_PAWN_MOVES_HPP
 
-#include <ludi/dctl/detail/board/direction.hpp>        // transform
 #include <ludi/dctl/detail/board/mask.hpp>             // basic_mask
 #include <ludi/dctl/detail/state/color.hpp>            // color, color_
 #include <ludi/dctl/detail/transition/orientation.hpp> // oriented
-#include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
-#include <ludi/dctl/detail/util/type_traits.hpp>       // set_t
+#include <ludi/dctl/detail/util/type_traits.hpp>       // index_t, set_t
+#include <ludi/geom/fold.hpp>                          // any_of, for_each
 #include <ludi/geom/bit_board.hpp>                     // step
 #include <ludi/geom/step.hpp>                          // step
 

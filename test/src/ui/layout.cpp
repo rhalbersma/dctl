@@ -10,7 +10,7 @@
 #include <ludi/dctl/state.hpp>
 #include <ludi/dctl/state/color.hpp>      // color
 #include <ludi/dctl/state/piece.hpp>      // piece
-#include <ludi/dctl/util/type_traits.hpp> // board_t, set_t, square_t
+#include <ludi/dctl/util/type_traits.hpp> // board_t, set_t
 #include <ludi/dctl/variant.hpp>          // variant, variants
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>

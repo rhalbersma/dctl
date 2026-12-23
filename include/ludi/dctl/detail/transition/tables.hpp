@@ -7,8 +7,8 @@
 #define LUDI_DCTL_DETAIL_TRANSITION_TABLES_HPP
 
 #include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
-#include <ludi/geom/fold.hpp>                    // any_of, fold_or, for_each
 #include <ludi/dctl/detail/util/type_traits.hpp> // index_t, set_t
+#include <ludi/geom/fold.hpp>                    // for_each
 #include <ludi/geom/bit_board.hpp>               // edge, ray
 #include <array>                                 // array
 #include <cstddef>                               // size_t

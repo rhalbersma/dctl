@@ -15,7 +15,6 @@
 #include <cassert>                                // assert
 #include <compare>                                // is_eq, is_gt, is_lt
 #include <concepts>                               // same_as
-#include <cstddef>                                // size_t
 
 namespace ludi::dctl::detail {
 
