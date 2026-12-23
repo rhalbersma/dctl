@@ -18,14 +18,14 @@ namespace ludi::dctl::detail {
 // The squares a long-ranged king could capture on, per square and compass: a ray less the square that ends it.
 template<class Rules, class Board>
 inline constexpr auto king_jump_table = [] -> auto {
-        using mask_type           = basic_mask<Board>;
-        using set_type            = set_t<mask_type>;
-        constexpr auto directions = Rules::king_jump_directions;
-        using table_type          = std::array<std::array<set_type, directions.size()>, Board::embedding.size()>;
+        using mask_type  = basic_mask<Board>;
+        using set_type   = set_t<mask_type>;
+        using table_type = std::array<std::array<set_type, Rules::king_jump_directions.size()>, Board::embedding.size()>;
         table_type result{};
         for (index_t<mask_type> const sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-                ludi::geom::for_each<directions>([&](auto dir) -> void {
-                        result[static_cast<std::size_t>(sq)][directions.index_of(dir())] = ludi::geom::ray<dir()>(sq) - ludi::geom::edge<Board::embedding, dir()>();
+                // Spelled out: MSVC cannot name a constexpr local of this lambda in the one below (C2326).
+                ludi::geom::for_each<Rules::king_jump_directions>([&](auto dir) -> void {
+                        result[static_cast<std::size_t>(sq)][Rules::king_jump_directions.index_of(dir())] = ludi::geom::ray<dir()>(sq) - ludi::geom::edge<Board::embedding, dir()>();
                 });
         }
         return result;
