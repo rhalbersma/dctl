@@ -103,7 +103,7 @@ The unit tests live under `test/`. To build and run them (where `-j N` builds on
       cmake --build build -j N
       ctest --test-dir build
 
-The perft and search suites under `test/src/algo/` run for minutes each in Release and for hours in Debug, so they are built only on request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how, and what a pull request must pass.
+The perft and search suites under `test/src/perft/` and `test/src/search/` run for minutes each in Release and for hours in Debug, so they are built only on request. [CONTRIBUTING.md](CONTRIBUTING.md) shows how, and what a pull request must pass.
 
 ## Contribute
 

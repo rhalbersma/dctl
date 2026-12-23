@@ -5,7 +5,7 @@
 When adding or changing a public component:
 
 1. Add or update the relevant header under `include/ludi/dctl/`.
-2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/algo/traversal/` run for minutes each, so CMake builds them only with `-DLUDI_DCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release. The search suites under `test/src/algo/search/` build endgame databases and stay off CI: CMake builds them only with `-DLUDI_DCTL_BUILD_SEARCH_TESTS=ON`.
+2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/perft/` run for minutes each, so CMake builds them only with `-DLUDI_DCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release. The search suites under `test/src/search/` search endgames for minutes each and stay off CI: CMake builds them only with `-DLUDI_DCTL_BUILD_SEARCH_TESTS=ON`.
 3. Build and test locally (see below).
 4. Update the feature table and examples in [README.md](README.md) when the public API changes.
 
@@ -16,7 +16,7 @@ This repository enforces its quality bar through CI rather than through review d
 - **The supported compiler/platform legs pass.** The [README's compiler table](README.md) is the current matrix: GCC, Clang with libstdc++, Clang with libc++, MinGW, Apple Clang, Clang-CL and MSVC. Each includes every listed `Stable`, `Qualification` and `Development` leg (`17-SVN`, `24-SVN`, and Clang-CL's `2026-Preview`): dctl tracks the development channel deliberately and none of those legs are advisory.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright.
 - **Coverage does not regress.** The [Coverage workflow](.github/workflows/coverage.yml) reports line and branch coverage with gcovr and uses a 100% line/branch target. Its gcovr and Codecov checks are currently informational while dctl's existing coverage is brought up to that target; new code should nonetheless include tests for every line and meaningful branch it adds. The report excludes `assert(...)` contract checks, compiler-synthesized `= default;` members, exception-unwinding branches, and unreachable branches, none of which are meaningful coverage requirements for correct tests.
-- **The move generator matches the published perft counts.** The [Perft workflow](.github/workflows/perft.yml) runs every suite under `test/src/algo/traversal/` in Release.
+- **The move generator matches the published perft counts.** The [Perft workflow](.github/workflows/perft.yml) runs every suite under `test/src/perft/` in Release.
 - **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs AddressSanitizer and UndefinedBehaviorSanitizer; both jobs must stay green.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.

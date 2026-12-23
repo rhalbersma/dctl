@@ -9,11 +9,11 @@
 #include <ludi/dctl/action.hpp>     // IWYU pragma: export
 #include <ludi/dctl/board.hpp>      // IWYU pragma: export
 #include <ludi/dctl/game.hpp>       // IWYU pragma: export
+#include <ludi/dctl/perft.hpp>      // IWYU pragma: export
 #include <ludi/dctl/rules.hpp>      // IWYU pragma: export
 #include <ludi/dctl/state.hpp>      // IWYU pragma: export
 #include <ludi/dctl/transition.hpp> // IWYU pragma: export
 #include <ludi/dctl/variant.hpp>    // IWYU pragma: export
-#include <ludi/dctl/algo.hpp>       // IWYU pragma: export
 #include <ludi/dctl/eval.hpp>       // IWYU pragma: export
 
 #endif // LUDI_DCTL_HPP

@@ -6,9 +6,9 @@
 add_library(ludi_dctl_test_options INTERFACE)
 option(LUDI_DCTL_WARNINGS_AS_ERRORS "Treat warnings as errors in ludi-dctl tests" ${PROJECT_IS_TOP_LEVEL})
 # A perft suite runs for minutes in Release and for hours in Debug, so only a build that asks for them has them.
-option(LUDI_DCTL_BUILD_SLOW_TESTS "Build the perft suites under test/src/algo/traversal" OFF)
+option(LUDI_DCTL_BUILD_SLOW_TESTS "Build the perft suites under test/src/perft" OFF)
 # A search suite builds endgame databases, which CI leaves out, so it is built only on request.
-option(LUDI_DCTL_BUILD_SEARCH_TESTS "Build the search suites under test/src/algo/search" OFF)
+option(LUDI_DCTL_BUILD_SEARCH_TESTS "Build the search suites under test/src/search" OFF)
 
 # clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style driver flags, not GNU-style ones.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
@@ -158,13 +158,13 @@ foreach(t ${targets})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
     set(is_slow OFF)
-    if(target_id MATCHES "^algo[.]")
+    if(target_id MATCHES "^(perft|search)[.]")
         set(is_slow ON)
     endif()
-    if(target_id MATCHES "^algo[.]traversal[.]" AND NOT LUDI_DCTL_BUILD_SLOW_TESTS)
+    if(target_id MATCHES "^perft[.]" AND NOT LUDI_DCTL_BUILD_SLOW_TESTS)
         continue()
     endif()
-    if(target_id MATCHES "^algo[.]search[.]" AND NOT LUDI_DCTL_BUILD_SEARCH_TESTS)
+    if(target_id MATCHES "^search[.]" AND NOT LUDI_DCTL_BUILD_SEARCH_TESTS)
         continue()
     endif()
 
