@@ -6,29 +6,6 @@
 #ifndef DCTL_RULES_ITALIAN_HPP
 #define DCTL_RULES_ITALIAN_HPP
 
-#include <dctl/rules/basic_rules.hpp> // basic_rules
-#include <dctl/rules/rules.hpp>       // rules
-
-namespace dctl {
-namespace rule_sets {
-
-// http://www.fid.it/regolamenti/2008/RegTec_CAPO_I.pdf
-inline constexpr auto italian = rules{
-        .is_long_ranged_king    = false, // 4.7
-        .is_backward_pawn_jump  = false, // 5.3(a)
-        .is_superior_rank_jump  = true,  // 5.3(b)
-        .is_quantity_precedence = true,  // 6.6
-        .is_contents_precedence = true,  // 6.8
-        .is_modality_precedence = true,  // 6.7
-        .is_ordering_precedence = true,  // 6.9
-        .max_repetitions        = 4,     // 9.3(b1)
-        .max_reversible_moves   = 80,    // 10.4
-};
-
-} // namespace rule_sets
-
-using italian = basic_rules<rule_sets::italian>;
-
-} // namespace dctl
+#include <dctl/detail/rules/italian.hpp> // IWYU pragma: export
 
 #endif // DCTL_RULES_ITALIAN_HPP

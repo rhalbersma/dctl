@@ -9,3 +9,6 @@
 # Written into the source tree by the Coverage workflow and by a local gcovr run.
 /coverage.txt
 /coverage.xml
+
+# Written by Python beside a script it imports or compiles.
+__pycache__/

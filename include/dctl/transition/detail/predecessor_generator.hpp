@@ -6,12 +6,12 @@
 #ifndef DCTL_TRANSITION_DETAIL_PREDECESSOR_GENERATOR_HPP
 #define DCTL_TRANSITION_DETAIL_PREDECESSOR_GENERATOR_HPP
 
-#include <dctl/action/basic_action.hpp>     // basic_action
-#include <dctl/state/color.hpp>             // black_, color, white_
-#include <dctl/transition/container.hpp>    // default_container
-#include <dctl/transition/detail/moves.hpp> // moves
-#include <dctl/util/type_traits.hpp>        // board_t, rules_t
-#include <type_traits>                      // true_type
+#include <dctl/detail/action/basic_action.hpp>  // basic_action
+#include <dctl/detail/state/color.hpp>          // black_, color, white_
+#include <dctl/detail/transition/container.hpp> // default_container
+#include <dctl/detail/transition/moves.hpp>     // moves
+#include <dctl/detail/util/type_traits.hpp>     // board_t, rules_t
+#include <type_traits>                          // true_type
 
 namespace dctl::detail {
 

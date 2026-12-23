@@ -1,0 +1,57 @@
+#          Copyright Rein Halbersma 2010-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: Changes
+
+on:
+  workflow_call:
+    outputs:
+      build:
+        description: >
+          'true' unless the event is a pull request Dependabot opened, or one whose every changed file is one no
+          compiler ladder builds; 'false' only then.
+        value: ${{ jobs.changes.outputs.build }}
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.changes.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT}" != pull_request ]; then
+            echo "build=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          # Dependabot bumps no pin a ladder reads: a rendered stub's pins move with cpp-ci, through the manifest.
+          if [ "${AUTHOR}" = 'dependabot[bot]' ]; then
+            echo "build=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          git diff --name-only "${BASE}" HEAD > "${RUNNER_TEMP}/changed"
+          unbuilt='\.md$|^LICENSE_1_0\.txt$|^doc/|^tools/|^mkdocs\.yml$|^\.clang-format$|^\.git-blame-ignore-revs$|^\.github/cpp-ci\.toml$|^\.claude/'
+          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|audit|canary|claims|clang-format|codeql|compile-budget|consumption|coverage|pages|scorecard)\.yml$'
+          build=false
+          if grep -qvE "${unbuilt}" "${RUNNER_TEMP}/changed"; then
+            build=true
+          fi
+          echo "build=${build}" >> "${GITHUB_OUTPUT}"

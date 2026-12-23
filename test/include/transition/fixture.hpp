@@ -8,7 +8,7 @@
 
 #include <dctl/action.hpp>
 #include <dctl/board.hpp>
-#include <dctl/rules.hpp> // basic_rules
+#include <dctl/rules.hpp>
 #include <dctl/state.hpp>
 #include <dctl/transition.hpp>        // basic_successor
 #include <dctl/variant.hpp>           // variant

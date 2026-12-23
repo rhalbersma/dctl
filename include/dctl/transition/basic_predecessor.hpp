@@ -6,12 +6,12 @@
 #ifndef DCTL_TRANSITION_BASIC_PREDECESSOR_HPP
 #define DCTL_TRANSITION_BASIC_PREDECESSOR_HPP
 
-#include <dctl/action/basic_action.hpp>                     // basic_action
-#include <dctl/state/basic_state.hpp>                       // basic_state
-#include <dctl/transition/container.hpp>                    // default_container
+#include <dctl/detail/action/basic_action.hpp>              // basic_action
+#include <dctl/detail/state/basic_state.hpp>                // basic_state
+#include <dctl/detail/transition/container.hpp>             // default_container
 #include <dctl/transition/detail/predecessor_generator.hpp> // predecessor_generator
-#include <dctl/util/type_traits.hpp>                        // board_t, rules_t
-#include <dctl/variant.hpp>                                 // variant
+#include <dctl/detail/util/type_traits.hpp>                 // board_t, rules_t
+#include <dctl/detail/variant.hpp>                          // variant
 #include <cstddef>                                          // size_t
 
 namespace dctl {

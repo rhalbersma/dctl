@@ -6,13 +6,13 @@
 #ifndef DCTL_GAME_BASIC_GAME_HPP
 #define DCTL_GAME_BASIC_GAME_HPP
 
-#include <dctl/game/objective.hpp>             // objective, objectives
-#include <dctl/game/terminal.hpp>              // terminal, terminal_type
-#include <dctl/game/utility.hpp>               // utility
-#include <dctl/state/color.hpp>                // color
-#include <dctl/transition/basic_successor.hpp> // basic_successor
-#include <dctl/variant.hpp>                    // variant
-#include <optional>                            // optional
+#include <dctl/game/detail/objective.hpp>             // objective, objectives
+#include <dctl/game/detail/terminal.hpp>              // terminal, terminal_type
+#include <dctl/game/detail/utility.hpp>               // utility
+#include <dctl/detail/state/color.hpp>                // color
+#include <dctl/detail/transition/basic_successor.hpp> // basic_successor
+#include <dctl/detail/variant.hpp>                    // variant
+#include <optional>                                   // optional
 
 namespace dctl {
 

@@ -6,22 +6,22 @@
 #ifndef DCTL_ALGO_SEARCH_ROOT_HPP
 #define DCTL_ALGO_SEARCH_ROOT_HPP
 
-#include <dctl/action.hpp>
-#include <dctl/algo/node.hpp>
-#include <dctl/algo/search/bound.hpp>
-#include <dctl/algo/search/objective.hpp>
-#include <dctl/algo/search/ply.hpp> // PlyCount
-#include <dctl/algo/search/score.hpp>
-#include <dctl/algo/search/transposition.hpp>
-#include <dctl/algo/search/variation.hpp>
-#include <dctl/eval.hpp>
-#include <dctl/state.hpp>
-#include <dctl/util/hash/extract.hpp>
-#include <dctl/util/hash/map.hpp>
-#include <dctl/util/hash/replace.hpp>
-#include <dctl/util/statistics.hpp>
-#include <dctl/util/stopwatch.hpp>
-#include <dctl/util/type_traits.hpp> // board_t, rules_t
+#include <dctl/detail/action/basic_action.hpp>
+#include <dctl/algo/detail/node.hpp>
+#include <dctl/algo/detail/search/bound.hpp>
+#include <dctl/algo/detail/search/objective.hpp>
+#include <dctl/algo/detail/search/ply.hpp>
+#include <dctl/algo/detail/search/score.hpp>
+#include <dctl/algo/detail/search/transposition.hpp>
+#include <dctl/algo/detail/search/variation.hpp>
+#include <dctl/detail/eval/score.hpp>
+#include <dctl/detail/state/ostream.hpp>
+#include <dctl/detail/util/hash/extract.hpp>
+#include <dctl/detail/util/hash/map.hpp>
+#include <dctl/detail/util/hash/replace.hpp>
+#include <dctl/detail/util/statistics.hpp>
+#include <dctl/detail/util/stopwatch.hpp>
+#include <dctl/detail/util/type_traits.hpp> // board_t, rules_t
 #include <boost/algorithm/cxx11/iota.hpp>
 #include <cassert> // assert
 #include <chrono>  // seconds

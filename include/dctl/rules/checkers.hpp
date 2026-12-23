@@ -6,30 +6,6 @@
 #ifndef DCTL_RULES_CHECKERS_HPP
 #define DCTL_RULES_CHECKERS_HPP
 
-#include <dctl/rules/basic_rules.hpp> // basic_rules
-#include <dctl/rules/rules.hpp>       // rules
-
-namespace dctl {
-namespace rule_sets {
-
-// http://www.usacheckers.com/rulesofcheckers.php
-inline constexpr auto checkers = rules{
-        .initial_position_gap   = 2,     // 1.11
-        .is_long_ranged_king    = false, // 1.17
-        .is_backward_pawn_jump  = false, // 1.18
-        .is_superior_rank_jump  = false, // 1.18
-        .is_passing_capture     = false, // 1.19
-        .is_passing_promotion   = false, // 1.19
-        .is_quantity_precedence = false, // 1.20
-        .max_repetitions        = 3,     // 1.32.1
-        .max_reversible_moves   = 80,    // 1.32.2
-        .is_algebraic_notation  = false, // 1.5
-};
-
-} // namespace rule_sets
-
-using checkers = basic_rules<rule_sets::checkers>;
-
-} // namespace dctl
+#include <dctl/detail/rules/checkers.hpp> // IWYU pragma: export
 
 #endif // DCTL_RULES_CHECKERS_HPP

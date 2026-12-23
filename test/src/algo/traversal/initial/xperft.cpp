@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <dctl.hpp>
-#include <dctl/algo/traversal/root.hpp> // perft_state
+#include <dctl/algo/traversal/root.hpp> // perft
 #include <cstddef>
 #include <vector>
 
