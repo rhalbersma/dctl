@@ -7,7 +7,7 @@
 #define LUDI_DCTL_DETAIL_RULES_RULES_HPP
 
 #include <array>            // array
-#include <cstddef>          // size_t
+#include <cstddef>          // ptrdiff_t, size_t
 #include <cstdint>          // uint8_t
 #include <initializer_list> // initializer_list
 
@@ -59,7 +59,7 @@ struct precedence_criteria
 
         [[nodiscard]] constexpr auto end() const noexcept
         {
-                return m_criteria.begin() + m_size;
+                return m_criteria.begin() + static_cast<std::ptrdiff_t>(m_size);
         }
 
         [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept -> precedence_criterion
