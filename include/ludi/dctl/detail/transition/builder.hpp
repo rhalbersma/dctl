@@ -57,7 +57,9 @@ public:
         constexpr auto lift(std::size_t const sq)
         {
                 m_candidate_action.from(sq);
-                m_empty.insert(sq);
+                if constexpr (not rules_type::is_occupied_origin) {
+                        m_empty.insert(sq);
+                }
         }
 
         constexpr auto drop(std::size_t const sq) noexcept

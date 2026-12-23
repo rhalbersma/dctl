@@ -22,6 +22,39 @@ enum class notation : std::uint8_t
         numeric   = 2,
 };
 
+// The key by which a capture takes precedence over another, from the precedence rules R states. A test may specialize
+// it for rules that no variant states.
+template<rules R>
+inline constexpr auto precedence_key = [] -> auto {
+        // MSVC warns that these are unused, for only the conditions below name them.
+        constexpr auto q [[maybe_unused]] = R.is_quantity_precedence;
+        constexpr auto c [[maybe_unused]] = R.is_contents_precedence;
+        constexpr auto m [[maybe_unused]] = R.is_modality_precedence;
+        constexpr auto o [[maybe_unused]] = R.is_ordering_precedence;
+        if constexpr (not q and not c and not m and not o) {
+                return [](auto const&) { return std::make_tuple(); };
+        } else if constexpr (q and not c and not m and not o) {
+                return [](auto const& a) { return a.num_captured_pieces(); };
+        } else if constexpr (not q and not c and m and not o) {
+                return [](auto const& a) { return a.is_with_king(); };
+        } else if constexpr (q and c and not m and not o) {
+                return [](auto const& a) { return std::make_tuple(a.num_captured_pieces(), a.num_captured_kings()); };
+        } else if constexpr (q and c and m and not o) {
+                // A king counts as two pieces, and at equal count the capture with fewer kings takes precedence.
+                return [](auto const& a) {
+                        constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
+                        auto const num_captured_kings      = a.num_captured_kings();
+                        return std::make_tuple(
+                                ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings,
+                                a.is_with_king()
+                        );
+                };
+        } else {
+                static_assert(q and c and m and o, "no variant states this combination of precedence rules");
+                return [](auto const& a) { return std::make_tuple(a.num_captured_pieces(), a.is_with_king(), a.num_captured_kings(), a.piece_order()); };
+        }
+}();
+
 // The rules a variant states, with the properties the move generator derives from them.
 template<rules R>
 struct basic_rules
@@ -37,6 +70,7 @@ struct basic_rules
         static constexpr auto is_superior_rank_jump  = R.is_superior_rank_jump;
         static constexpr auto is_land_behind_piece   = R.is_land_behind_piece;
         static constexpr auto is_halt_behind_king    = R.is_halt_behind_king;
+        static constexpr auto is_occupied_origin     = R.is_occupied_origin;
         static constexpr auto is_passing_capture     = R.is_passing_capture;
         static constexpr auto is_passing_promotion   = R.is_passing_promotion;
         static constexpr auto is_quantity_precedence = R.is_quantity_precedence;
@@ -71,35 +105,7 @@ struct basic_rules
         static constexpr auto is_trivial_precedence =
                 not(R.is_quantity_precedence or R.is_contents_precedence or R.is_modality_precedence or R.is_ordering_precedence);
 
-        // The key by which a capture takes precedence over another, from the precedence rules the variant states.
-        static constexpr auto precedence = [] -> auto {
-                constexpr auto q = R.is_quantity_precedence;
-                constexpr auto c = R.is_contents_precedence;
-                constexpr auto m = R.is_modality_precedence;
-                constexpr auto o = R.is_ordering_precedence;
-                if constexpr (not q and not c and not m and not o) {
-                        return [](auto const&) { return std::make_tuple(); };
-                } else if constexpr (q and not c and not m and not o) {
-                        return [](auto const& a) { return a.num_captured_pieces(); };
-                } else if constexpr (not q and not c and m and not o) {
-                        return [](auto const& a) { return a.is_with_king(); };
-                } else if constexpr (q and c and not m and not o) {
-                        return [](auto const& a) { return std::make_tuple(a.num_captured_pieces(), a.num_captured_kings()); };
-                } else if constexpr (q and c and m and not o) {
-                        // A king counts as two pieces, and at equal count the capture with fewer kings takes precedence.
-                        return [](auto const& a) {
-                                constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
-                                auto const num_captured_kings      = a.num_captured_kings();
-                                return std::make_tuple(
-                                        ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings,
-                                        a.is_with_king()
-                                );
-                        };
-                } else {
-                        static_assert(q and c and m and o, "no variant states this combination of precedence rules");
-                        return [](auto const& a) { return std::make_tuple(a.num_captured_pieces(), a.is_with_king(), a.num_captured_kings(), a.piece_order()); };
-                }
-        }();
+        static constexpr auto precedence = precedence_key<R>;
 
         static constexpr auto pawn_move_directions = direction_set{direction::NE, direction::NW};
 

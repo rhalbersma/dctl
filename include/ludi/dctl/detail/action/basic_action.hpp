@@ -9,10 +9,14 @@
 #include <ludi/dctl/detail/board/mask.hpp>                   // basic_mask
 #include <ludi/dctl/detail/state/piece.hpp>                  // pawn, king
 #include <ludi/dctl/detail/util/type_traits.hpp>             // set_t, square_t
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>               // basic_bit_fixed_set
+#include <xstd/bits/bit_set/bit_key_mapping.hpp>             // bit_key_mapping
+#include <xstd/bits/bit_type_traits/bit_least.hpp>           // bit_least
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
 #include <cassert>                                           // assert
 #include <compare>                                           // strong_ordering
 #include <cstddef>                                           // size_t
+#include <functional>                                        // greater
 
 namespace ludi::dctl {
 
@@ -25,6 +29,11 @@ public:
         using mask_type   = basic_mask<Board>;
         using set_type    = set_t<mask_type>;
         using square_type = square_t<mask_type>;
+
+        // The captured kings by capture order: max_size() - 1 - n when the n-th captured piece is a king. Ordered by
+        // std::greater, the set compares its largest elements first, as an unsigned number does, so the capture that
+        // takes a king soonest is the largest, which is the one the precedence tuple keeps (Art. 6.9).
+        using piece_order_type = xstd::bit_least<xstd::basic_bit_fixed_set<std::size_t, std::size_t, set_type::max_size(), xstd::bit_key_mapping<std::size_t>, std::greater<>>>;
 
 private:
         set_type m_captured_pieces;
@@ -41,7 +50,7 @@ private:
         {};
 
         [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_contents_precedence, square_type, num_captured_kings_tag> m_num_captured_kings{};
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_ordering_precedence, set_type, piece_order_tag> m_piece_order;
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_ordering_precedence, piece_order_type, piece_order_tag> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {
@@ -58,7 +67,7 @@ private:
         [[nodiscard]] constexpr auto reverse_index() const noexcept
                 -> std::size_t
         {
-                return set_type::max_size() - 1 - m_captured_pieces.size();
+                return piece_order_type::max_size() - 1 - m_captured_pieces.size();
         }
 
 public:
