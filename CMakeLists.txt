@@ -176,6 +176,7 @@ target_sources(
         include/ludi/dctl/detail/ui/content.hpp
         include/ludi/dctl/detail/ui/diagram.hpp
         include/ludi/dctl/detail/ui/pdn/state.hpp
+        include/ludi/dctl/detail/util/hash/combine_hash.hpp
         include/ludi/dctl/detail/util/hash/extract.hpp
         include/ludi/dctl/detail/util/hash/map.hpp
         include/ludi/dctl/detail/util/hash/replace.hpp
@@ -244,6 +245,7 @@ target_sources(
         include/ludi/dctl/ui/pdn.hpp
         include/ludi/dctl/ui/pdn/state.hpp
         include/ludi/dctl/ui/string.hpp
+        include/ludi/dctl/util/hash/combine_hash.hpp
         include/ludi/dctl/util/hash/extract.hpp
         include/ludi/dctl/util/hash/map.hpp
         include/ludi/dctl/util/hash/replace.hpp

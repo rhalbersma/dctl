@@ -14,11 +14,9 @@
 #include <ludi/dctl/detail/variant.hpp>                         // variant
 #include <xstd/bits/bit_functional/bit_hash.hpp>                // bit_hash_append
 #include <boost/hash2/hash_append.hpp>                          // hash_append, hash_append_tag
-#include <boost/hash2/xxhash.hpp>                               // xxhash_64
 #include <array>                                                // array
 #include <cstddef>                                              // size_t
 #include <cstdint>                                              // uint16_t
-#include <functional>                                           // hash
 
 namespace ludi::dctl {
 namespace detail::position_hash {
@@ -81,20 +79,5 @@ constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provid
 }
 
 } // namespace ludi::dctl
-
-// NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
-template<ludi::dctl::variant const& V>
-struct std::hash<ludi::dctl::basic_state<V>> // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
-{
-        [[nodiscard]] static constexpr auto operator()(ludi::dctl::basic_state<V> const& s) noexcept // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
-                -> std::size_t
-        {
-                auto h = boost::hash2::xxhash_64();
-                boost::hash2::hash_append(h, {}, s);
-                return static_cast<std::size_t>(h.result()); // get_integral_result is not constexpr
-        }
-};
-
-// NOLINTEND(bugprone-std-namespace-modification)
 
 #endif // LUDI_DCTL_DETAIL_STATE_HASH_HPP

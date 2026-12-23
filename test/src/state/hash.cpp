@@ -5,19 +5,20 @@
 
 #include <ludi/dctl/board.hpp>             // basic_board, boards
 #include <ludi/dctl/state/basic_state.hpp> // basic_state, nullmove
-#include <ludi/dctl/state/hash.hpp>        // IWYU pragma: keep; hash
+#include <ludi/dctl/state/hash.hpp>        // IWYU pragma: keep; tag_invoke
 #include <ludi/dctl/state/position.hpp>    // position
 #include <ludi/dctl/transition.hpp>        // basic_successor
 #include <ludi/dctl/ui/pdn/state.hpp>      // read
 #include <ludi/dctl/util/type_traits.hpp>  // index_t, mask_t, set_t
 #include <ludi/dctl/variant.hpp>           // variants
+#include <xstd/misc/functional/hash.hpp>   // hash
 #include <boost/hash2/fnv1a.hpp>           // fnv1a_64
 #include <boost/hash2/hash_append.hpp>     // hash_append
 #include <boost/hash2/xxhash.hpp>          // xxhash_64
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                       // sort, unique
 #include <cstddef>                         // size_t
-#include <functional>                      // hash
+#include <cstdint>                         // uint64_t
 #include <string>                          // string
 #include <vector>                          // vector
 
@@ -29,8 +30,8 @@ template<variant const& V>
 auto hash_of(std::string const& fen)
         -> std::size_t
 {
-        using state_type = basic_state<V>;                   // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
-        return std::hash<state_type>()(pdn::read<V>{}(fen)); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+        using state_type = basic_state<V>;                    // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+        return xstd::hash<state_type>()(pdn::read<V>{}(fen)); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 }
 
 template<class State>
@@ -63,7 +64,7 @@ auto check_distinct(State const& s, int depth)
         collect(s, depth, states);
         auto hashes = std::vector<std::size_t>();
         for (auto const& each : states) {
-                hashes.push_back(std::hash<State>()(each));
+                hashes.push_back(xstd::hash<State>()(each));
         }
         BOOST_CHECK_EQUAL(num_distinct(hashes), num_distinct(states));
 }
@@ -136,9 +137,13 @@ BOOST_AUTO_TEST_CASE(AnyHashAlgorithmAppendsAState)
 
 BOOST_AUTO_TEST_CASE(AStateHashesAtCompileTime)
 {
-        using state_type    = basic_state<variants::frisian>;
-        constexpr auto hash = std::hash<state_type>{}(state_type::initial());
-        BOOST_CHECK_EQUAL(std::hash<state_type>{}(state_type::initial()), hash);
+        auto const digest = []() -> std::uint64_t {
+                auto h = boost::hash2::xxhash_64();
+                boost::hash2::hash_append(h, {}, basic_state<variants::frisian>::initial());
+                return h.result();
+        };
+        constexpr auto at_compile_time = digest();
+        BOOST_CHECK_EQUAL(digest(), at_compile_time);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
