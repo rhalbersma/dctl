@@ -61,18 +61,18 @@ public:
                         m_occup ^= a.captured_pieces();
                 }
 
+                // An xor, so that a king's capture ending where it began leaves it there.
+                auto const from_dest = set_type{a.from()} ^ a.dest();
                 if (c == color::white) {
-                        m_white.erase(a.from());
-                        m_white.insert(a.dest());
+                        m_white ^= from_dest;
                 }
                 if (a.with() == piece::pawn) {
-                        m_pawns.erase(a.from());
+                        m_pawns ^= a.from();
                 }
                 if (a.into() == piece::pawn) {
-                        m_pawns.insert(a.dest());
+                        m_pawns ^= a.dest();
                 }
-                m_occup.erase(a.from());
-                m_occup.insert(a.dest());
+                m_occup ^= from_dest;
         }
 
         [[nodiscard]] constexpr auto make(auto c, auto const& a) noexcept
@@ -86,18 +86,18 @@ public:
                         m_occup ^= a.captured_pieces();
                 }
 
+                // An xor, so that a king's capture ending where it began leaves it there.
+                auto const from_dest = set_type{a.from()} ^ a.dest();
                 if constexpr (c == white_c) {
-                        m_white.erase(a.from());
-                        m_white.insert(a.dest());
+                        m_white ^= from_dest;
                 }
                 if (a.with() == piece::pawn) {
-                        m_pawns.erase(a.from());
+                        m_pawns ^= a.from();
                 }
                 if (a.into() == piece::pawn) {
-                        m_pawns.insert(a.dest());
+                        m_pawns ^= a.dest();
                 }
-                m_occup.erase(a.from());
-                m_occup.insert(a.dest());
+                m_occup ^= from_dest;
         }
 
         [[nodiscard]] constexpr auto pieces(color c) const noexcept

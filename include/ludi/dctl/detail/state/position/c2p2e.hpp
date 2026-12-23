@@ -60,10 +60,11 @@ public:
                         pieces(king_c) -= a.captured_pieces();
                 }
 
-                pieces(c).erase(a.from());
-                pieces(c).insert(a.dest());
-                pieces(a.with()).erase(a.from());
-                pieces(a.into()).insert(a.dest());
+                // An xor, so that a king's capture ending where it began leaves it there.
+                auto const from_dest = set_type{a.from()} ^ a.dest();
+                pieces(c) ^= from_dest;
+                pieces(a.with()) ^= a.from();
+                pieces(a.into()) ^= a.dest();
 
                 m_empty = mask_type::squares ^ (pieces(black_c) | pieces(white_c));
         }

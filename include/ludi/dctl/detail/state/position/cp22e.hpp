@@ -62,10 +62,11 @@ public:
                         m_empty ^= a.captured_pieces();
                 }
 
-                pieces(c, a.with()).erase(a.from());
-                pieces(c, a.into()).insert(a.dest());
-                m_empty.insert(a.from());
-                m_empty.erase(a.dest());
+                // An xor, so that a king's capture ending where it began leaves it there.
+                auto const from_dest = set_type{a.from()} ^ a.dest();
+                pieces(c, a.with()) ^= a.from();
+                pieces(c, a.into()) ^= a.dest();
+                m_empty ^= from_dest;
         }
 
         [[nodiscard]] constexpr auto pieces(color c) const noexcept
