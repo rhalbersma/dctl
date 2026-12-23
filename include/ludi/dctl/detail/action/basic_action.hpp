@@ -108,21 +108,21 @@ public:
                                         ++m_num_captured_kings;
                                 }
                                 if constexpr (Rules::tracks_piece_order) {
-                                        m_piece_order.insert(reverse_index());
+                                        m_piece_order |= piece_order_type{reverse_index()};
                                 }
                         }
                 }
-                m_captured_pieces.insert(sq);
+                m_captured_pieces |= sq;
         }
 
         [[nodiscard]] constexpr auto release(index_type sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(mask_type::squares.contains(sq));
-                m_captured_pieces.erase(sq);
+                m_captured_pieces -= sq;
                 if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
                         if (is_king) {
                                 if constexpr (Rules::tracks_piece_order) {
-                                        m_piece_order.erase(reverse_index());
+                                        m_piece_order -= piece_order_type{reverse_index()};
                                 }
                                 if constexpr (Rules::tracks_num_captured_kings) {
                                         --m_num_captured_kings;

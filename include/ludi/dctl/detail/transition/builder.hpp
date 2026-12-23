@@ -60,27 +60,27 @@ public:
         {
                 m_candidate_action.from(sq);
                 if constexpr (not rules_type::is_occupied_origin) {
-                        m_empty.insert(sq);
+                        m_empty |= sq;
                 }
         }
 
         constexpr auto drop(index_type const sq) noexcept
         {
-                m_empty.erase(sq);
+                m_empty -= sq;
         }
 
         constexpr auto capture(index_type const sq)
         {
                 m_candidate_action.capture(sq, is_king(sq));
                 if constexpr (rules_type::is_passing_capture) {
-                        m_empty.insert(sq);
+                        m_empty |= sq;
                 }
         }
 
         constexpr auto release(index_type const sq)
         {
                 if constexpr (rules_type::is_passing_capture) {
-                        m_empty.erase(sq);
+                        m_empty -= sq;
                 }
                 m_candidate_action.release(sq, is_king(sq));
         }
