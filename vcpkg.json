@@ -8,6 +8,7 @@
     "boost-accumulators",
     "boost-algorithm",
     "boost-container",
+    "boost-hash2",
     "boost-integer"
   ],
   "default-features": [

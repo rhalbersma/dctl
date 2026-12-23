@@ -147,9 +147,10 @@ target_sources(
         include/ludi/dctl/detail/search/table.hpp
         include/ludi/dctl/detail/state/basic_state.hpp
         include/ludi/dctl/detail/state/color.hpp
+        include/ludi/dctl/detail/state/hash.hpp
+        include/ludi/dctl/detail/state/most_recently_pushed_king.hpp
         include/ludi/dctl/detail/state/ostream.hpp
         include/ludi/dctl/detail/state/piece.hpp
-        include/ludi/dctl/detail/state/most_recently_pushed_king.hpp
         include/ludi/dctl/detail/state/position.hpp
         include/ludi/dctl/detail/state/position/bwk.hpp
         include/ludi/dctl/detail/state/position/bwke.hpp
@@ -215,6 +216,7 @@ target_sources(
         include/ludi/dctl/state.hpp
         include/ludi/dctl/state/basic_state.hpp
         include/ludi/dctl/state/color.hpp
+        include/ludi/dctl/state/hash.hpp
         include/ludi/dctl/state/ostream.hpp
         include/ludi/dctl/state/piece.hpp
         include/ludi/dctl/state/position.hpp

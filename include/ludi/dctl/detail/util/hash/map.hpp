@@ -9,6 +9,8 @@
 #include <ludi/dctl/detail/util/units.hpp>
 #include <algorithm>  // find_if
 #include <array>      // array
+#include <bit>        // has_single_bit
+#include <cassert>    // assert
 #include <cstddef>    // size_t
 #include <functional> // equal_to, hash
 #include <memory>     // allocator, allocator_traits
@@ -77,8 +79,10 @@ public:
                 return max_set_count() * N;
         }
 
+        // The number of sets is a power of two, so that a hash is mapped to a set by its low bits.
         auto resize(size_type sz)
         {
+                assert(std::has_single_bit(sz));
                 data_.resize(sz);
                 clear();
         }
@@ -90,7 +94,7 @@ public:
 
         auto empty() const noexcept
         {
-                return size() != 0;
+                return size() == 0;
         }
 
         auto clear()
