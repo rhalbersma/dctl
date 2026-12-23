@@ -8,7 +8,8 @@
 
 #include <ludi/dctl/detail/board/mask.hpp>                   // basic_mask
 #include <ludi/dctl/detail/state/piece.hpp>                  // pawn, king
-#include <ludi/dctl/detail/util/type_traits.hpp>             // set_t, square_t
+#include <ludi/dctl/detail/util/type_traits.hpp>             // index_t, set_t
+#include <boost/integer.hpp>                                 // uint_value_t
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>               // basic_bit_fixed_set
 #include <xstd/bits/bit_set/bit_key_mapping.hpp>             // bit_key_mapping
 #include <xstd/bits/bit_type_traits/bit_least.hpp>           // bit_least
@@ -24,11 +25,14 @@ template<class Rules, class Board>
 class basic_action
 {
 public:
-        using rules_type  = Rules;
-        using board_type  = Board;
-        using mask_type   = basic_mask<Board>;
-        using set_type    = set_t<mask_type>;
-        using square_type = square_t<mask_type>;
+        using rules_type = Rules;
+        using board_type = Board;
+        using mask_type  = basic_mask<Board>;
+        using set_type   = set_t<mask_type>;
+        using index_type = index_t<mask_type>;
+
+        // A count of captured kings, as narrow as the board allows.
+        using count_type = boost::uint_value_t<set_type::max_size()>::least;
 
         // The captured kings by capture order: max_size() - 1 - n when the n-th captured piece is a king. Ordered by
         // std::greater, the set compares its largest elements first, as an unsigned number does, so the capture that
@@ -37,8 +41,8 @@ public:
 
 private:
         set_type m_captured_pieces;
-        square_type m_from;
-        square_type m_dest;
+        index_type m_from;
+        index_type m_dest;
         piece m_with;
         piece m_into;
 
@@ -49,7 +53,7 @@ private:
         struct piece_order_tag
         {};
 
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::tracks_num_captured_kings, square_type, num_captured_kings_tag> m_num_captured_kings{};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::tracks_num_captured_kings, count_type, num_captured_kings_tag> m_num_captured_kings{};
         [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::tracks_piece_order, piece_order_type, piece_order_tag> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
@@ -75,50 +79,50 @@ public:
         auto operator==(basic_action const&) const -> bool                  = default;
         auto operator<=>(basic_action const&) const -> std::strong_ordering = default;
 
-        [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst, bool is_promotion) noexcept
+        [[nodiscard]] constexpr basic_action(index_type src, index_type dst, bool is_promotion) noexcept
                 : m_captured_pieces()
-                , m_from(static_cast<square_type>(src))
-                , m_dest(static_cast<square_type>(dst))
+                , m_from(src)
+                , m_dest(dst)
                 , m_with(piece::pawn)
                 , m_into(is_promotion ? piece::king : piece::pawn)
         {
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr basic_action(std::size_t src, std::size_t dst) noexcept
+        [[nodiscard]] constexpr basic_action(index_type src, index_type dst) noexcept
                 : m_captured_pieces()
-                , m_from(static_cast<square_type>(src))
-                , m_dest(static_cast<square_type>(dst))
+                , m_from(src)
+                , m_dest(dst)
                 , m_with(piece::king)
                 , m_into(piece::king)
         {
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]])
+        [[nodiscard]] constexpr auto capture(index_type sq, bool is_king [[maybe_unused]])
         {
-                assert(board_type::is_onboard(sq));
+                assert(mask_type::squares.contains(sq));
                 if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
                         if (is_king) {
                                 if constexpr (Rules::tracks_num_captured_kings) {
                                         ++m_num_captured_kings;
                                 }
                                 if constexpr (Rules::tracks_piece_order) {
-                                        m_piece_order.insert(reverse_index());
+                                        m_piece_order |= piece_order_type{reverse_index()};
                                 }
                         }
                 }
-                m_captured_pieces.insert(sq);
+                m_captured_pieces |= sq;
         }
 
-        [[nodiscard]] constexpr auto release(std::size_t sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto release(index_type sq, bool is_king [[maybe_unused]]) noexcept
         {
-                assert(board_type::is_onboard(sq));
-                m_captured_pieces.erase(sq);
+                assert(mask_type::squares.contains(sq));
+                m_captured_pieces -= sq;
                 if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
                         if (is_king) {
                                 if constexpr (Rules::tracks_piece_order) {
-                                        m_piece_order.erase(reverse_index());
+                                        m_piece_order -= piece_order_type{reverse_index()};
                                 }
                                 if constexpr (Rules::tracks_num_captured_kings) {
                                         --m_num_captured_kings;
@@ -137,10 +141,10 @@ public:
                 return m_captured_pieces.size();
         }
 
-        [[nodiscard]] constexpr auto from(std::size_t sq) noexcept
+        [[nodiscard]] constexpr auto from(index_type sq) noexcept
         {
-                assert(board_type::is_onboard(sq));
-                m_from = static_cast<square_type>(sq);
+                assert(mask_type::squares.contains(sq));
+                m_from = sq;
         }
 
         [[nodiscard]] constexpr auto from() const noexcept
@@ -148,10 +152,10 @@ public:
                 return m_from;
         }
 
-        [[nodiscard]] constexpr auto dest(std::size_t sq) noexcept
+        [[nodiscard]] constexpr auto dest(index_type sq) noexcept
         {
-                assert(board_type::is_onboard(sq));
-                m_dest = static_cast<square_type>(sq);
+                assert(mask_type::squares.contains(sq));
+                m_dest = sq;
         }
 
         [[nodiscard]] constexpr auto dest() const noexcept

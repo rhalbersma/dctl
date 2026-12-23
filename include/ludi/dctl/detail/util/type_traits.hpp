@@ -25,8 +25,6 @@ using rules_t = T::rules_type;
 template<class T>
 using set_t = T::set_type;
 template<class T>
-using square_t = T::square_type;
-template<class T>
 using state_t = T::state_type;
 template<class T>
 using value_t = T::value_type;

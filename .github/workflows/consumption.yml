@@ -30,5 +30,5 @@ jobs:
         https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
         https://github.com/rhalbersma/xstd-misc.git 70502867ad04840b5943a08da62d716a69b7948d
         https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
-        https://github.com/rhalbersma/ludi-geom.git 9d442cf3e09ac0a2902c4c9459c3ceec7173e759
-        https://github.com/rhalbersma/ludi-tree.git f45d68a626fdc0222e1171493c7d4112bc1d1b48
+        https://github.com/rhalbersma/ludi-geom.git f3fb0c4bdae7d6d735983ed4631e1f8d98e36075
+        https://github.com/rhalbersma/ludi-tree.git 826cd66df8f98f092cbb38f0d2ac8296d9f4e12f

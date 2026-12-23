@@ -21,8 +21,8 @@ struct diagram
                 std::stringstream sstr;
                 for (auto r = Board::height - 1; r >= 0; --r) {
                         for (auto f = 0; f < Board::width; ++f) {
-                                if (auto const square = typename Board::square_type{f, r}; Board::is_valid(square)) {
-                                        sstr << std::setw(2) << fun(Board::bit(square));
+                                if (auto const square = typename Board::square_type{.file = f, .rank = r}; Board::is_valid(square)) {
+                                        sstr << std::setw(2) << fun(typename Board::index_type(square));
                                 } else {
                                         sstr << std::string(2, ' ');
                                 }

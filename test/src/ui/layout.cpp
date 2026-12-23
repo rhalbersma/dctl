@@ -10,7 +10,7 @@
 #include <ludi/dctl/state.hpp>
 #include <ludi/dctl/state/color.hpp>      // color
 #include <ludi/dctl/state/piece.hpp>      // piece
-#include <ludi/dctl/util/type_traits.hpp> // board_t, set_t, square_t
+#include <ludi/dctl/util/type_traits.hpp> // board_t, set_t
 #include <ludi/dctl/variant.hpp>          // variant, variants
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(initial, T, BoardSequence)
 {
         auto const s = basic_state<international_on<T>>::initial();
         std::cout << diag << s;
-        std::cout << "W = " << T::width << ", H = " << T::height << ", P = " << T::parity() << ", bits = " << T::bits() << "\n\n";
+        std::cout << "W = " << T::width << ", H = " << T::height << ", P = " << T::parity() << ", squares = " << T::squares() << "\n\n";
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(ActionSize, V, VSequence)
@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ActionSize, V, VSequence)
         if constexpr (not T::tracks_num_captured_kings and not T::tracks_piece_order) {
                 using mask = basic_mask<basic_board<V::value.board>>;
                 // Both precedence members absent: their two empty types take no room beside the members held.
-                auto const held = sizeof(set_t<mask>) + (2 * sizeof(square_t<mask>)) + (2 * sizeof(piece));
+                auto const held = sizeof(set_t<mask>) + (2 * sizeof(index_t<mask>)) + (2 * sizeof(piece));
                 BOOST_CHECK_EQUAL(sizeof(A), (held + alignof(A) - 1) / alignof(A) * alignof(A));
         }
 }
@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(StateSize, V, VSequence)
 {
         using T     = basic_rules<V::value.rules>;
         using state = basic_state<V::value>;
-        std::cout << "sizeof(state) = " << sizeof(state) << "(" << sizeof(square_t<basic_mask<board_t<state>>>) << ")" << "\n";
+        std::cout << "sizeof(state) = " << sizeof(state) << "(" << sizeof(index_t<basic_mask<board_t<state>>>) << ")" << "\n";
         if constexpr (not T::is_restricted_king_move) {
                 // The king-move counter absent: its empty type takes no room beside the position and the side to move.
                 auto const held = sizeof(typename state::position_type) + sizeof(color);

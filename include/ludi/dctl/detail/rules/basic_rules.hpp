@@ -6,7 +6,7 @@
 #ifndef LUDI_DCTL_DETAIL_RULES_BASIC_RULES_HPP
 #define LUDI_DCTL_DETAIL_RULES_BASIC_RULES_HPP
 
-#include <ludi/dctl/detail/board/direction.hpp>  // direction, direction_set
+#include <ludi/dctl/detail/board/direction.hpp>  // compass, compass_set
 #include <ludi/dctl/detail/rules/rules.hpp>      // rules
 #include <ludi/dctl/detail/util/type_traits.hpp> // board_t
 #include <algorithm>                             // find
@@ -48,7 +48,7 @@ template<precedence_criterion C>
                 // it compares as an unsigned number, the king captured soonest weighing most.
                 return a.piece_order();
         } else if constexpr (C == totality) {
-                constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
+                constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::squares(); // more than any count of captured kings
                 auto const num_captured_kings      = a.num_captured_kings();
                 return ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings;
         } else {
@@ -136,18 +136,18 @@ struct basic_rules
 
         static constexpr auto precedence = make_precedence_key<R>(std::make_index_sequence<R.precedence.size()>{});
 
-        static constexpr auto pawn_move_directions = direction_set{direction::NE, direction::NW};
+        static constexpr auto pawn_move_directions = compass_set{compass::NE, compass::NW};
 
         static constexpr auto pawn_jump_directions =
-                R.is_orthogonal_jumps     ? direction_set{direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE}
-                : R.is_backward_pawn_jump ? direction_set{direction::NE, direction::NW, direction::SW, direction::SE}
-                                          : direction_set{direction::NE, direction::NW};
+                R.is_orthogonal_jumps     ? compass_set{compass::E, compass::NE, compass::N, compass::NW, compass::W, compass::SW, compass::S, compass::SE}
+                : R.is_backward_pawn_jump ? compass_set{compass::NE, compass::NW, compass::SW, compass::SE}
+                                          : compass_set{compass::NE, compass::NW};
 
-        static constexpr auto king_move_directions = direction_set{direction::NE, direction::NW, direction::SW, direction::SE};
+        static constexpr auto king_move_directions = compass_set{compass::NE, compass::NW, compass::SW, compass::SE};
 
         static constexpr auto king_jump_directions =
-                R.is_orthogonal_jumps ? direction_set{direction::E, direction::NE, direction::N, direction::NW, direction::W, direction::SW, direction::S, direction::SE}
-                                      : direction_set{direction::NE, direction::NW, direction::SW, direction::SE};
+                R.is_orthogonal_jumps ? compass_set{compass::E, compass::NE, compass::N, compass::NW, compass::W, compass::SW, compass::S, compass::SE}
+                                      : compass_set{compass::NE, compass::NW, compass::SW, compass::SE};
 };
 
 } // namespace ludi::dctl

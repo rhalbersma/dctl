@@ -6,13 +6,13 @@
 #ifndef LUDI_DCTL_DETAIL_TRANSITION_PAWN_MOVES_HPP
 #define LUDI_DCTL_DETAIL_TRANSITION_PAWN_MOVES_HPP
 
-#include <ludi/dctl/detail/board/direction.hpp>        // transform
 #include <ludi/dctl/detail/board/mask.hpp>             // basic_mask
 #include <ludi/dctl/detail/state/color.hpp>            // color, color_
 #include <ludi/dctl/detail/transition/orientation.hpp> // oriented
-#include <ludi/dctl/detail/transition/pattern.hpp>     // move_dest
-#include <ludi/dctl/detail/transition/unroll.hpp>      // any_of, for_each
-#include <ludi/dctl/detail/util/type_traits.hpp>       // set_t
+#include <ludi/dctl/detail/util/type_traits.hpp>       // index_t, set_t
+#include <ludi/geom/fold.hpp>                          // any_of, for_each
+#include <ludi/geom/bit_board.hpp>                     // step
+#include <ludi/geom/step.hpp>                          // step
 
 namespace ludi::dctl::detail {
 
@@ -30,25 +30,25 @@ class pawn_moves<Rules, Board, color_<Side>, ReverseGenerator>
 public:
         [[nodiscard]] static constexpr auto detect(set_type const& pawns, set_type const& empty) noexcept
         {
-                return any_of<pawn_move_directions>([&](auto dir) {
-                        return not move_dest<Board>(dir, pawns, empty).empty();
+                return ludi::geom::any_of<pawn_move_directions>([&](auto dir) {
+                        return not(ludi::geom::step<dir()>(pawns) & empty).empty();
                 });
         }
 
         [[nodiscard]] static constexpr auto count(set_type const& pawns, set_type const& empty) noexcept
         {
                 auto sum = 0UZ;
-                for_each<pawn_move_directions>([&](auto dir) {
-                        sum += move_dest<Board>(dir, pawns, empty).size();
+                ludi::geom::for_each<pawn_move_directions>([&](auto dir) {
+                        sum += (ludi::geom::step<dir()>(pawns) & empty).size();
                 });
                 return sum;
         }
 
         static constexpr auto generate(set_type const& pawns, set_type const& empty, auto& actions) noexcept // NOLINT(bugprone-exception-escape): a move list holds the most moves a position has
         {
-                for_each<pawn_move_directions>([&](auto dir) {
-                        for (auto const dest_sq : move_dest<Board>(dir, pawns, empty)) {
-                                actions.emplace_back(basic_mask<Board>::step(dir, dest_sq, -1), dest_sq, mask_type::promotion(Side).contains(dest_sq));
+                ludi::geom::for_each<pawn_move_directions>([&](auto dir) {
+                        for (index_t<mask_type> const dest_sq : (ludi::geom::step<dir()>(pawns) & empty)) {
+                                actions.emplace_back(ludi::geom::step<dir(), -1>(dest_sq), dest_sq, mask_type::promotion(Side).contains(dest_sq));
                         }
                 });
         }

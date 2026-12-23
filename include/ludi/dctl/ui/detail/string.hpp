@@ -18,8 +18,8 @@ struct string
         auto operator()(UnaryFunction fun) const
         {
                 std::stringstream sstr;
-                for (auto const sq : std::views::iota(0UZ, Board::squares())) {
-                        sstr << fun(Board::embedding0(sq));
+                for (auto const n : std::views::iota(1UZ, Board::squares() + 1)) {
+                        sstr << fun(Board::from_numeric(n));
                 }
                 return sstr.str();
         }

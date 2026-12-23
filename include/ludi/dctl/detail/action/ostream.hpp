@@ -9,6 +9,9 @@
 #include <ludi/dctl/detail/action/basic_action.hpp> // basic_action
 #include <ludi/dctl/detail/rules/basic_rules.hpp>   // notation
 #include <ludi/dctl/detail/util/type_traits.hpp>    // board_t, rules_t
+#include <ludi/geom/labels.hpp>                     // to_algebraic, to_numeric
+#include <ludi/geom/square.hpp>                     // square
+#include <format>                                   // format
 #include <ios>                                      // ios_base
 #include <ostream>                                  // basic_ostream
 #include <sstream>                                  // stringstream
@@ -108,10 +111,9 @@ auto getnotation(std::ios_base& str, Action const&)
 template<class CharT, class Traits, class Action>
 auto print_algebraic(std::basic_ostream<CharT, Traits>& ostr, Action const& a) -> auto&
 {
-        using board_type = board_t<Action>;
-        ostr << board_type::algebraic_from_bit(a.from());
+        ostr << ludi::geom::to_algebraic(static_cast<ludi::geom::square>(a.from()));
         ostr << separator(ostr, a);
-        ostr << board_type::algebraic_from_bit(a.dest());
+        ostr << ludi::geom::to_algebraic(static_cast<ludi::geom::square>(a.dest()));
         return ostr;
 }
 
@@ -119,9 +121,9 @@ template<class CharT, class Traits, class Action>
 auto print_numeric(std::basic_ostream<CharT, Traits>& ostr, Action const& a) -> auto&
 {
         using board_type = board_t<Action>;
-        ostr << board_type::numeric_from_bit(a.from());
+        ostr << std::format("{:02}", ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::square>(a.from())));
         ostr << separator(ostr, a);
-        ostr << board_type::numeric_from_bit(a.dest());
+        ostr << std::format("{:02}", ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::square>(a.dest())));
         return ostr;
 }
 
