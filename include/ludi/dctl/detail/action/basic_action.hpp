@@ -49,8 +49,8 @@ private:
         struct piece_order_tag
         {};
 
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_contents_precedence, square_type, num_captured_kings_tag> m_num_captured_kings{};
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_ordering_precedence, piece_order_type, piece_order_tag> m_piece_order;
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::tracks_num_captured_kings, square_type, num_captured_kings_tag> m_num_captured_kings{};
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::tracks_piece_order, piece_order_type, piece_order_tag> m_piece_order;
 
         [[nodiscard]] constexpr auto is_demotion() const noexcept
         {
@@ -98,12 +98,12 @@ public:
         [[nodiscard]] constexpr auto capture(std::size_t sq, bool is_king [[maybe_unused]])
         {
                 assert(board_type::is_onboard(sq));
-                if constexpr (rules_type::is_contents_precedence or rules_type::is_ordering_precedence) {
+                if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
                         if (is_king) {
-                                if constexpr (Rules::is_contents_precedence) {
+                                if constexpr (Rules::tracks_num_captured_kings) {
                                         ++m_num_captured_kings;
                                 }
-                                if constexpr (Rules::is_ordering_precedence) {
+                                if constexpr (Rules::tracks_piece_order) {
                                         m_piece_order.insert(reverse_index());
                                 }
                         }
@@ -115,12 +115,12 @@ public:
         {
                 assert(board_type::is_onboard(sq));
                 m_captured_pieces.erase(sq);
-                if constexpr (rules_type::is_contents_precedence or rules_type::is_ordering_precedence) {
+                if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
                         if (is_king) {
-                                if constexpr (Rules::is_ordering_precedence) {
+                                if constexpr (Rules::tracks_piece_order) {
                                         m_piece_order.erase(reverse_index());
                                 }
-                                if constexpr (Rules::is_contents_precedence) {
+                                if constexpr (Rules::tracks_num_captured_kings) {
                                         --m_num_captured_kings;
                                 }
                         }
@@ -200,13 +200,13 @@ public:
         }
 
         [[nodiscard]] constexpr auto num_captured_kings() const noexcept
-                requires Rules::is_contents_precedence
+                requires Rules::tracks_num_captured_kings
         {
                 return m_num_captured_kings;
         }
 
         [[nodiscard]] constexpr auto piece_order() const noexcept
-                requires Rules::is_ordering_precedence
+                requires Rules::tracks_piece_order
         {
                 return m_piece_order;
         }

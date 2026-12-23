@@ -34,7 +34,7 @@ BOOST_AUTO_TEST_SUITE_END()
 BOOST_AUTO_TEST_SUITE(IsQuantityPrecedence)
 
 using VariantsFalse = std::tuple<
-        checkers, czech, pool, russian, thai>;
+        checkers, czech, frisian, pool, russian, thai>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 }
 
 using VariantsTrue = std::tuple<
-        frisian, international, italian, spanish>;
+        international, italian, spanish>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
@@ -51,22 +51,22 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 
 BOOST_AUTO_TEST_SUITE_END()
 
-BOOST_AUTO_TEST_SUITE(IsContentsPrecedence)
+BOOST_AUTO_TEST_SUITE(IsRegalityPrecedence)
 
 using VariantsFalse = std::tuple<
-        checkers, czech, international, pool, russian, thai>;
+        checkers, czech, frisian, international, pool, russian, thai>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not T::is_contents_precedence);
+        static_assert(not T::is_regality_precedence);
 }
 
 using VariantsTrue = std::tuple<
-        frisian, italian, spanish>;
+        italian, spanish>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(T::is_contents_precedence);
+        static_assert(T::is_regality_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -91,14 +91,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 
 BOOST_AUTO_TEST_SUITE_END()
 
-BOOST_AUTO_TEST_SUITE(IsOrderingPrecedence)
+BOOST_AUTO_TEST_SUITE(IsPriorityPrecedence)
 
 using VariantsFalse = std::tuple<
         checkers, czech, frisian, international, pool, russian, spanish, thai>;
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
 {
-        static_assert(not T::is_ordering_precedence);
+        static_assert(not T::is_priority_precedence);
 }
 
 using VariantsTrue = std::tuple<
@@ -106,7 +106,27 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert(T::is_ordering_precedence);
+        static_assert(T::is_priority_precedence);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_AUTO_TEST_SUITE(IsTotalityPrecedence)
+
+using VariantsFalse = std::tuple<
+        checkers, czech, international, italian, pool, russian, spanish, thai>;
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(IsFalse, T, VariantsFalse)
+{
+        static_assert(not T::is_totality_precedence);
+}
+
+using VariantsTrue = std::tuple<
+        frisian>;
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
+{
+        static_assert(T::is_totality_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -118,7 +138,7 @@ using VariantsTrue = std::tuple<
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsTrue, T, VariantsTrue)
 {
-        static_assert((T::is_quantity_precedence or T::is_contents_precedence or T::is_modality_precedence or T::is_ordering_precedence) == not T::is_trivial_precedence);
+        static_assert((T::is_quantity_precedence or T::is_regality_precedence or T::is_modality_precedence or T::is_priority_precedence or T::is_totality_precedence or T::is_rapidity_precedence) == not T::is_trivial_precedence);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

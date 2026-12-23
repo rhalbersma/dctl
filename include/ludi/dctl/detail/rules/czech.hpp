@@ -14,11 +14,11 @@ namespace rule_sets {
 
 // http://www.damweb.cz/pravidla/cdfull.html
 inline constexpr auto czech = rules{
-        .is_long_ranged_king    = true,  // 3.9
-        .is_backward_pawn_jump  = false, // 4.1
-        .is_modality_precedence = true,  // 4.14
-        .is_algebraic_notation  = true,  // 2.6
-        .jumpsep                = ':',
+        .is_long_ranged_king   = true,                             // 3.9
+        .is_backward_pawn_jump = false,                            // 4.1
+        .precedence            = {precedence_criterion::modality}, // 4.14
+        .is_algebraic_notation = true,                             // 2.6
+        .jumpsep               = ':',
 };
 
 } // namespace rule_sets

@@ -9,9 +9,12 @@
 #include <ludi/dctl/detail/board/direction.hpp>  // direction, direction_set
 #include <ludi/dctl/detail/rules/rules.hpp>      // rules
 #include <ludi/dctl/detail/util/type_traits.hpp> // board_t
+#include <algorithm>                             // find
+#include <cstddef>                               // size_t
 #include <cstdint>                               // uint8_t
 #include <tuple>                                 // make_tuple
 #include <type_traits>                           // decay_t
+#include <utility>                               // index_sequence, make_index_sequence
 
 namespace ludi::dctl {
 
@@ -22,38 +25,39 @@ enum class notation : std::uint8_t
         numeric   = 2,
 };
 
-// The key by which a capture takes precedence over another, from the precedence rules R states. A test may specialize
-// it for rules that no variant states.
-template<rules R>
-inline constexpr auto precedence_key = [] -> auto {
-        // MSVC warns that these are unused, for only the conditions below name them.
-        constexpr auto q [[maybe_unused]] = R.is_quantity_precedence;
-        constexpr auto c [[maybe_unused]] = R.is_contents_precedence;
-        constexpr auto m [[maybe_unused]] = R.is_modality_precedence;
-        constexpr auto o [[maybe_unused]] = R.is_ordering_precedence;
-        if constexpr (not q and not c and not m and not o) {
-                return [](auto const&) { return std::make_tuple(); };
-        } else if constexpr (q and not c and not m and not o) {
-                return [](auto const& a) { return a.num_captured_pieces(); };
-        } else if constexpr (not q and not c and m and not o) {
-                return [](auto const& a) { return a.is_with_king(); };
-        } else if constexpr (q and c and not m and not o) {
-                return [](auto const& a) { return std::make_tuple(a.num_captured_pieces(), a.num_captured_kings()); };
-        } else if constexpr (q and c and m and not o) {
-                // A king counts as two pieces, and at equal count the capture with fewer kings takes precedence.
-                return [](auto const& a) {
-                        constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
-                        auto const num_captured_kings      = a.num_captured_kings();
-                        return std::make_tuple(
-                                ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings,
-                                a.is_with_king()
-                        );
-                };
+// Whether the rules state the criterion.
+[[nodiscard]] constexpr auto states(rules const& r, precedence_criterion c) noexcept
+        -> bool
+{
+        return std::ranges::find(r.precedence, c) != r.precedence.end();
+}
+
+// The value a criterion takes for a capture.
+template<precedence_criterion C>
+[[nodiscard]] constexpr auto precedence_value(auto const& a)
+{
+        using enum precedence_criterion;
+        if constexpr (C == quantity) {
+                return a.num_captured_pieces();
+        } else if constexpr (C == regality) {
+                return a.num_captured_kings();
+        } else if constexpr (C == modality) {
+                return a.is_with_king();
+        } else if constexpr (C == priority) {
+                // The piece order holds max_size() - 1 - n when the n-th captured piece is a king, ordered by std::greater:
+                // it compares as an unsigned number, the king captured soonest weighing most.
+                return a.piece_order();
+        } else if constexpr (C == totality) {
+                constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::bits();
+                auto const num_captured_kings      = a.num_captured_kings();
+                return ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings;
         } else {
-                static_assert(q and c and m and o, "no variant states this combination of precedence rules");
-                return [](auto const& a) { return std::make_tuple(a.num_captured_pieces(), a.is_with_king(), a.num_captured_kings(), a.piece_order()); };
+                static_assert(C == rapidity);
+                // The largest element of the piece order is the first captured king's.
+                auto const& order = a.piece_order();
+                return order.empty() ? 0UZ : static_cast<std::size_t>(order.front());
         }
-}();
+}
 
 // The rules a variant states, with the properties the move generator derives from them.
 template<rules R>
@@ -66,17 +70,24 @@ struct basic_rules
         static constexpr auto is_orthogonal_jumps  = R.is_orthogonal_jumps;
         static constexpr auto max_same_king_move   = R.max_same_king_move;
 
-        static constexpr auto is_backward_pawn_jump  = R.is_backward_pawn_jump;
-        static constexpr auto is_superior_rank_jump  = R.is_superior_rank_jump;
-        static constexpr auto is_land_behind_piece   = R.is_land_behind_piece;
-        static constexpr auto is_halt_behind_king    = R.is_halt_behind_king;
-        static constexpr auto is_occupied_origin     = R.is_occupied_origin;
-        static constexpr auto is_passing_capture     = R.is_passing_capture;
-        static constexpr auto is_passing_promotion   = R.is_passing_promotion;
-        static constexpr auto is_quantity_precedence = R.is_quantity_precedence;
-        static constexpr auto is_contents_precedence = R.is_contents_precedence;
-        static constexpr auto is_modality_precedence = R.is_modality_precedence;
-        static constexpr auto is_ordering_precedence = R.is_ordering_precedence;
+        static constexpr auto is_backward_pawn_jump = R.is_backward_pawn_jump;
+        static constexpr auto is_superior_rank_jump = R.is_superior_rank_jump;
+        static constexpr auto is_land_behind_piece  = R.is_land_behind_piece;
+        static constexpr auto is_halt_behind_king   = R.is_halt_behind_king;
+        static constexpr auto is_occupied_origin    = R.is_occupied_origin;
+        static constexpr auto is_passing_capture    = R.is_passing_capture;
+        static constexpr auto is_passing_promotion  = R.is_passing_promotion;
+        // Whether the rules state each criterion.
+        static constexpr auto is_quantity_precedence = states(R, precedence_criterion::quantity);
+        static constexpr auto is_regality_precedence = states(R, precedence_criterion::regality);
+        static constexpr auto is_modality_precedence = states(R, precedence_criterion::modality);
+        static constexpr auto is_priority_precedence = states(R, precedence_criterion::priority);
+        static constexpr auto is_totality_precedence = states(R, precedence_criterion::totality);
+        static constexpr auto is_rapidity_precedence = states(R, precedence_criterion::rapidity);
+
+        // What a capture tracks for its criteria: how many kings it takes, and in which order.
+        static constexpr auto tracks_num_captured_kings = is_regality_precedence or is_totality_precedence;
+        static constexpr auto tracks_piece_order        = is_priority_precedence or is_rapidity_precedence;
 
         static constexpr auto max_repetitions      = R.max_repetitions;
         static constexpr auto max_reversible_moves = R.max_reversible_moves;
@@ -102,10 +113,14 @@ struct basic_rules
         static constexpr auto is_unambiguous_pawn_jump =
                 not(R.is_backward_pawn_jump or R.is_passing_promotion or (R.is_orthogonal_jumps and is_reverse_king_jump));
 
-        static constexpr auto is_trivial_precedence =
-                not(R.is_quantity_precedence or R.is_contents_precedence or R.is_modality_precedence or R.is_ordering_precedence);
+        static constexpr auto is_trivial_precedence = R.precedence.empty();
 
-        static constexpr auto precedence = precedence_key<R>;
+        // The key by which a capture takes precedence over another: its criteria's values, the greater winning.
+        static constexpr auto precedence = [](auto const& a [[maybe_unused]]) {
+                return [&]<std::size_t... I>(std::index_sequence<I...>) {
+                        return std::make_tuple(precedence_value<R.precedence[I]>(a)...);
+                }(std::make_index_sequence<R.precedence.size()>{});
+        };
 
         static constexpr auto pawn_move_directions = direction_set{direction::NE, direction::NW};
 

@@ -14,10 +14,9 @@ namespace rule_sets {
 
 // http://www.fpdamas.pt/downloads/Regras%20Damas%20Cl%C3%A1ssicas%20-%20atualizado.pdf
 inline constexpr auto spanish = rules{
-        .is_long_ranged_king    = true,
-        .is_backward_pawn_jump  = false,
-        .is_quantity_precedence = true,
-        .is_contents_precedence = true,
+        .is_long_ranged_king   = true,
+        .is_backward_pawn_jump = false,
+        .precedence            = {precedence_criterion::quantity, precedence_criterion::regality},
 };
 
 } // namespace rule_sets

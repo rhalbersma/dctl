@@ -9,7 +9,6 @@
 #include <cstddef> // size_t
 #include <map>     // map
 #include <string>  // string
-#include <tuple>   // make_tuple
 #include <utility> // pair
 #include <vector>  // vector
 
@@ -28,48 +27,18 @@ constexpr auto italian_with = [](auto change) {
 inline constexpr auto italian_08x08 = italian_with([](rules&) {}); // N
 
 // Precedence (6.6 to 6.9), by the number of pieces captured (N), capturing with a king (Q), the number of kings captured
-// (D) and the order in which kings are captured (V): noR2, noR4 and noR3R4.
-inline constexpr auto no_modality          = italian_with([](rules& r) { r.is_modality_precedence = false; });
-inline constexpr auto no_ordering          = italian_with([](rules& r) { r.is_ordering_precedence = false; });
-inline constexpr auto no_contents_ordering = italian_with([](rules& r) { r.is_contents_precedence = r.is_ordering_precedence = false; });
-
-// A: the ordering decided by the first captured king alone. Its rules state Italian's precedence, so only its jump
-// separator, which the move generator does not read, tells it apart.
-inline constexpr auto first_king_ordering = italian_with([](rules& r) { r.jumpsep = ':'; });
+// (D) and the order in which kings are captured (V).
+using enum precedence_criterion;
+inline constexpr auto no_modality          = italian_with([](rules& r) { r.precedence = {quantity, regality, priority}; });           // noR2
+inline constexpr auto no_ordering          = italian_with([](rules& r) { r.precedence = {quantity, modality, regality}; });           // noR4
+inline constexpr auto no_contents_ordering = italian_with([](rules& r) { r.precedence = {quantity, modality}; });                     // noR3R4
+inline constexpr auto first_king_ordering  = italian_with([](rules& r) { r.precedence = {quantity, modality, regality, rapidity}; }); // A
 
 inline constexpr auto occupied_origin   = italian_with([](rules& r) { r.is_occupied_origin = true; });     // orig
 inline constexpr auto passing_promotion = italian_with([](rules& r) { r.is_passing_promotion = true; });   // promo
 inline constexpr auto men_capture_kings = italian_with([](rules& r) { r.is_superior_rank_jump = false; }); // menK
 
 } // namespace
-
-namespace ludi::dctl {
-
-template<>
-inline constexpr auto precedence_key<no_modality.rules> = [](auto const& a) {
-        return std::make_tuple(a.num_captured_pieces(), a.num_captured_kings(), a.piece_order());
-};
-
-template<>
-inline constexpr auto precedence_key<no_ordering.rules> = [](auto const& a) {
-        return std::make_tuple(a.num_captured_pieces(), a.is_with_king(), a.num_captured_kings());
-};
-
-template<>
-inline constexpr auto precedence_key<no_contents_ordering.rules> = [](auto const& a) {
-        return std::make_tuple(a.num_captured_pieces(), a.is_with_king());
-};
-
-// The piece order holds max_size() - 1 - n for the n-th captured piece that is a king, so its largest element is the
-// first captured king's, and the larger it is, the sooner that king was captured.
-template<>
-inline constexpr auto precedence_key<first_king_ordering.rules> = [](auto const& a) {
-        auto const& order = a.piece_order();
-        auto const first  = order.empty() ? 0UZ : static_cast<std::size_t>(order.front());
-        return std::make_tuple(a.num_captured_pieces(), a.is_with_king(), a.num_captured_kings(), first);
-};
-
-} // namespace ludi::dctl
 
 BOOST_AUTO_TEST_SUITE(TraversalItalianVariants)
 

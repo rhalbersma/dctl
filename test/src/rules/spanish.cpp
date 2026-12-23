@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
 
         static_assert(not T::is_trivial_precedence);
         static_assert(T::is_quantity_precedence);
-        static_assert(T::is_contents_precedence);
+        static_assert(T::is_regality_precedence);
 
         struct Action
         {
