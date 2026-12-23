@@ -22,6 +22,7 @@ struct rules
         bool is_superior_rank_jump  = false;
         bool is_land_behind_piece   = false;
         bool is_halt_behind_king    = false;
+        bool is_occupied_origin     = false;
         bool is_passing_capture     = false;
         bool is_passing_promotion   = false;
         bool is_quantity_precedence = false;

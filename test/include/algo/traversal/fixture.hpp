@@ -11,10 +11,11 @@
 
 namespace ludi::dctl::algo::traversal {
 
+// The node counts at successive depths, from first_depth on.
 template<class State>
-void test(auto const& transition, State const& state, auto const& node_counts)
+void test(auto const& transition, State const& state, auto const& node_counts, std::size_t first_depth = 1)
 {
-        for (auto depth = 1UZ; auto const& node_count : node_counts) {
+        for (auto depth = first_depth; auto const& node_count : node_counts) {
                 BOOST_CHECK_EQUAL(node_count, ludi::tree::perft(transition, state, depth++));
         }
 }
