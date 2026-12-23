@@ -61,7 +61,7 @@ if(NOT ludi-geom_FOUND)
     FetchContent_Declare(
         ludi-geom
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-geom.git
-        GIT_TAG 9d442cf3e09ac0a2902c4c9459c3ceec7173e759 # for v0.6.0
+        GIT_TAG f3fb0c4bdae7d6d735983ed4631e1f8d98e36075 # for v0.6.0
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-geom)
@@ -72,7 +72,7 @@ if(NOT ludi-tree_FOUND)
     FetchContent_Declare(
         ludi-tree
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-tree.git
-        GIT_TAG f45d68a626fdc0222e1171493c7d4112bc1d1b48 # the namespace ludi::tree, after v0.1.1
+        GIT_TAG 826cd66df8f98f092cbb38f0d2ac8296d9f4e12f # noexcept perft, after v0.1.1
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-tree)
