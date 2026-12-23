@@ -54,7 +54,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ActionSize, V, VSequence)
         using T = basic_rules<V::value.rules>;
         using A = basic_action<T, basic_board<V::value.board>>;
         std::cout << "sizeof(Action) = " << sizeof(A) << "\n";
-        if constexpr (not T::is_contents_precedence and not T::is_ordering_precedence) {
+        if constexpr (not T::tracks_num_captured_kings and not T::tracks_piece_order) {
                 using mask = basic_mask<basic_board<V::value.board>>;
                 // Both precedence members absent: their two empty types take no room beside the members held.
                 auto const held = sizeof(set_t<mask>) + (2 * sizeof(square_t<mask>)) + (2 * sizeof(piece));

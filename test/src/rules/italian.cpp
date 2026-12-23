@@ -34,8 +34,8 @@ BOOST_AUTO_TEST_CASE(RuleTraits)
         static_assert(not T::is_trivial_precedence);
         static_assert(T::is_quantity_precedence);
         static_assert(T::is_modality_precedence);
-        static_assert(T::is_contents_precedence);
-        static_assert(T::is_ordering_precedence);
+        static_assert(T::is_regality_precedence);
+        static_assert(T::is_priority_precedence);
 
         // As basic_action keeps it: max_size - 1 - n when the n-th captured piece is a king, ordered by std::greater.
         static constexpr auto max_size = std::size_t{64};
