@@ -101,6 +101,22 @@ BOOST_FIXTURE_TEST_CASE(OrderingPrecedence, F) // Art. 6.9
 
 BOOST_AUTO_TEST_SUITE_END()
 
+BOOST_AUTO_TEST_SUITE(EdGilbert)
+
+// From email with Ed Gilbert, December 2026: the order of the captured kings decides between two captures of four
+// pieces with two kings each. 01x19 takes king, man, man, king (KMMK); 14x16 takes man, king, king, man (MKKM). The
+// rules require capturing a king as soon as possible, so KMMK precedes MKKM. Kingsrow played 14x16, by summing 2^n over
+// the positions n of the captured kings and selecting the smallest sum (9 for KMMK, 6 for MKKM).
+
+BOOST_FIXTURE_TEST_CASE(OrderingPrecedence, F) // Art. 6.9
+{
+        auto const* const fen = "W:WK1,K14:BK5,6,7,K15,18,20,K26,K27";
+        auto const legal      = std::vector<std::string>{"01x19"};
+        test(fen, legal);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
 BOOST_AUTO_TEST_SUITE(JumpModality)
 
 BOOST_FIXTURE_TEST_CASE(PawnsOnlyJumpForward, F) // Art 5.3(b)
