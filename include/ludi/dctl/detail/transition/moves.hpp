@@ -25,26 +25,37 @@ class moves<color_<Side>, ReverseGenerator>
         template<class State>
         using king_moves = detail::king_moves<rules_t<State>, board_t<State>>;
 
+        // Any king may have made the move that a retraction takes back, but not every king may move again.
+        template<class State>
+        [[nodiscard]] static constexpr auto kings(State const& s) noexcept
+        {
+                if constexpr (ReverseGenerator::value) {
+                        return s.pieces(color_c<Side>, king_c);
+                } else {
+                        return s.movable_kings(color_c<Side>);
+                }
+        }
+
 public:
         template<class State>
         [[nodiscard]] static constexpr auto detect(State const& s) noexcept
         {
                 return pawn_moves<State>::detect(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) or
-                       king_moves<State>::detect(s.pieces(color_c<Side>, king_c), s.pieces(empty_c));
+                       king_moves<State>::detect(kings(s), s.pieces(empty_c));
         }
 
         template<class State>
         [[nodiscard]] static constexpr auto count(State const& s) noexcept
         {
                 return pawn_moves<State>::count(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c)) +
-                       king_moves<State>::count(s.pieces(color_c<Side>, king_c), s.pieces(empty_c));
+                       king_moves<State>::count(kings(s), s.pieces(empty_c));
         }
 
         template<class State>
         static constexpr auto generate(State const& s, auto& actions) noexcept
         {
                 pawn_moves<State>::generate(s.pieces(color_c<Side>, pawn_c), s.pieces(empty_c), actions);
-                king_moves<State>::generate(s.pieces(color_c<Side>, king_c), s.pieces(empty_c), actions);
+                king_moves<State>::generate(kings(s), s.pieces(empty_c), actions);
         }
 };
 

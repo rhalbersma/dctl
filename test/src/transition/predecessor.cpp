@@ -6,6 +6,8 @@
 #include <variants.hpp>               // test_variants
 #include <ludi/dctl/rules.hpp>        // keep_duplicates_tag
 #include <ludi/dctl/state.hpp>        // basic_state
+#include <ludi/dctl/state/color.hpp>  // black_c, white_c
+#include <ludi/dctl/state/piece.hpp>  // king_c
 #include <ludi/dctl/transition.hpp>   // basic_predecessor, basic_successor
 #include <ludi/dctl/ui/pdn/state.hpp> // read
 #include <ludi/dctl/variant.hpp>      // variants
@@ -16,6 +18,13 @@
 namespace {
 
 using namespace ludi::dctl;
+
+// The same pieces with the same side to move: a retraction forgets how often a king has moved in a row.
+auto is_same_position(auto const& lhs, auto const& rhs)
+        -> bool
+{
+        return lhs.pieces(black_c) == rhs.pieces(black_c) and lhs.pieces(white_c) == rhs.pieces(white_c) and lhs.pieces(king_c) == rhs.pieces(king_c) and lhs.to_move() == rhs.to_move();
+}
 
 // Every retraction is taken back by a quiet move, unless compulsory capture rules that move out in the predecessor.
 template<class State>
@@ -29,7 +38,7 @@ auto check_retractions_undone(State const& after, auto const& retractions)
                         continue;
                 }
                 BOOST_CHECK(std::ranges::any_of(moves, [&](auto const& move) {
-                        return basic_successor<State::spec>::result(before, move) == after;
+                        return is_same_position(basic_successor<State::spec>::result(before, move), after);
                 }));
         }
 }
@@ -46,7 +55,7 @@ auto check_retractions(State const& state, int depth, std::size_t& num_checked)
                         BOOST_CHECK_EQUAL(retractions.size(), basic_predecessor<State::spec>::size(after));
                         BOOST_CHECK(not basic_predecessor<State::spec>::empty(after));
                         BOOST_CHECK(std::ranges::any_of(retractions, [&](auto const& retraction) {
-                                return basic_predecessor<State::spec>::result(after, retraction) == state;
+                                return is_same_position(basic_predecessor<State::spec>::result(after, retraction), state);
                         }));
                         check_retractions_undone(after, retractions);
                         ++num_checked;

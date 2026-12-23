@@ -149,6 +149,7 @@ target_sources(
         include/ludi/dctl/detail/state/color.hpp
         include/ludi/dctl/detail/state/ostream.hpp
         include/ludi/dctl/detail/state/piece.hpp
+        include/ludi/dctl/detail/state/most_recently_pushed_king.hpp
         include/ludi/dctl/detail/state/position.hpp
         include/ludi/dctl/detail/state/position/bwk.hpp
         include/ludi/dctl/detail/state/position/bwke.hpp

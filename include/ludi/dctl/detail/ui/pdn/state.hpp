@@ -11,6 +11,7 @@
 #include <ludi/dctl/detail/rules/basic_rules.hpp> // basic_rules
 #include <ludi/dctl/detail/state/basic_state.hpp>
 #include <ludi/dctl/detail/state/color.hpp>
+#include <ludi/dctl/detail/state/most_recently_pushed_king.hpp> // most_recently_pushed_king
 #include <ludi/dctl/detail/state/piece.hpp>
 #include <ludi/dctl/detail/ui/basic_token_set.hpp> // basic_token_set
 #include <ludi/dctl/detail/ui/color.hpp>           // read_color, write_color
@@ -24,7 +25,9 @@
 #include <cstddef>                                 // size_t
 #include <sstream>                                 // stringstream
 #include <string>                                  // string
+#include <type_traits>                             // conditional_t
 #include <utility>                                 // to_underlying
+#include <variant>                                 // monostate
 
 namespace ludi::dctl::pdn {
 
@@ -34,6 +37,7 @@ struct token_set :
         static constexpr auto king  = 'K';
         static constexpr auto colon = ':';
         static constexpr auto comma = ',';
+        static constexpr auto count = '^'; // the moves in a row a king has made, after its square
 };
 
 template<variant const& V, class Token = token_set>
@@ -48,6 +52,7 @@ struct read
                 using set_type      = set_t<basic_mask<Board>>;
                 auto by_color_piece = std::array<std::array<set_type, 2>, 2>{};
                 auto p_side         = color::black;
+                auto pushed_king    = std::conditional_t<Rules::is_restricted_king_move, most_recently_pushed_king<Rules, Board>, std::monostate>();
 
                 assert(by_color_piece[0][0].empty());
                 assert(by_color_piece[0][1].empty());
@@ -83,13 +88,26 @@ struct read
                                         if (std::isdigit(ch) != 0) {
                                                 sstr.putback(ch);
                                                 sstr >> sq; // read square
-                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(index_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq)));
+                                                auto const index = index_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq));
+                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(index);
+                                                if constexpr (Rules::is_restricted_king_move) {
+                                                        if (sstr.peek() == Token::count) {
+                                                                auto n = 0;
+                                                                sstr >> ch >> n;
+                                                                pushed_king.set(setup_color, index, n);
+                                                        }
+                                                }
                                         }
                                         setup_piece = piece::pawn;
                                         break;
                         }
                 }
-                return {{by_color_piece[0][0], by_color_piece[1][0], by_color_piece[0][1], by_color_piece[1][1]}, p_side};
+                auto const position = typename basic_state<V>::position_type({by_color_piece[0][0], by_color_piece[1][0], by_color_piece[0][1], by_color_piece[1][1]});
+                if constexpr (Rules::is_restricted_king_move) {
+                        return {position, p_side, pushed_king};
+                } else {
+                        return {position, p_side};
+                }
         }
 };
 
@@ -116,8 +134,11 @@ struct write
                                         sstr << Token::king; // king tag
                                 }
                                 sstr << ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::square>(sq)); // square number
-                                // if (p.is_counted(c) && p.index(c) == sq)
-                                //         sstr << "^" << p.count(c);
+                                if constexpr (rules_t<State>::is_restricted_king_move) {
+                                        if (auto const& k = s.pushed_king(); k.count(c) != 0 and k.index(c) == sq) {
+                                                sstr << Token::count << k.count(c);
+                                        }
+                                }
                                 if (++n != bs.size()) {       // still pieces remaining
                                         sstr << Token::comma; // comma separator
                                 }
