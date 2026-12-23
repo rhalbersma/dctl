@@ -23,9 +23,10 @@ inline constexpr auto king_jump_table = [] -> auto {
         using table_type = std::array<std::array<set_type, Rules::king_jump_directions.size()>, Board::embedding.size()>;
         table_type result{};
         for (index_t<mask_type> const sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                // A copy of the ray: MSVC 19.44 cannot cast an element of a nested array to its derived class (C2131).
                 // Spelled out: MSVC cannot name a constexpr local of this lambda in the one below (C2326).
                 ludi::geom::for_each<Rules::king_jump_directions>([&](auto dir) -> void {
-                        result[static_cast<std::size_t>(sq)][Rules::king_jump_directions.index_of(dir())] = ludi::geom::ray<dir()>(sq) - ludi::geom::edge<Board::embedding, dir()>();
+                        result[static_cast<std::size_t>(sq)][Rules::king_jump_directions.index_of(dir())] = set_type(ludi::geom::ray<dir()>(sq)) - ludi::geom::edge<Board::embedding, dir()>();
                 });
         }
         return result;
