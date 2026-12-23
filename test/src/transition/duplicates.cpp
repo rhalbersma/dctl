@@ -20,6 +20,8 @@ auto check_actions(char const* const fen, std::size_t with_duplicates, std::size
         auto const state      = pdn::read<variants::international>{}(fen);
         using keep_duplicates = basic_successor<variants::international, keep_duplicates_tag>;
         using drop_duplicates = basic_successor<variants::international, drop_duplicates_tag>;
+        static_assert(noexcept(keep_duplicates::actions(state)) and noexcept(keep_duplicates::size(state)));
+        static_assert(noexcept(drop_duplicates::actions(state)) and noexcept(drop_duplicates::size(state)));
         BOOST_CHECK_EQUAL(keep_duplicates::size(state), with_duplicates);
         BOOST_CHECK_EQUAL(keep_duplicates::actions(state).size(), with_duplicates);
         BOOST_CHECK_EQUAL(drop_duplicates::size(state), without_duplicates);

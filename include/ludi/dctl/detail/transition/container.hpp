@@ -10,9 +10,12 @@
 
 namespace ludi::dctl {
 
-// One action per square in place: a position with more spills to the heap, which a regular game rarely reaches.
+// The actions a move list holds in place.
+inline constexpr auto inplace_actions = 128;
+
+// The most actions known without duplicate captures is 126, which is not a proven maximum: more than 128 spill to the heap.
 template<class Action>
-using default_container = boost::container::small_vector<Action, Action::board_type::squares()>;
+using default_container = boost::container::small_vector<Action, inplace_actions>;
 
 } // namespace ludi::dctl
 
