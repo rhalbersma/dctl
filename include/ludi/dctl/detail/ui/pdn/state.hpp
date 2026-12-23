@@ -16,6 +16,8 @@
 #include <ludi/dctl/detail/ui/color.hpp>           // read_color, write_color
 #include <ludi/dctl/detail/util/type_traits.hpp>   // set_t
 #include <ludi/dctl/detail/variant.hpp>            // variant
+#include <ludi/geom/labels.hpp>                    // from_numeric, to_numeric
+#include <ludi/geom/square.hpp>                    // square
 #include <array>                                   // array
 #include <cassert>                                 // assert
 #include <cctype>                                  // isdigit
@@ -81,9 +83,7 @@ struct read
                                         if (std::isdigit(ch) != 0) {
                                                 sstr.putback(ch);
                                                 sstr >> sq; // read square
-                                                // assert(Board::is_valid(sq - 1));
-                                                auto const b = Board::embedding1(sq); // convert square to bit
-                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(b);
+                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(index_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq)));
                                         }
                                         setup_piece = piece::pawn;
                                         break;
@@ -111,11 +111,11 @@ struct write
                         }
                         auto const bs = s.pieces(c);
                         auto n        = static_cast<std::size_t>(0);
-                        for (auto const sq : bs) {
+                        for (index_t<basic_mask<board_type>> const sq : bs) {
                                 if (s.pieces(king_c).contains(sq)) {
                                         sstr << Token::king; // king tag
                                 }
-                                sstr << board_type::numeric1(sq); // square number
+                                sstr << ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::square>(sq)); // square number
                                 // if (p.is_counted(c) && p.index(c) == sq)
                                 //         sstr << "^" << p.count(c);
                                 if (++n != bs.size()) {       // still pieces remaining

@@ -6,14 +6,13 @@
 #ifndef LUDI_DCTL_DETAIL_TRANSITION_KING_MOVES_HPP
 #define LUDI_DCTL_DETAIL_TRANSITION_KING_MOVES_HPP
 
-#include <ludi/dctl/detail/board/mask.hpp>         // basic_mask
-#include <ludi/dctl/detail/transition/pattern.hpp> // move_dest
-#include <ludi/dctl/detail/transition/tables.hpp>  // scan
-#include <ludi/dctl/detail/transition/unroll.hpp>  // any_of, any_of_all
-#include <ludi/dctl/detail/util/type_traits.hpp>   // set_t
-#include <array>                                   // array
-#include <cassert>                                 // assert
-#include <cstddef>                                 // size_t
+#include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
+#include <ludi/geom/fold.hpp>                    // any_of, fold_or, for_each
+#include <ludi/dctl/detail/util/type_traits.hpp> // set_t
+#include <ludi/geom/bit_board.hpp>               // nearest, ray, step
+#include <array>                                 // array
+#include <cassert>                               // assert
+#include <cstddef>                               // size_t
 
 namespace ludi::dctl::detail {
 
@@ -25,32 +24,27 @@ class king_moves
 
         static constexpr auto king_move_directions = Rules::king_move_directions;
 
-        static constexpr auto attacks_table = [] -> std::array<set_type, Board::bits()> {
-                std::array<set_type, Board::bits()> result{};
-                for (auto from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
-                        result[from_sq] =
-                                any_of_all<king_move_directions>([&](auto dir) {
-                                        return scan<Board, Rules::is_long_ranged_king, false, true>(dir, from_sq);
-                                });
+        // The squares a short-ranged king steps to on an empty board.
+        static constexpr auto neighbour_table = []->std::array<set_type, Board::embedding.size()>
+        {
+                std::array<set_type, Board::embedding.size()> result{};
+                for (index_t<mask_type> const from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                        result[static_cast<std::size_t>(from_sq)] = ludi::geom::fold_or<king_move_directions>([&](auto dir) {
+                                return ludi::geom::step<dir()>(set_type{from_sq});
+                        });
                 }
                 return result;
-        }();
+        }
+        ();
 
-        // Classical Approach In One Run
-        // https://www.chessprogramming.org/Classical_Approach
-        [[nodiscard]] static constexpr auto attacks(std::size_t from_sq, set_type const& empty) noexcept
+        // The empty squares a king reaches: a long-ranged king's rays are cut at their first blocker.
+        [[nodiscard]] static constexpr auto attacks(index_t<mask_type> from_sq, set_type const& empty) noexcept
         {
-                assert(Board::is_onboard(from_sq));
+                assert(mask_type::squares.contains(from_sq));
                 if constexpr (Rules::is_long_ranged_king) {
-                        // Each ray cut beyond its blocker keeps the blocker, which the mask of empty squares removes.
-                        return (attacks_table[from_sq] ^
-                                any_of_all<king_move_directions>([&](auto dir) {
-                                        auto const blockers = mask_type::ray(dir, from_sq) - empty;
-                                        return blockers.empty() ? blockers : mask_type::ray(dir, mask_type::nearest(dir, blockers));
-                                })) &
-                               empty;
+                        return ludi::geom::ray<king_move_directions>(from_sq, empty) & empty;
                 } else {
-                        return attacks_table[from_sq] & empty;
+                        return neighbour_table[static_cast<std::size_t>(from_sq)] & empty;
                 }
         }
 
@@ -58,15 +52,15 @@ public:
         [[nodiscard]] static constexpr auto detect(set_type const& kings, set_type const& empty) noexcept
         {
                 // A king of any range has a move exactly where a neighbouring square is empty.
-                return any_of<king_move_directions>([&](auto dir) {
-                        return not move_dest<Board>(dir, kings, empty).empty();
+                return ludi::geom::any_of<king_move_directions>([&](auto dir) {
+                        return not(ludi::geom::step<dir()>(kings) & empty).empty();
                 });
         }
 
         [[nodiscard]] static constexpr auto count(set_type const& kings, set_type const& empty) noexcept
         {
                 auto sum = 0UZ;
-                for (auto const from_sq : kings) {
+                for (index_t<mask_type> const from_sq : kings) {
                         sum += attacks(from_sq, empty).size();
                 }
                 return sum;
@@ -74,8 +68,8 @@ public:
 
         static constexpr auto generate(set_type const& kings, set_type const& empty, auto& actions) noexcept // NOLINT(bugprone-exception-escape): a move list holds the most moves a position has
         {
-                for (auto const from_sq : kings) {
-                        for (auto const dest_sq : attacks(from_sq, empty)) {
+                for (index_t<mask_type> const from_sq : kings) {
+                        for (index_t<mask_type> const dest_sq : attacks(from_sq, empty)) {
                                 actions.emplace_back(from_sq, dest_sq);
                         }
                 }

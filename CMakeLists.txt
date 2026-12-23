@@ -178,13 +178,11 @@ target_sources(
         include/ludi/dctl/detail/transition/king_moves.hpp
         include/ludi/dctl/detail/transition/moves.hpp
         include/ludi/dctl/detail/transition/orientation.hpp
-        include/ludi/dctl/detail/transition/pattern.hpp
         include/ludi/dctl/detail/transition/pawn_jumps.hpp
         include/ludi/dctl/detail/transition/pawn_moves.hpp
         include/ludi/dctl/detail/transition/raii.hpp
         include/ludi/dctl/detail/transition/successor_generator.hpp
         include/ludi/dctl/detail/transition/tables.hpp
-        include/ludi/dctl/detail/transition/unroll.hpp
         include/ludi/dctl/detail/ui/basic_token_set.hpp
         include/ludi/dctl/detail/ui/color.hpp
         include/ludi/dctl/detail/ui/content.hpp
