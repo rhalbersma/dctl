@@ -16,7 +16,7 @@ foreach(t ${targets})
     add_executable(example.${target_id} ${t})
     target_link_libraries(
         example.${target_id} PRIVATE
-        ${PROJECT_NAME}::${PROJECT_NAME}
-        dctl_test_options
+        ludi::dctl
+        ludi_dctl_test_options
     )
 endforeach()

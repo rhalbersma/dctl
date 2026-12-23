@@ -39,7 +39,8 @@ jobs:
         build/_deps/xstd-ints-src/include
         build/_deps/xstd-misc-src/include
         build/_deps/xstd-bits-src/include
-        build/_deps/tabula-src/include
+        build/_deps/ludi-geom-src/include
+        build/_deps/ludi-tree-src/include
         vcpkg_installed/x64-linux/include
         build/vcpkg_installed/x64-linux/include
       # A pull request's test pass skips the static analyzer, most of the job's time; the weekly canary runs it in full.

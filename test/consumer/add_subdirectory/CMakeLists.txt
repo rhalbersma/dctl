@@ -10,7 +10,7 @@ project(consumer_add_subdirectory LANGUAGES CXX)
 # environment, so this consumer configures outside CI too.
 get_filename_component(dctl_root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 
-add_subdirectory("${dctl_root}" dctl-build)
+add_subdirectory("${dctl_root}" ludi-dctl-build)
 
 add_executable(main ../main.cpp)
-target_link_libraries(main PRIVATE dctl::dctl)
+target_link_libraries(main PRIVATE ludi::dctl)

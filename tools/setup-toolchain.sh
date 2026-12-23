@@ -9,15 +9,15 @@
 # Brings a fresh Ubuntu machine, such as a Claude Code cloud container, as close to the GitHub Actions runners as it
 # gets, through cpp-ci's tools/setup-toolchain.sh at the pinned commit: every rung of the toolchain table with
 # clang-tidy, libc++, GCC's 32-bit multilib, gcovr, actionlint and vcpkg, then this repository's hash-pinned
-# requirements and Boost's accumulators, algorithm, container, graph, integer, test from the release tarball into
-# /usr/local, which tools/ci-local.sh builds against. --stable installs the stable rung alone, without Boost, for a CI
-# job that builds there. It is idempotent.
+# requirements and Boost's accumulators, algorithm, container, integer, test from the release tarball into /usr/local,
+# which tools/ci-local.sh builds against. --stable installs the stable rung alone, without Boost, for a CI job that
+# builds there. It is idempotent.
 
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 case "${1:-}" in
-        "") boost=(--boost accumulators,algorithm,container,graph,integer,test) ;;
+        "") boost=(--boost accumulators,algorithm,container,integer,test) ;;
         --stable) boost=() ;;
         *) echo "usage: $0 [--stable]" >&2; exit 2 ;;
 esac

@@ -4,21 +4,21 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <board/sequence.hpp>
-#include <dctl/action.hpp>
-#include <dctl/board.hpp> // basic_board
-#include <dctl/rules.hpp>
-#include <dctl/state.hpp>
-#include <dctl/state/color.hpp>      // color
-#include <dctl/state/piece.hpp>      // piece
-#include <dctl/util/type_traits.hpp> // board_t, set_t, square_t
-#include <dctl/variant.hpp>          // variant, variants
-#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <ludi/dctl/action.hpp>
+#include <ludi/dctl/board.hpp> // basic_board
+#include <ludi/dctl/rules.hpp>
+#include <ludi/dctl/state.hpp>
+#include <ludi/dctl/state/color.hpp>      // color
+#include <ludi/dctl/state/piece.hpp>      // piece
+#include <ludi/dctl/util/type_traits.hpp> // board_t, set_t, square_t
+#include <ludi/dctl/variant.hpp>          // variant, variants
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE
 #include <iostream>
 #include <tuple> // tuple
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(SetupLayout)
 

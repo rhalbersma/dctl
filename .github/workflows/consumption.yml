@@ -27,7 +27,8 @@ jobs:
       vcpkg: true
       # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git cc82a9f5b691826b5a4028433319ec1ac5c3dd43
-        https://github.com/rhalbersma/xstd-misc.git c1e6218a82756b292c9e1f5ea3e0e1475585a57a
-        https://github.com/rhalbersma/xstd-bits.git 69e9aa6eafac331640b46b6008f0007cc36bb115
-        https://github.com/rhalbersma/tabula.git ecacd1d1e9323dc750db45a7ed00a8d8aa503bb9
+        https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
+        https://github.com/rhalbersma/xstd-misc.git 70502867ad04840b5943a08da62d716a69b7948d
+        https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
+        https://github.com/rhalbersma/ludi-geom.git 9d442cf3e09ac0a2902c4c9459c3ceec7173e759
+        https://github.com/rhalbersma/ludi-tree.git f45d68a626fdc0222e1171493c7d4112bc1d1b48

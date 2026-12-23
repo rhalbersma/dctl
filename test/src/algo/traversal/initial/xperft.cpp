@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl.hpp>
-#include <dctl/algo/traversal/root.hpp> // perft
+#include <ludi/dctl.hpp>
+#include <ludi/dctl/algo/traversal/root.hpp> // perft
 #include <cstddef>
 #include <vector>
 
-using namespace dctl::algo;
-using namespace dctl;
+using namespace ludi::dctl::algo;
+using namespace ludi::dctl;
 
 int main()
 {

@@ -54,7 +54,7 @@ The DCTL does not yet provide a fully functioning game engine that can be plugge
 
 ## Requirements
 
-These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and four sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits) and [tabula](https://github.com/rhalbersma/tabula), which supplies the board geometry. They require C++23 and CMake 3.28 or later.
+These header-only libraries depend on the C++ Standard Library, [Boost](http://boost.org), and five sibling libraries: [xstd-ints](https://github.com/rhalbersma/xstd-ints), [xstd-misc](https://github.com/rhalbersma/xstd-misc), [xstd-bits](https://github.com/rhalbersma/xstd-bits), [ludi-geom](https://github.com/rhalbersma/ludi-geom), which supplies the board geometry, and [ludi-tree](https://github.com/rhalbersma/ludi-tree), which supplies the game tree's algorithms. They require C++23 and CMake 3.28 or later.
 
 ### Continuously tested toolchains
 
@@ -92,7 +92,7 @@ Clone the `dctl` repository to a directory of your choice:
       cd ~/projects/
       git clone https://github.com/rhalbersma/dctl.git
 
-CMake takes xstd-ints, xstd-misc, xstd-bits and tabula from an installed package where it finds one, and otherwise fetches each at the commit `CMakeLists.txt` pins. To build against a local checkout instead, pass its path as `-DFETCHCONTENT_SOURCE_DIR_<NAME>=<path>`, as in `-DFETCHCONTENT_SOURCE_DIR_TABULA=~/projects/tabula`.
+CMake takes xstd-ints, xstd-misc, xstd-bits, ludi-geom and ludi-tree from an installed package where it finds one, and otherwise fetches each at the commit `CMakeLists.txt` pins. To build against a local checkout instead, pass its path as `-DFETCHCONTENT_SOURCE_DIR_<NAME>=<path>`, as in `-DFETCHCONTENT_SOURCE_DIR_LUDI-GEOM=~/projects/ludi-geom`.
 
 ### Test-suite
 

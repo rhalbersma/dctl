@@ -3,19 +3,19 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/game.hpp>            // basic_game, game, objectives, terminal, terminal_type, utility
-#include <dctl/state/color.hpp>     // color
-#include <dctl/transition.hpp>      // basic_successor
-#include <dctl/ui/pdn/state.hpp>    // read
-#include <dctl/variant.hpp>         // variants
-#include <tabula/game/game.hpp>     // game, game_action_t, game_player_t, game_state_t
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
-#include <concepts>                 // same_as
-#include <optional>                 // nullopt
+#include <ludi/dctl/game.hpp>          // basic_game, game, objectives, terminal, terminal_type, utility
+#include <ludi/dctl/state/color.hpp>   // color
+#include <ludi/dctl/transition.hpp>    // basic_successor
+#include <ludi/dctl/ui/pdn/state.hpp>  // read
+#include <ludi/dctl/variant.hpp>       // variants
+#include <ludi/tree/concepts/game.hpp> // game, game_action_t, game_player_t, game_state_t
+#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
+#include <concepts>                    // same_as
+#include <optional>                    // nullopt
 
 namespace {
 
-using namespace dctl;
+using namespace ludi::dctl;
 
 using international = game<variants::international>;
 using giveaway      = game<variants::international, objectives::giveaway>;
@@ -25,10 +25,10 @@ BOOST_AUTO_TEST_SUITE(Game)
 // International draughts and its giveaway share their states and moves, and differ only in what the end is worth.
 BOOST_AUTO_TEST_CASE(InternationalAndGiveawayAreGames)
 {
-        static_assert(tabula::game<international> and tabula::game<giveaway>);
-        static_assert(std::same_as<tabula::game_state_t<international>, tabula::game_state_t<giveaway>>);
-        static_assert(std::same_as<tabula::game_action_t<international>, tabula::game_action_t<giveaway>>);
-        static_assert(std::same_as<tabula::game_player_t<international>, color>);
+        static_assert(ludi::tree::game<international> and ludi::tree::game<giveaway>);
+        static_assert(std::same_as<ludi::tree::game_state_t<international>, ludi::tree::game_state_t<giveaway>>);
+        static_assert(std::same_as<ludi::tree::game_action_t<international>, ludi::tree::game_action_t<giveaway>>);
+        static_assert(std::same_as<ludi::tree::game_player_t<international>, color>);
         BOOST_CHECK(true);
 }
 

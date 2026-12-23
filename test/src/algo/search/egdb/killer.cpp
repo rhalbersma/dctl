@@ -4,12 +4,12 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/search/fixture.hpp>
-#include <dctl.hpp>
+#include <ludi/dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <vector>
 
-using namespace dctl::algo;
-using namespace dctl;
+using namespace ludi::dctl::algo;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(SearchEGDBKiller)
 

@@ -4,11 +4,11 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <algo/search/fixture.hpp>
-#include <dctl.hpp>
+#include <ludi/dctl.hpp>
 #include <boost/test/unit_test.hpp>
 
-using namespace dctl::algo;
-using namespace dctl;
+using namespace ludi::dctl::algo;
+using namespace ludi::dctl;
 
 using F = search::Fixture<basic_state<variants::international>, search::DefaultObjective>;
 

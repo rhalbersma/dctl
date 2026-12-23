@@ -6,17 +6,17 @@
 #ifndef ALGO_SEARCH_FIXTURE_HPP
 #define ALGO_SEARCH_FIXTURE_HPP
 
-#include <dctl/algo/search/objective.hpp>
-#include <dctl/algo/search/root.hpp>
-#include <dctl/state.hpp>
-#include <dctl/transition.hpp>
-#include <dctl/util/type_traits.hpp>
-#include <dctl/util/units.hpp>
+#include <ludi/dctl/algo/search/objective.hpp>
+#include <ludi/dctl/algo/search/root.hpp>
+#include <ludi/dctl/state.hpp>
+#include <ludi/dctl/transition.hpp>
+#include <ludi/dctl/util/type_traits.hpp>
+#include <ludi/dctl/util/units.hpp>
 #include <boost/test/unit_test.hpp>
 #include <string>  // string
 #include <utility> // pair
 
-namespace dctl::algo {
+namespace ludi::dctl::algo {
 namespace search {
 
 template<class State, class Objective>
@@ -53,6 +53,6 @@ public:
 using DefaultObjective = basic_objective<objective{}>;
 
 } // namespace search
-} // namespace dctl::algo
+} // namespace ludi::dctl::algo
 
 #endif // ALGO_SEARCH_FIXTURE_HPP

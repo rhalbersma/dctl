@@ -5,13 +5,13 @@
 
 #include <variants.hpp> // test_variants
 #include <algo/traversal/fixture.hpp>
-#include <dctl.hpp>
+#include <ludi/dctl.hpp>
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
-using namespace dctl::algo;
-using namespace dctl;
+using namespace ludi::dctl::algo;
+using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(TraversalInitialLarge)
 

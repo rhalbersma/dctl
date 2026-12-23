@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <dctl/algo/node.hpp>
-#include <dctl.hpp>
+#include <ludi/dctl/algo/node.hpp>
+#include <ludi/dctl.hpp>
 #include <chrono>               // duration_cast, milliseconds, steady_clock
 #include <iomanip>              // setw
 #include <iostream>             // cout
@@ -15,8 +15,8 @@
 #include <utility>              // pair
 #include <vector>               // vector
 
-using namespace dctl;
-using namespace dctl::algo;
+using namespace ludi::dctl;
+using namespace ludi::dctl::algo;
 
 using rules_type = checkers;
 using board_type = basic_board<checkers>;
@@ -39,7 +39,7 @@ inline auto perft(state_type const& s, std::size_t d)
                 return static_cast<count_type>(transition::size(s));
         }
 
-        auto const moves = successor.generate(s);
+        auto const moves = successor.actions(s);
         return std::accumulate(moves.begin(), moves.end(), count_type{0}, [&](auto const n, auto const& m) {
                 return n + perft(result(s, m), d - 1);
         });
@@ -55,7 +55,7 @@ inline auto perft(state_type const& s, std::size_t d, trans& tt)
         if (d == 1) {
                 nodes = static_cast<count_type>(transition::size(s));
         } else {
-                auto const moves = successor.generate(s);
+                auto const moves = successor.actions(s);
                 nodes = std::accumulate(moves.begin(), moves.end(), count_type{0}, [&](auto const n, auto const& m) {
                         return n + perft(result(s, m), d - 1, tt);
                 });
@@ -79,7 +79,7 @@ int main()
                         N.push_back(0);
                         U.push_back({});
                         for (auto const& [s, n] : U.front()) {
-                                auto const moves = successor.generate(s);
+                                auto const moves = successor.actions(s);
                                 for (auto const& m : moves) {
                                         N[d] += n;
                                         U.back()[result(s, m)] += n;

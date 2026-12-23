@@ -3,18 +3,18 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-add_library(dctl_test_options INTERFACE)
-option(DCTL_WARNINGS_AS_ERRORS "Treat warnings as errors in dctl tests" ${PROJECT_IS_TOP_LEVEL})
+add_library(ludi_dctl_test_options INTERFACE)
+option(LUDI_DCTL_WARNINGS_AS_ERRORS "Treat warnings as errors in ludi-dctl tests" ${PROJECT_IS_TOP_LEVEL})
 # A perft suite runs for minutes in Release and for hours in Debug, so only a build that asks for them has them.
-option(DCTL_BUILD_SLOW_TESTS "Build the perft suites under test/src/algo/traversal" OFF)
+option(LUDI_DCTL_BUILD_SLOW_TESTS "Build the perft suites under test/src/algo/traversal" OFF)
 # A search suite builds endgame databases, which CI leaves out, so it is built only on request.
-option(DCTL_BUILD_SEARCH_TESTS "Build the search suites under test/src/algo/search" OFF)
+option(LUDI_DCTL_BUILD_SEARCH_TESTS "Build the search suites under test/src/algo/search" OFF)
 
 # clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style driver flags, not GNU-style ones.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-    set(dctl_is_clang_cl ON)
+    set(ludi_dctl_is_clang_cl ON)
 else()
-    set(dctl_is_clang_cl OFF)
+    set(ludi_dctl_is_clang_cl OFF)
 endif()
 
 set(cxx_compile_definitions
@@ -72,29 +72,29 @@ set(cxx_compile_options_warnings
         -Wsign-promo
         -Wno-maybe-uninitialized            # triggered by Boost.Graph
     >
-    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${dctl_is_clang_cl}>>>:
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${ludi_dctl_is_clang_cl}>>>:
         -pedantic-errors
     >
 )
 
 target_compile_definitions(
-    dctl_test_options INTERFACE
+    ludi_dctl_test_options INTERFACE
     ${cxx_compile_definitions}
 )
 target_compile_options(
-    dctl_test_options INTERFACE
+    ludi_dctl_test_options INTERFACE
     ${cxx_compile_options_warnings}
-    $<$<AND:$<BOOL:${DCTL_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
-    $<$<AND:$<BOOL:${DCTL_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
+    $<$<AND:$<BOOL:${LUDI_DCTL_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
+    $<$<AND:$<BOOL:${LUDI_DCTL_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
     # Pre-empts MinGW's 32-byte aligned stores to a 16-byte aligned stack, which bite the moment AVX is enabled.
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:-Wa$<COMMA>-muse-unaligned-vector-move>
     $<$<AND:$<CXX_COMPILER_ID:GNU>,$<PLATFORM_ID:Windows>>:-Wa$<COMMA>-mbig-obj>
 )
 
 # The perft and search suites measure the move generator, so they build for the machine they run on.
-add_library(dctl_slow_test_options INTERFACE)
+add_library(ludi_dctl_slow_test_options INTERFACE)
 target_compile_options(
-    dctl_slow_test_options INTERFACE
+    ludi_dctl_slow_test_options INTERFACE
     # Not on Windows, whose x64 ABI aligns the stack to 16 bytes, which GCC's 32-byte AVX spills assume it exceeds.
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<PLATFORM_ID:Windows>>>:-march=native>
     # A perft unit inlines past GCC's default budget: at the default, GCC 15 runs board_large 1.9 times slower.
@@ -109,7 +109,8 @@ file(
     GLOB_RECURSE public_headers
     CONFIGURE_DEPENDS
     RELATIVE ${public_header_dir}
-    ${public_header_dir}/dctl/*.hpp
+    ${public_header_dir}/ludi/dctl/*.hpp
+    ${public_header_dir}/ludi/dctl.hpp
 )
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency)
 
@@ -126,8 +127,8 @@ foreach(h ${public_headers})
     add_executable(header.${header_test_id} ${header_test_source})
     target_link_libraries(
         header.${header_test_id} PRIVATE
-        ${PROJECT_NAME}::${PROJECT_NAME}
-        dctl_test_options
+        ludi::dctl
+        ludi_dctl_test_options
     )
     add_test(NAME header.${header_test_id} COMMAND header.${header_test_id})
 endforeach()
@@ -160,10 +161,10 @@ foreach(t ${targets})
     if(target_id MATCHES "^algo[.]")
         set(is_slow ON)
     endif()
-    if(target_id MATCHES "^algo[.]traversal[.]" AND NOT DCTL_BUILD_SLOW_TESTS)
+    if(target_id MATCHES "^algo[.]traversal[.]" AND NOT LUDI_DCTL_BUILD_SLOW_TESTS)
         continue()
     endif()
-    if(target_id MATCHES "^algo[.]search[.]" AND NOT DCTL_BUILD_SEARCH_TESTS)
+    if(target_id MATCHES "^algo[.]search[.]" AND NOT LUDI_DCTL_BUILD_SEARCH_TESTS)
         continue()
     endif()
 
@@ -184,10 +185,10 @@ foreach(t ${targets})
 
     target_link_libraries(
         ${target_id} PRIVATE
-        ${PROJECT_NAME}::${PROJECT_NAME}
+        ludi::dctl
         $<$<BOOL:${uses_unit_test}>:Boost::unit_test_framework>
-        dctl_test_options
-        $<$<BOOL:${is_slow}>:dctl_slow_test_options>
+        ludi_dctl_test_options
+        $<$<BOOL:${is_slow}>:ludi_dctl_slow_test_options>
     )
 
     add_test(NAME ${target_id} COMMAND ${target_id})
