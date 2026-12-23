@@ -26,10 +26,11 @@ enum class notation : std::uint8_t
 // it for rules that no variant states.
 template<rules R>
 inline constexpr auto precedence_key = [] -> auto {
-        constexpr auto q = R.is_quantity_precedence;
-        constexpr auto c = R.is_contents_precedence;
-        constexpr auto m = R.is_modality_precedence;
-        constexpr auto o = R.is_ordering_precedence;
+        // MSVC warns that these are unused, for only the conditions below name them.
+        constexpr auto q [[maybe_unused]] = R.is_quantity_precedence;
+        constexpr auto c [[maybe_unused]] = R.is_contents_precedence;
+        constexpr auto m [[maybe_unused]] = R.is_modality_precedence;
+        constexpr auto o [[maybe_unused]] = R.is_ordering_precedence;
         if constexpr (not q and not c and not m and not o) {
                 return [](auto const&) { return std::make_tuple(); };
         } else if constexpr (q and not c and not m and not o) {
