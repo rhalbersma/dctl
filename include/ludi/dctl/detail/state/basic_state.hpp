@@ -145,6 +145,12 @@ public:
                 }
         }
 
+        [[nodiscard]] constexpr auto position() const noexcept
+                -> position_type const&
+        {
+                return m_position;
+        }
+
         // The kings a side may move without capturing.
         [[nodiscard]] constexpr auto movable_kings(auto c) const noexcept
         {

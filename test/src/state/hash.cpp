@@ -3,13 +3,17 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <ludi/dctl/board.hpp>             // basic_board, boards
 #include <ludi/dctl/state/basic_state.hpp> // basic_state, nullmove
-#include <ludi/dctl/state/hash.hpp>        // hash
+#include <ludi/dctl/state/hash.hpp>        // IWYU pragma: keep; hash
+#include <ludi/dctl/state/position.hpp>    // position
 #include <ludi/dctl/transition.hpp>        // basic_successor
 #include <ludi/dctl/ui/pdn/state.hpp>      // read
+#include <ludi/dctl/util/type_traits.hpp>  // index_t, mask_t, set_t
 #include <ludi/dctl/variant.hpp>           // variants
 #include <boost/hash2/fnv1a.hpp>           // fnv1a_64
 #include <boost/hash2/hash_append.hpp>     // hash_append
+#include <boost/hash2/xxhash.hpp>          // xxhash_64
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                       // sort, unique
 #include <cstddef>                         // size_t
@@ -88,8 +92,32 @@ BOOST_AUTO_TEST_CASE(CountedKingMovesCount)
 
 BOOST_AUTO_TEST_CASE(DistinctStatesHaveDistinctHashes)
 {
-        check_distinct(basic_state<variants::international>::initial(), 5);
+        constexpr auto plies = 5;
+        check_distinct(basic_state<variants::international>::initial(), plies);
         check_distinct(pdn::read<variants::frisian>{}("W:B7,K43:W28,K46"), 3);
+}
+
+template<class Position>
+auto digest_of_two_pawns()
+        -> std::size_t
+{
+        using mask_type  = mask_t<Position>;
+        using set_type   = set_t<mask_type>;
+        using index_type = index_t<mask_type>;
+        using board_type = Position::board_type;
+        auto h           = boost::hash2::xxhash_64();
+        boost::hash2::hash_append(h, {}, Position(set_type{index_type(board_type::from_numeric(1))}, set_type{index_type(board_type::from_numeric(50))})); // NOLINT(readability-magic-numbers): the last square
+        return h.result();
+}
+
+BOOST_AUTO_TEST_CASE(EveryLayoutOfAPositionHashesAlike)
+{
+        using board_type = basic_board<boards::international>;
+        auto const hash  = digest_of_two_pawns<bwk::position<board_type>>();
+        BOOST_CHECK_EQUAL(digest_of_two_pawns<bwke::position<board_type>>(), hash);
+        BOOST_CHECK_EQUAL(digest_of_two_pawns<c2p2e::position<board_type>>(), hash);
+        BOOST_CHECK_EQUAL(digest_of_two_pawns<cp22e::position<board_type>>(), hash);
+        BOOST_CHECK_EQUAL(digest_of_two_pawns<wpo::position<board_type>>(), hash);
 }
 
 BOOST_AUTO_TEST_CASE(AnyHashAlgorithmAppendsAState)
@@ -104,6 +132,13 @@ BOOST_AUTO_TEST_CASE(AnyHashAlgorithmAppendsAState)
         t.make(nullmove);
         BOOST_CHECK_EQUAL(digest(s), digest(basic_state<variants::international>::initial()));
         BOOST_CHECK(digest(s) != digest(t));
+}
+
+BOOST_AUTO_TEST_CASE(AStateHashesAtCompileTime)
+{
+        using state_type    = basic_state<variants::frisian>;
+        constexpr auto hash = std::hash<state_type>{}(state_type::initial());
+        BOOST_CHECK_EQUAL(std::hash<state_type>{}(state_type::initial()), hash);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

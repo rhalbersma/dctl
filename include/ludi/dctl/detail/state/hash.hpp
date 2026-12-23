@@ -13,7 +13,6 @@
 #include <ludi/dctl/detail/util/type_traits.hpp>                // rules_t
 #include <ludi/dctl/detail/variant.hpp>                         // variant
 #include <xstd/bits/bit_functional/bit_hash.hpp>                // bit_hash_append
-#include <boost/hash2/get_integral_result.hpp>                  // get_integral_result
 #include <boost/hash2/hash_append.hpp>                          // hash_append, hash_append_tag
 #include <boost/hash2/xxhash.hpp>                               // xxhash_64
 #include <array>                                                // array
@@ -22,8 +21,44 @@
 #include <functional>                                           // hash
 
 namespace ludi::dctl {
+namespace detail::position_hash {
 
-// Hash2's hooks, found by ADL, append what makes two values equal, whichever way a position lays it out.
+// One hook for every layout, so that a position hashes alike whichever way it is laid out. The sets of pieces are appended
+// as their bits, where Hash2 would append a set one square at a time.
+template<class Provider, class Hash, class Flavor, class Position>
+constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provider const& /* pr */, Hash& h, Flavor const& f, Position const* v) noexcept
+        -> void
+{
+        xstd::bit_hash_append(h, f, v->pieces(black_c));
+        xstd::bit_hash_append(h, f, v->pieces(white_c));
+        xstd::bit_hash_append(h, f, v->pieces(king_c));
+}
+
+} // namespace detail::position_hash
+
+// ADL looks for a position's hook in the namespace of its layout.
+
+namespace bwk {
+using detail::position_hash::tag_invoke;
+} // namespace bwk
+
+namespace bwke {
+using detail::position_hash::tag_invoke;
+} // namespace bwke
+
+namespace c2p2e {
+using detail::position_hash::tag_invoke;
+} // namespace c2p2e
+
+namespace cp22e {
+using detail::position_hash::tag_invoke;
+} // namespace cp22e
+
+namespace wpo {
+using detail::position_hash::tag_invoke;
+} // namespace wpo
+
+// The other hooks append what makes two values equal.
 
 // The squares and the counts in one block, which costs a hash algorithm a single update.
 template<class Provider, class Hash, class Flavor, class Rules, class Board>
@@ -34,14 +69,11 @@ constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provid
         pr.hash_append(h, f, std::array{narrow(v->index(color::black)), narrow(v->index(color::white)), narrow(v->count(color::black)), narrow(v->count(color::white))});
 }
 
-// The sets of pieces are appended as their bits, where Hash2 would append a set one square at a time.
 template<class Provider, class Hash, class Flavor, variant const& V>
 constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provider const& pr, Hash& h, Flavor const& f, basic_state<V> const* v) noexcept // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         -> void
 {
-        xstd::bit_hash_append(h, f, v->pieces(black_c));
-        xstd::bit_hash_append(h, f, v->pieces(white_c));
-        xstd::bit_hash_append(h, f, v->pieces(king_c));
+        pr.hash_append(h, f, v->position());
         if constexpr (rules_t<basic_state<V>>::is_restricted_king_move) { // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
                 pr.hash_append(h, f, v->pushed_king());
         }
@@ -50,7 +82,7 @@ constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provid
 
 } // namespace ludi::dctl
 
-// [namespace.std]/2 admits specializing for a program-defined type.
+// NOLINTBEGIN(bugprone-std-namespace-modification): [namespace.std]/2 admits specializing for a program-defined type.
 template<ludi::dctl::variant const& V>
 struct std::hash<ludi::dctl::basic_state<V>> // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 {
@@ -59,8 +91,10 @@ struct std::hash<ludi::dctl::basic_state<V>> // NOLINT(readability-redundant-par
         {
                 auto h = boost::hash2::xxhash_64();
                 boost::hash2::hash_append(h, {}, s);
-                return boost::hash2::get_integral_result<std::size_t>(h);
+                return static_cast<std::size_t>(h.result()); // get_integral_result is not constexpr
         }
 };
+
+// NOLINTEND(bugprone-std-namespace-modification)
 
 #endif // LUDI_DCTL_DETAIL_STATE_HASH_HPP
