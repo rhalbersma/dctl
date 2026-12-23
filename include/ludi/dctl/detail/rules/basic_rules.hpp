@@ -59,6 +59,25 @@ template<precedence_criterion C>
         }
 }
 
+// The key by which a capture takes precedence over another: its criteria's values, the greater winning.
+template<precedence_criterion... Cs>
+struct precedence_key
+{
+        [[nodiscard]] constexpr auto operator()(auto const& a [[maybe_unused]]) const
+        {
+                return std::make_tuple(precedence_value<Cs>(a)...);
+        }
+};
+
+// The key of the criteria that rules state, in their order. A function rather than a lambda in basic_rules, on which
+// MSVC 2022 fails with an internal compiler error.
+template<rules R, std::size_t... I>
+[[nodiscard]] constexpr auto make_precedence_key(std::index_sequence<I...> /* unused */) noexcept
+        -> precedence_key<R.precedence[I]...>
+{
+        return {};
+}
+
 // The rules a variant states, with the properties the move generator derives from them.
 template<rules R>
 struct basic_rules
@@ -115,12 +134,7 @@ struct basic_rules
 
         static constexpr auto is_trivial_precedence = R.precedence.empty();
 
-        // The key by which a capture takes precedence over another: its criteria's values, the greater winning.
-        static constexpr auto precedence = [](auto const& a [[maybe_unused]]) {
-                return [&]<std::size_t... I>(std::index_sequence<I...>) {
-                        return std::make_tuple(precedence_value<R.precedence[I]>(a)...);
-                }(std::make_index_sequence<R.precedence.size()>{});
-        };
+        static constexpr auto precedence = make_precedence_key<R>(std::make_index_sequence<R.precedence.size()>{});
 
         static constexpr auto pawn_move_directions = direction_set{direction::NE, direction::NW};
 
