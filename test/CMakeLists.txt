@@ -168,6 +168,14 @@ foreach(t ${targets})
         continue()
     endif()
 
+    # A program with its own main must not link the framework, whose main object wasm-ld pulls in regardless.
+    file(READ ${current_source_dir}/${t} test_source)
+    string(FIND "${test_source}" "<boost/test/unit_test.hpp>" unit_test_include)
+    set(uses_unit_test OFF)
+    if(unit_test_include GREATER_EQUAL 0)
+        set(uses_unit_test ON)
+    endif()
+
     add_executable(${target_id} src/${t})
 
     target_include_directories(
@@ -178,7 +186,7 @@ foreach(t ${targets})
     target_link_libraries(
         ${target_id} PRIVATE
         ludi::dctl
-        Boost::unit_test_framework
+        $<$<BOOL:${uses_unit_test}>:Boost::unit_test_framework>
         ludi_dctl_test_options
         $<$<BOOL:${is_slow}>:ludi_dctl_slow_test_options>
     )

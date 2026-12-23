@@ -29,13 +29,10 @@ jobs:
   compile_budget:
     uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
-      glob: ludi/dctl/**/*.hpp
-      # The headers users include; a detail header is costed through the public ones that include it.
-      exclude: "*/detail/*"
       # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
       dependency_repos: |
         https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
         https://github.com/rhalbersma/xstd-misc.git 70502867ad04840b5943a08da62d716a69b7948d
         https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
-        https://github.com/rhalbersma/ludi-geom.git 161508dcbcd68ff49f6d7237855a6ffa16ccfdef
-        https://github.com/rhalbersma/ludi-tree.git 30f67bd7985e39bd82bb9f4d70eb61d267287929
+        https://github.com/rhalbersma/ludi-geom.git 9d442cf3e09ac0a2902c4c9459c3ceec7173e759
+        https://github.com/rhalbersma/ludi-tree.git f45d68a626fdc0222e1171493c7d4112bc1d1b48

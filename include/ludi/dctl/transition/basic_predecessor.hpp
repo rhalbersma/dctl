@@ -6,13 +6,13 @@
 #ifndef LUDI_DCTL_TRANSITION_BASIC_PREDECESSOR_HPP
 #define LUDI_DCTL_TRANSITION_BASIC_PREDECESSOR_HPP
 
-#include <ludi/dctl/action/basic_action.hpp>                     // basic_action
-#include <ludi/dctl/state/basic_state.hpp>                       // basic_state
-#include <ludi/dctl/transition/container.hpp>                    // default_container
+#include <ludi/dctl/detail/action/basic_action.hpp>              // basic_action
+#include <ludi/dctl/detail/state/basic_state.hpp>                // basic_state
+#include <ludi/dctl/detail/transition/container.hpp>             // default_container
 #include <ludi/dctl/transition/detail/predecessor_generator.hpp> // predecessor_generator
-#include <ludi/dctl/util/type_traits.hpp>                        // board_t, rules_t
-#include <ludi/dctl/variant.hpp>                                 // variant
-#include <cstddef>                                          // size_t
+#include <ludi/dctl/detail/util/type_traits.hpp>                 // board_t, rules_t
+#include <ludi/dctl/detail/variant.hpp>                          // variant
+#include <cstddef>                                               // size_t
 
 namespace ludi::dctl {
 

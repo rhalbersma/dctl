@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <variants.hpp>             // test_variants
-#include <ludi/dctl/rules.hpp>           // keep_duplicates_tag
-#include <ludi/dctl/state.hpp>           // basic_state
-#include <ludi/dctl/transition.hpp>      // basic_predecessor, basic_successor
-#include <ludi/dctl/ui/pdn/state.hpp>    // read
-#include <ludi/dctl/variant.hpp>         // variants
-#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_AUTO_TEST_SUITE_END
-#include <algorithm>                // any_of
-#include <cstddef>                  // size_t
+#include <variants.hpp>               // test_variants
+#include <ludi/dctl/rules.hpp>        // keep_duplicates_tag
+#include <ludi/dctl/state.hpp>        // basic_state
+#include <ludi/dctl/transition.hpp>   // basic_predecessor, basic_successor
+#include <ludi/dctl/ui/pdn/state.hpp> // read
+#include <ludi/dctl/variant.hpp>      // variants
+#include <boost/test/unit_test.hpp>   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_CHECK, BOOST_AUTO_TEST_SUITE_END
+#include <algorithm>                  // any_of
+#include <cstddef>                    // size_t
 
 namespace {
 

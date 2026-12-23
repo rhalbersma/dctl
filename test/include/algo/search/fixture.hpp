@@ -12,9 +12,9 @@
 #include <ludi/dctl/transition.hpp>
 #include <ludi/dctl/util/type_traits.hpp>
 #include <ludi/dctl/util/units.hpp>
-#include <boost/test/unit_test.hpp> // BOOST_CHECK_EQUAL
-#include <string>                   // string
-#include <utility>                  // pair
+#include <boost/test/unit_test.hpp>
+#include <string>  // string
+#include <utility> // pair
 
 namespace ludi::dctl::algo {
 namespace search {

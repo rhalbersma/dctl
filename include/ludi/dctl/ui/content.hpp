@@ -1,4 +1,4 @@
-//          Copyright Rein Halbersma 2010-2023.
+//          Copyright Rein Halbersma 2010-2026.
 // Distributed under the Boost Software License, Version 1.0.
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
@@ -6,31 +6,6 @@
 #ifndef LUDI_DCTL_UI_CONTENT_HPP
 #define LUDI_DCTL_UI_CONTENT_HPP
 
-#include <ludi/dctl/state/color.hpp> // black_c, white_c
-#include <ludi/dctl/state/piece.hpp> // king_c
-#include <cstddef>              // size_t
-#include <utility>              // to_underlying
-
-namespace ludi::dctl {
-
-template<class Token, class Position>
-constexpr auto content(Position const& p, std::size_t const n) noexcept
-{
-        if (p.pieces(black_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
-                        return Token::kings[std::to_underlying(black_c())];
-                }
-                return Token::pawns[std::to_underlying(black_c())];
-        }
-        if (p.pieces(white_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
-                        return Token::kings[std::to_underlying(white_c())];
-                }
-                return Token::pawns[std::to_underlying(white_c())];
-        }
-        return Token::empty;
-}
-
-} // namespace ludi::dctl
+#include <ludi/dctl/detail/ui/content.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_UI_CONTENT_HPP

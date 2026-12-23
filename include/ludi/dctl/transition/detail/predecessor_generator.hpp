@@ -6,12 +6,12 @@
 #ifndef LUDI_DCTL_TRANSITION_DETAIL_PREDECESSOR_GENERATOR_HPP
 #define LUDI_DCTL_TRANSITION_DETAIL_PREDECESSOR_GENERATOR_HPP
 
-#include <ludi/dctl/action/basic_action.hpp>     // basic_action
-#include <ludi/dctl/state/color.hpp>             // black_, color, white_
-#include <ludi/dctl/transition/container.hpp>    // default_container
-#include <ludi/dctl/transition/detail/moves.hpp> // moves
-#include <ludi/dctl/util/type_traits.hpp>        // board_t, rules_t
-#include <type_traits>                      // true_type
+#include <ludi/dctl/detail/action/basic_action.hpp>  // basic_action
+#include <ludi/dctl/detail/state/color.hpp>          // black_, color, white_
+#include <ludi/dctl/detail/transition/container.hpp> // default_container
+#include <ludi/dctl/detail/transition/moves.hpp>     // moves
+#include <ludi/dctl/detail/util/type_traits.hpp>     // board_t, rules_t
+#include <type_traits>                               // true_type
 
 namespace ludi::dctl::detail {
 

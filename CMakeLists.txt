@@ -61,7 +61,7 @@ if(NOT ludi-geom_FOUND)
     FetchContent_Declare(
         ludi-geom
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-geom.git
-        GIT_TAG 161508dcbcd68ff49f6d7237855a6ffa16ccfdef # the repin to cpp-ci v0.25.0 and xstd-bits v0.3.1, queued
+        GIT_TAG 9d442cf3e09ac0a2902c4c9459c3ceec7173e759 # for v0.6.0
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-geom)
@@ -72,13 +72,13 @@ if(NOT ludi-tree_FOUND)
     FetchContent_Declare(
         ludi-tree
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-tree.git
-        GIT_TAG 30f67bd7985e39bd82bb9f4d70eb61d267287929 # v0.1.1
+        GIT_TAG f45d68a626fdc0222e1171493c7d4112bc1d1b48 # the namespace ludi::tree, after v0.1.1
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-tree)
 endif()
 
-find_package(Boost 1.83 CONFIG REQUIRED)
+find_package(Boost 1.92 CONFIG REQUIRED)
 
 add_library(
     ${PROJECT_NAME} INTERFACE
@@ -114,6 +114,13 @@ target_sources(
         include/ludi/dctl/action/basic_action.hpp
         include/ludi/dctl/action/ostream.hpp
         include/ludi/dctl/algo.hpp
+        include/ludi/dctl/algo/detail/node.hpp
+        include/ludi/dctl/algo/detail/search/bound.hpp
+        include/ludi/dctl/algo/detail/search/objective.hpp
+        include/ludi/dctl/algo/detail/search/ply.hpp
+        include/ludi/dctl/algo/detail/search/score.hpp
+        include/ludi/dctl/algo/detail/search/transposition.hpp
+        include/ludi/dctl/algo/detail/search/variation.hpp
         include/ludi/dctl/algo/node.hpp
         include/ludi/dctl/algo/search/bound.hpp
         include/ludi/dctl/algo/search/objective.hpp
@@ -129,6 +136,68 @@ target_sources(
         include/ludi/dctl/board/board.hpp
         include/ludi/dctl/board/direction.hpp
         include/ludi/dctl/board/mask.hpp
+        include/ludi/dctl/detail/action/basic_action.hpp
+        include/ludi/dctl/detail/action/ostream.hpp
+        include/ludi/dctl/detail/board/basic_board.hpp
+        include/ludi/dctl/detail/board/board.hpp
+        include/ludi/dctl/detail/board/direction.hpp
+        include/ludi/dctl/detail/board/mask.hpp
+        include/ludi/dctl/detail/eval/delta.hpp
+        include/ludi/dctl/detail/eval/feature.hpp
+        include/ludi/dctl/detail/eval/score.hpp
+        include/ludi/dctl/detail/eval/weight.hpp
+        include/ludi/dctl/detail/rules/basic_rules.hpp
+        include/ludi/dctl/detail/rules/checkers.hpp
+        include/ludi/dctl/detail/rules/czech.hpp
+        include/ludi/dctl/detail/rules/frisian.hpp
+        include/ludi/dctl/detail/rules/international.hpp
+        include/ludi/dctl/detail/rules/italian.hpp
+        include/ludi/dctl/detail/rules/killer.hpp
+        include/ludi/dctl/detail/rules/pool.hpp
+        include/ludi/dctl/detail/rules/rules.hpp
+        include/ludi/dctl/detail/rules/russian.hpp
+        include/ludi/dctl/detail/rules/spanish.hpp
+        include/ludi/dctl/detail/rules/thai.hpp
+        include/ludi/dctl/detail/rules/type_traits.hpp
+        include/ludi/dctl/detail/state/basic_state.hpp
+        include/ludi/dctl/detail/state/color.hpp
+        include/ludi/dctl/detail/state/ostream.hpp
+        include/ludi/dctl/detail/state/piece.hpp
+        include/ludi/dctl/detail/state/position.hpp
+        include/ludi/dctl/detail/state/position/bwk.hpp
+        include/ludi/dctl/detail/state/position/bwke.hpp
+        include/ludi/dctl/detail/state/position/c2p2e.hpp
+        include/ludi/dctl/detail/state/position/cp22e.hpp
+        include/ludi/dctl/detail/state/position/legal.hpp
+        include/ludi/dctl/detail/state/position/wpo.hpp
+        include/ludi/dctl/detail/transition/basic_successor.hpp
+        include/ludi/dctl/detail/transition/builder.hpp
+        include/ludi/dctl/detail/transition/container.hpp
+        include/ludi/dctl/detail/transition/jumps.hpp
+        include/ludi/dctl/detail/transition/king_jumps.hpp
+        include/ludi/dctl/detail/transition/king_moves.hpp
+        include/ludi/dctl/detail/transition/moves.hpp
+        include/ludi/dctl/detail/transition/orientation.hpp
+        include/ludi/dctl/detail/transition/pattern.hpp
+        include/ludi/dctl/detail/transition/pawn_jumps.hpp
+        include/ludi/dctl/detail/transition/pawn_moves.hpp
+        include/ludi/dctl/detail/transition/raii.hpp
+        include/ludi/dctl/detail/transition/successor_generator.hpp
+        include/ludi/dctl/detail/transition/tables.hpp
+        include/ludi/dctl/detail/transition/unroll.hpp
+        include/ludi/dctl/detail/ui/basic_token_set.hpp
+        include/ludi/dctl/detail/ui/color.hpp
+        include/ludi/dctl/detail/ui/content.hpp
+        include/ludi/dctl/detail/ui/diagram.hpp
+        include/ludi/dctl/detail/ui/pdn/state.hpp
+        include/ludi/dctl/detail/util/hash/extract.hpp
+        include/ludi/dctl/detail/util/hash/map.hpp
+        include/ludi/dctl/detail/util/hash/replace.hpp
+        include/ludi/dctl/detail/util/statistics.hpp
+        include/ludi/dctl/detail/util/stopwatch.hpp
+        include/ludi/dctl/detail/util/type_traits.hpp
+        include/ludi/dctl/detail/util/units.hpp
+        include/ludi/dctl/detail/variant.hpp
         include/ludi/dctl/eval.hpp
         include/ludi/dctl/eval/delta.hpp
         include/ludi/dctl/eval/feature.hpp
@@ -136,6 +205,9 @@ target_sources(
         include/ludi/dctl/eval/weight.hpp
         include/ludi/dctl/game.hpp
         include/ludi/dctl/game/basic_game.hpp
+        include/ludi/dctl/game/detail/objective.hpp
+        include/ludi/dctl/game/detail/terminal.hpp
+        include/ludi/dctl/game/detail/utility.hpp
         include/ludi/dctl/game/objective.hpp
         include/ludi/dctl/game/terminal.hpp
         include/ludi/dctl/game/utility.hpp
@@ -166,26 +238,16 @@ target_sources(
         include/ludi/dctl/state/position/legal.hpp
         include/ludi/dctl/state/position/wpo.hpp
         include/ludi/dctl/transition.hpp
-        include/ludi/dctl/transition/container.hpp
-        include/ludi/dctl/transition/detail/builder.hpp
-        include/ludi/dctl/transition/detail/jumps.hpp
-        include/ludi/dctl/transition/detail/king_jumps.hpp
-        include/ludi/dctl/transition/detail/king_moves.hpp
-        include/ludi/dctl/transition/detail/moves.hpp
-        include/ludi/dctl/transition/detail/orientation.hpp
-        include/ludi/dctl/transition/detail/pattern.hpp
-        include/ludi/dctl/transition/detail/pawn_jumps.hpp
-        include/ludi/dctl/transition/detail/pawn_moves.hpp
-        include/ludi/dctl/transition/detail/predecessor_generator.hpp
-        include/ludi/dctl/transition/detail/raii.hpp
-        include/ludi/dctl/transition/detail/successor_generator.hpp
-        include/ludi/dctl/transition/detail/tables.hpp
-        include/ludi/dctl/transition/detail/unroll.hpp
         include/ludi/dctl/transition/basic_predecessor.hpp
         include/ludi/dctl/transition/basic_successor.hpp
+        include/ludi/dctl/transition/container.hpp
+        include/ludi/dctl/transition/detail/predecessor_generator.hpp
         include/ludi/dctl/ui/basic_token_set.hpp
         include/ludi/dctl/ui/color.hpp
         include/ludi/dctl/ui/content.hpp
+        include/ludi/dctl/ui/detail/dxp/message.hpp
+        include/ludi/dctl/ui/detail/dxp/state.hpp
+        include/ludi/dctl/ui/detail/string.hpp
         include/ludi/dctl/ui/diagram.hpp
         include/ludi/dctl/ui/dxp.hpp
         include/ludi/dctl/ui/dxp/message.hpp

@@ -6,27 +6,6 @@
 #ifndef LUDI_DCTL_GAME_UTILITY_HPP
 #define LUDI_DCTL_GAME_UTILITY_HPP
 
-#include <ludi/dctl/game/objective.hpp> // objective
-#include <ludi/dctl/game/terminal.hpp>  // terminal_type
-#include <ludi/dctl/state/color.hpp>    // color
-
-namespace ludi::dctl {
-
-// What an end of play is worth to a player under an objective: -1, 0 or +1.
-template<objective O>
-struct utility
-{
-        template<class State>
-        [[nodiscard]] static constexpr auto operator()(terminal_type t, State const& s, color p) noexcept
-                -> int
-        {
-                if (t == terminal_type::no_action_left) {
-                        return ((p == s.to_move()) != O.is_misere) ? -1 : +1;
-                }
-                return 0;
-        }
-};
-
-} // namespace ludi::dctl
+#include <ludi/dctl/game/detail/utility.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_GAME_UTILITY_HPP

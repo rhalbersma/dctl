@@ -6,33 +6,6 @@
 #ifndef LUDI_DCTL_UI_DIAGRAM_HPP
 #define LUDI_DCTL_UI_DIAGRAM_HPP
 
-#include <iomanip> // setw
-#include <sstream> // stringstream
-#include <string>  // string
-
-namespace ludi::dctl {
-
-template<class Board>
-struct diagram
-{
-        template<class UnaryFunction>
-        auto operator()(UnaryFunction fun) const
-        {
-                std::stringstream sstr;
-                for (auto r = Board::height - 1; r >= 0; --r) {
-                        for (auto f = 0; f < Board::width; ++f) {
-                                if (auto const square = typename Board::square_type{f, r}; Board::is_valid(square)) {
-                                        sstr << std::setw(2) << fun(Board::bit(square));
-                                } else {
-                                        sstr << std::string(2, ' ');
-                                }
-                        }
-                        sstr << '\n';
-                }
-                return sstr.str();
-        }
-};
-
-} // namespace ludi::dctl
+#include <ludi/dctl/detail/ui/diagram.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_UI_DIAGRAM_HPP

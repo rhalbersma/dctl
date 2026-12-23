@@ -3,12 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <board/sequence.hpp>        // BoardSequence
+#include <board/sequence.hpp>             // BoardSequence
 #include <ludi/dctl/board/direction.hpp>  // direction, direction_set, reverse
 #include <ludi/dctl/board/mask.hpp>       // basic_mask
 #include <ludi/dctl/util/type_traits.hpp> // set_t
-#include <boost/test/unit_test.hpp>  // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK
-#include <algorithm>                 // all_of
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK
+#include <algorithm>                      // all_of
 
 namespace {
 

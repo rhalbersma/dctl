@@ -6,12 +6,12 @@
 #ifndef LUDI_DCTL_ALGO_TRAVERSAL_ROOT_HPP
 #define LUDI_DCTL_ALGO_TRAVERSAL_ROOT_HPP
 
-#include <ludi/dctl/action.hpp>
-#include <ludi/dctl/state.hpp>
-#include <ludi/dctl/util/stopwatch.hpp>
+#include <ludi/dctl/detail/action/ostream.hpp>
+#include <ludi/dctl/detail/state/ostream.hpp>
+#include <ludi/dctl/detail/util/stopwatch.hpp>
 #include <ludi/tree/algorithm/perft.hpp> // perft
-#include <algorithm>             // sort
-#include <chrono>                // milliseconds
+#include <algorithm>                     // sort
+#include <chrono>                        // milliseconds
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
@@ -77,7 +77,7 @@ constexpr auto perft(auto const& transition, State const& state, int depth_limit
         stopwatch.start_stop();
         for (auto depth = 1; depth <= depth_limit; ++depth) {
                 stopwatch.split_reset();
-                auto const nodes = ludi::perft(transition, state, static_cast<std::size_t>(depth));
+                auto const nodes = ludi::tree::perft(transition, state, static_cast<std::size_t>(depth));
                 stopwatch.split_reset();
                 report(depth, nodes, stopwatch);
         }
@@ -98,7 +98,7 @@ auto divide(auto const& transition, State const& state, int depth)
         stopwatch.start_stop();
         for (auto index = 1UZ; auto const& action : actions) {
                 print_move(index++, action);
-                auto const sub_count = ludi::perft(transition, transition.result(state, action), static_cast<std::size_t>(depth - 1));
+                auto const sub_count = ludi::tree::perft(transition, transition.result(state, action), static_cast<std::size_t>(depth - 1));
                 leaf_nodes += sub_count;
                 stopwatch.split_reset();
                 report(depth - 1, sub_count, stopwatch);

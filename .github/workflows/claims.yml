@@ -18,7 +18,7 @@ concurrency:
 # failure opens an issue, or comments on the open one.
 on:
   schedule:
-    - cron: '23 9 * * 4'
+    - cron: '23 9 * * 6'
   workflow_dispatch:
 
 jobs:

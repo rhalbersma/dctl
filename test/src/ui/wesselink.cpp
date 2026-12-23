@@ -7,7 +7,7 @@
 #include <ludi/dctl/ui/dxp.hpp>             // read
 #include <ludi/dctl/ui/pdn.hpp>             // read, write
 #include <ludi/dctl/variant.hpp>            // international
-#include <boost/test/unit_test.hpp>    // BOOST_AUTO_TEST_SUITE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
+#include <boost/test/unit_test.hpp>         // BOOST_AUTO_TEST_SUITE, BOOST_CHECK_EQUAL, BOOST_AUTO_TEST_SUITE_END
 
 namespace {
 

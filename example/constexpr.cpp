@@ -14,7 +14,7 @@ auto main() -> int
         /*
         #ifdef __cpp_lib_constexpr_vector
           static_assert(
-            ludi::perft(                                         // perft with bulk-counting
+            ludi::tree::perft(                                         // perft with bulk-counting
               basic_successor<variants::international>{},         // no duplicate captures
               basic_state<variants::international>::initial(),     // the starting position in International Draughts
               7                                                    // depth = 7

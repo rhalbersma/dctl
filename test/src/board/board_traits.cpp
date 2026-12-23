@@ -4,15 +4,15 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <ludi/dctl/util/type_traits.hpp>  // set_t
-#include <board/sequence.hpp>         // BoardSequence
+#include <board/sequence.hpp>              // BoardSequence
 #include <ludi/dctl/board/basic_board.hpp> // basic_board
 #include <ludi/dctl/board/board.hpp>       // board
 #include <ludi/dctl/board/mask.hpp>        // basic_mask
-#include <ludi/dctl/rules/type_traits.hpp> // is_empty, is_pushable, is_jumpable, invert
+#include <ludi/dctl/rules/type_traits.hpp>
 #include <ludi/dctl/state/color.hpp>
 #include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
-#include <ludi/geom/played.hpp>                          // played
-#include <ludi/geom/rect.hpp>                            // rect
+#include <ludi/geom/played.hpp>                       // played
+#include <ludi/geom/rect.hpp>                         // rect
 #include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
 #include <algorithm>                                  // all_of
 #include <iterator>                                   // ssize
@@ -27,28 +27,28 @@ using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_CASE(IsEmpty)
 {
-        static_assert(is_placeable_v<basic_board<board{.region = ludi::rect(1, 1)}>>);
-        static_assert(is_placeable_v<basic_board<board{.region = ludi::rect(2, 1), .played = ludi::played::odd}>>);
-        static_assert(is_placeable_v<basic_board<board{.region = ludi::rect(1, 2), .played = ludi::played::odd}>>);
+        static_assert(is_placeable_v<basic_board<board{.region = ludi::geom::rect(1, 1)}>>);
+        static_assert(is_placeable_v<basic_board<board{.region = ludi::geom::rect(2, 1), .played = ludi::geom::played::odd}>>);
+        static_assert(is_placeable_v<basic_board<board{.region = ludi::geom::rect(1, 2), .played = ludi::geom::played::odd}>>);
 }
 
 BOOST_AUTO_TEST_CASE(IsPushable)
 {
-        static_assert(not is_pushable_v<basic_board<board{.region = ludi::rect(1, 1)}>>);
-        static_assert(not is_pushable_v<basic_board<board{.region = ludi::rect(2, 1)}>>);
-        static_assert(not is_pushable_v<basic_board<board{.region = ludi::rect(1, 2)}>>);
-        static_assert(is_pushable_v<basic_board<board{.region = ludi::rect(2, 2)}>>);
+        static_assert(not is_pushable_v<basic_board<board{.region = ludi::geom::rect(1, 1)}>>);
+        static_assert(not is_pushable_v<basic_board<board{.region = ludi::geom::rect(2, 1)}>>);
+        static_assert(not is_pushable_v<basic_board<board{.region = ludi::geom::rect(1, 2)}>>);
+        static_assert(is_pushable_v<basic_board<board{.region = ludi::geom::rect(2, 2)}>>);
 }
 
 BOOST_AUTO_TEST_CASE(IsJumpable)
 {
-        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::rect(2, 2)}>>);
-        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::rect(3, 2)}>>);
-        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::rect(2, 3)}>>);
-        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::rect(3, 3), .played = ludi::played::odd}>>);
-        static_assert(is_jumpable_v<basic_board<board{.region = ludi::rect(3, 3)}>>);
-        static_assert(is_jumpable_v<basic_board<board{.region = ludi::rect(4, 3), .played = ludi::played::odd}>>);
-        static_assert(is_jumpable_v<basic_board<board{.region = ludi::rect(3, 4), .played = ludi::played::odd}>>);
+        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::geom::rect(2, 2)}>>);
+        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::geom::rect(3, 2)}>>);
+        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::geom::rect(2, 3)}>>);
+        static_assert(not is_jumpable_v<basic_board<board{.region = ludi::geom::rect(3, 3), .played = ludi::geom::played::odd}>>);
+        static_assert(is_jumpable_v<basic_board<board{.region = ludi::geom::rect(3, 3)}>>);
+        static_assert(is_jumpable_v<basic_board<board{.region = ludi::geom::rect(4, 3), .played = ludi::geom::played::odd}>>);
+        static_assert(is_jumpable_v<basic_board<board{.region = ludi::geom::rect(3, 4), .played = ludi::geom::played::odd}>>);
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsRegular, T, BoardSequence)

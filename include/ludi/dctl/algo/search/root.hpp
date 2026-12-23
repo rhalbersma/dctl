@@ -6,22 +6,22 @@
 #ifndef LUDI_DCTL_ALGO_SEARCH_ROOT_HPP
 #define LUDI_DCTL_ALGO_SEARCH_ROOT_HPP
 
-#include <ludi/dctl/action.hpp>
-#include <ludi/dctl/algo/node.hpp>
-#include <ludi/dctl/algo/search/bound.hpp>
-#include <ludi/dctl/algo/search/objective.hpp>
-#include <ludi/dctl/algo/search/ply.hpp> // PlyCount
-#include <ludi/dctl/algo/search/score.hpp>
-#include <ludi/dctl/algo/search/transposition.hpp>
-#include <ludi/dctl/algo/search/variation.hpp>
-#include <ludi/dctl/eval.hpp>
-#include <ludi/dctl/state.hpp>
-#include <ludi/dctl/util/hash/extract.hpp>
-#include <ludi/dctl/util/hash/map.hpp>
-#include <ludi/dctl/util/hash/replace.hpp>
-#include <ludi/dctl/util/statistics.hpp>
-#include <ludi/dctl/util/stopwatch.hpp>
-#include <ludi/dctl/util/type_traits.hpp> // board_t, rules_t
+#include <ludi/dctl/detail/action/basic_action.hpp>
+#include <ludi/dctl/algo/detail/node.hpp>
+#include <ludi/dctl/algo/detail/search/bound.hpp>
+#include <ludi/dctl/algo/detail/search/objective.hpp>
+#include <ludi/dctl/algo/detail/search/ply.hpp>
+#include <ludi/dctl/algo/detail/search/score.hpp>
+#include <ludi/dctl/algo/detail/search/transposition.hpp>
+#include <ludi/dctl/algo/detail/search/variation.hpp>
+#include <ludi/dctl/detail/eval/score.hpp>
+#include <ludi/dctl/detail/state/ostream.hpp>
+#include <ludi/dctl/detail/util/hash/extract.hpp>
+#include <ludi/dctl/detail/util/hash/map.hpp>
+#include <ludi/dctl/detail/util/hash/replace.hpp>
+#include <ludi/dctl/detail/util/statistics.hpp>
+#include <ludi/dctl/detail/util/stopwatch.hpp>
+#include <ludi/dctl/detail/util/type_traits.hpp> // board_t, rules_t
 #include <boost/algorithm/cxx11/iota.hpp>
 #include <cassert> // assert
 #include <chrono>  // seconds

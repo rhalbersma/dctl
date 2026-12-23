@@ -6,25 +6,6 @@
 #ifndef LUDI_DCTL_RULES_CZECH_HPP
 #define LUDI_DCTL_RULES_CZECH_HPP
 
-#include <ludi/dctl/rules/basic_rules.hpp> // basic_rules
-#include <ludi/dctl/rules/rules.hpp>       // rules
-
-namespace ludi::dctl {
-namespace rule_sets {
-
-// http://www.damweb.cz/pravidla/cdfull.html
-inline constexpr auto czech = rules{
-        .is_long_ranged_king    = true,  // 3.9
-        .is_backward_pawn_jump  = false, // 4.1
-        .is_modality_precedence = true,  // 4.14
-        .is_algebraic_notation  = true,  // 2.6
-        .jumpsep                = ':',
-};
-
-} // namespace rule_sets
-
-using czech = basic_rules<rule_sets::czech>;
-
-} // namespace ludi::dctl
+#include <ludi/dctl/detail/rules/czech.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_RULES_CZECH_HPP

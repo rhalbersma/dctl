@@ -34,8 +34,7 @@ jobs:
     with:
       reduce_on_pr: true
 
-  # The perft suites, which check the move generator against published node counts and run for minutes each, only in
-  # Release.
+  # The perft suites check the move generator against published counts, and run for minutes each only in Release.
   perft:
     needs: changes
     if: needs.changes.outputs.build == 'true'

@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <rules/precedence.hpp>       // is_strictly_sorted
+#include <rules/precedence.hpp>            // is_strictly_sorted
 #include <ludi/dctl/rules/czech.hpp>       // czech
 #include <ludi/dctl/rules/type_traits.hpp> // to_precedence
 #include <ludi/dctl/state/piece.hpp>       // king, pawn
-#include <boost/test/unit_test.hpp>   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
-#include <ranges>                     // transform
-#include <vector>                     // vector
+#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE_END
+#include <ranges>                          // transform
+#include <vector>                          // vector
 
 namespace {
 

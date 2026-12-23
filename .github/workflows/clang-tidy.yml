@@ -34,7 +34,7 @@ jobs:
       # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
       self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
       test_dir: test/src
-      # The per-header pass compiles standalone, so the libraries FetchContent brings and Boost (vcpkg) are named.
+      # The per-header pass compiles standalone, so the FetchContent libraries and Boost (vcpkg) are named.
       adapted_dirs: >-
         build/_deps/xstd-ints-src/include
         build/_deps/xstd-misc-src/include

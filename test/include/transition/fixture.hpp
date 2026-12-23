@@ -8,10 +8,10 @@
 
 #include <ludi/dctl/action.hpp>
 #include <ludi/dctl/board.hpp>
-#include <ludi/dctl/rules.hpp> // basic_rules
+#include <ludi/dctl/rules.hpp>
 #include <ludi/dctl/state.hpp>
-#include <ludi/dctl/transition.hpp>        // basic_successor
-#include <ludi/dctl/variant.hpp>           // variant
+#include <ludi/dctl/transition.hpp>   // basic_successor
+#include <ludi/dctl/variant.hpp>      // variant
 #include <boost/algorithm/string.hpp> // trim_copy
 #include <boost/test/unit_test.hpp>   // BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                  // is_permutation, transform

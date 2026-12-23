@@ -4,8 +4,8 @@
 
 When adding or changing a public component:
 
-1. Add or update the relevant header under `include/dctl/`.
-2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/algo/traversal/` run for minutes each, so CMake builds them only with `-DDCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release. The search suites under `test/src/algo/search/` build endgame databases and stay off CI: CMake builds them only with `-DDCTL_BUILD_SEARCH_TESTS=ON`.
+1. Add or update the relevant header under `include/ludi/dctl/`.
+2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/algo/traversal/` run for minutes each, so CMake builds them only with `-DLUDI_DCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release. The search suites under `test/src/algo/search/` build endgame databases and stay off CI: CMake builds them only with `-DLUDI_DCTL_BUILD_SEARCH_TESTS=ON`.
 3. Build and test locally (see below).
 4. Update the feature table and examples in [README.md](README.md) when the public API changes.
 
@@ -27,12 +27,12 @@ The scheduled Toolchain Canary re-runs the compiler workflows weekly, and Scorec
 
 ## Test suite requirements
 
-The library depends on Boost and on xstd-ints, xstd-misc, xstd-bits and tabula, which CMake fetches at pinned commits when no installed package is found - see [README.md](README.md). Its test suite needs more, none of which is needed to *use* dctl:
+The library depends on Boost and on xstd-ints, xstd-misc, xstd-bits, ludi-geom and ludi-tree, which CMake fetches at pinned commits when no installed package is found - see [README.md](README.md). Its test suite needs more, none of which is needed to *use* dctl:
 
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++23 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it |
+| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it |
 | [Boost.Test](https://www.boost.io/) | the unit tests under `test/src/` | Declared, with the library's Boost dependencies, in the checked-in [`vcpkg.json`](vcpkg.json) manifest; the `*-vcpkg` presets pick it up from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | Only for the workflow below; `pip install gcovr` |
 | `clang-tidy` and `run-clang-tidy` | reproducing the clang-tidy gate | Only for the workflow below |
@@ -64,7 +64,7 @@ ctest --preset dev-vcpkg
 To run the perft suites as well, in Release:
 
 ```sh
-cmake -S . -B build/perft -DCMAKE_BUILD_TYPE=Release -DDCTL_BUILD_SLOW_TESTS=ON
+cmake -S . -B build/perft -DCMAKE_BUILD_TYPE=Release -DLUDI_DCTL_BUILD_SLOW_TESTS=ON
 cmake --build build/perft
 ctest --test-dir build/perft -R traversal --output-on-failure
 ```

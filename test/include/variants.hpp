@@ -12,7 +12,7 @@
 #include <ludi/dctl/rules/italian.hpp>       // rule_sets::italian
 #include <ludi/dctl/rules/spanish.hpp>       // rule_sets::spanish
 #include <ludi/dctl/variant.hpp>             // variant
-#include <ludi/geom/region.hpp>            // rect
+#include <ludi/geom/region.hpp>              // rect
 
 // Rules played on boards other than their own, whose perft counts the literature records.
 namespace ludi::dctl::test_variants {
@@ -26,7 +26,7 @@ inline constexpr auto spantsiretti        = variant{.rules = rule_sets::internat
 inline constexpr auto ktar_08x10          = variant{.rules = rule_sets::international, .board = boards::ktar(8, 10)};
 inline constexpr auto ktar_10x11          = variant{.rules = rule_sets::international, .board = boards::ktar(10, 11)};
 inline constexpr auto ktar_10x12          = variant{.rules = rule_sets::international, .board = boards::ktar(10, 12)};
-inline constexpr auto international_12x10 = variant{.rules = rule_sets::international, .board = board{.region = ludi::rect(12, 10)}};
+inline constexpr auto international_12x10 = variant{.rules = rule_sets::international, .board = board{.region = ludi::geom::rect(12, 10)}};
 
 } // namespace ludi::dctl::test_variants
 

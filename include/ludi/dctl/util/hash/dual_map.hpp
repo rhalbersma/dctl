@@ -6,9 +6,9 @@
 #ifndef LUDI_DCTL_UTIL_HASH_DUAL_MAP_HPP
 #define LUDI_DCTL_UTIL_HASH_DUAL_MAP_HPP
 
-#include <ludi/dctl/util/hash/extract.hpp>
-#include <ludi/dctl/util/hash/map.hpp>
-#include <ludi/dctl/util/hash/replace.hpp>
+#include <ludi/dctl/detail/util/hash/extract.hpp>
+#include <ludi/dctl/detail/util/hash/map.hpp>
+#include <ludi/dctl/detail/util/hash/replace.hpp>
 #include <array>   // array
 #include <cstddef> // size_t
 

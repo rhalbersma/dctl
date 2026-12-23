@@ -6,13 +6,13 @@
 #ifndef LUDI_DCTL_GAME_BASIC_GAME_HPP
 #define LUDI_DCTL_GAME_BASIC_GAME_HPP
 
-#include <ludi/dctl/game/objective.hpp>             // objective, objectives
-#include <ludi/dctl/game/terminal.hpp>              // terminal, terminal_type
-#include <ludi/dctl/game/utility.hpp>               // utility
-#include <ludi/dctl/state/color.hpp>                // color
-#include <ludi/dctl/transition/basic_successor.hpp> // basic_successor
-#include <ludi/dctl/variant.hpp>                    // variant
-#include <optional>                            // optional
+#include <ludi/dctl/game/detail/objective.hpp>             // objective, objectives
+#include <ludi/dctl/game/detail/terminal.hpp>              // terminal, terminal_type
+#include <ludi/dctl/game/detail/utility.hpp>               // utility
+#include <ludi/dctl/detail/state/color.hpp>                // color
+#include <ludi/dctl/detail/transition/basic_successor.hpp> // basic_successor
+#include <ludi/dctl/detail/variant.hpp>                    // variant
+#include <optional>                                        // optional
 
 namespace ludi::dctl {
 
