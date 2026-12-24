@@ -72,7 +72,7 @@ if(NOT ludi-tree_FOUND)
     FetchContent_Declare(
         ludi-tree
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-tree.git
-        GIT_TAG 830b7b534dc4ecf106093a7e5a64ee3ee488f953 # the node hash and deltas, after v0.1.1
+        GIT_TAG a2f014654d6764de89c18d4e00b76632b7c13370 # v0.2.0
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-tree)
