@@ -11,12 +11,17 @@ using namespace ludi::dctl;
 
 using F = search_suite::fixture<basic_state<variants::international>>;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(SearchInitialInternational)
 
 BOOST_FIXTURE_TEST_CASE(I, F)
 {
-        auto const s = basic_state<variants::international>::initial();
-        m_search.analyze(basic_successor<variants::international>{}, s, 15);
+        auto const s         = basic_state<variants::international>::initial();
+        constexpr auto plies = 15;
+        m_search.analyze(basic_successor<variants::international>{}, s, plies);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

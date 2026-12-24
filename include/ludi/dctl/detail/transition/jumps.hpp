@@ -111,6 +111,7 @@ public:
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
+        // NOLINTNEXTLINE(bugprone-exception-escape): a list that outgrows its place may run out of memory, which terminates
         [[nodiscard]] static constexpr auto generate(State const& state) noexcept
         {
                 SequenceContainer actions;

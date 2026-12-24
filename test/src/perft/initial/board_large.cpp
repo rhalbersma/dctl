@@ -12,6 +12,8 @@
 
 using namespace ludi::dctl;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(PerftInitialLarge)
 
 BOOST_AUTO_TEST_CASE(Board12x12)
@@ -44,3 +46,5 @@ BOOST_AUTO_TEST_CASE(Board14x14)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

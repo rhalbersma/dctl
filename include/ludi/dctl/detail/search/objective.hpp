@@ -32,11 +32,14 @@ template<search_objective O, class State>
 [[nodiscard]] constexpr auto terminal_value(auto const& transition, State const& s)
         -> std::optional<int>
 {
-        auto is_terminal = transition.empty(s);
-        if constexpr (O.goal == goal::kingscourt) {
-                is_terminal = is_terminal or s.num_pieces(s.to_move(), king_c) < s.num_pieces(not s.to_move(), king_c);
-        }
-        if (not is_terminal) {
+        auto const is_terminal = [&] -> bool {
+                if constexpr (O.goal == goal::kingscourt) {
+                        return transition.empty(s) or s.num_pieces(s.to_move(), king_c) < s.num_pieces(not s.to_move(), king_c);
+                } else {
+                        return transition.empty(s);
+                }
+        };
+        if (not is_terminal()) {
                 return std::nullopt;
         }
         return O.is_misere ? ludi::tree::win_value(0) : ludi::tree::loss_value(0);

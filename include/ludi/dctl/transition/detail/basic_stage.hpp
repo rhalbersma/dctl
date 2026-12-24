@@ -25,6 +25,7 @@ public:
         using state_type  = basic_state<V>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 sees parentheses around a reference template argument
         using action_type = basic_action<rules_t<state_type>, board_t<state_type>>;
 
+        // NOLINTNEXTLINE(bugprone-exception-escape): a list that outgrows its place may run out of memory, which terminates
         [[nodiscard]] static constexpr auto actions(state_type const& s) noexcept
                 -> default_container<action_type>
         {
@@ -44,6 +45,7 @@ public:
                 return s.to_move() == color::black ? Black::all_of(s, pred) : White::all_of(s, pred);
         }
 
+        // NOLINTNEXTLINE(bugprone-exception-escape): a list that outgrows its place may run out of memory, which terminates
         [[nodiscard]] static constexpr auto size(state_type const& s) noexcept
                 -> std::size_t
         {

@@ -5,11 +5,14 @@
 
 #include <perft/fixture.hpp>
 #include <ludi/dctl.hpp>
+#include <ludi/dctl/ui/pdn/state.hpp> // read
 #include <boost/test/unit_test.hpp>
 #include <cstddef> // size_t
 #include <vector>
 
 using namespace ludi::dctl;
+
+namespace {
 
 BOOST_AUTO_TEST_SUITE(PerftItalianGilbert)
 
@@ -86,3 +89,5 @@ BOOST_AUTO_TEST_CASE(Position3)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

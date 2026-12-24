@@ -10,6 +10,8 @@
 
 using namespace ludi::dctl;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(SearchEGDBKiller)
 
 using F = search_suite::fixture<basic_state<variants::killer>>;
@@ -96,3 +98,5 @@ BOOST_FIXTURE_TEST_CASE(Longest31, F)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

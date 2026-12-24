@@ -5,10 +5,13 @@
 
 #include <search/fixture.hpp>
 #include <ludi/dctl.hpp>
+#include <ludi/dctl/ui/pdn/state.hpp> // read
+#include <ludi/tree/search/score.hpp> // win_value
 #include <boost/test/unit_test.hpp>
-#include <vector>
 
 using namespace ludi::dctl;
+
+namespace {
 
 BOOST_AUTO_TEST_SUITE(SearchEGDBfrisian)
 
@@ -36,13 +39,17 @@ BOOST_FIXTURE_TEST_CASE(WalingaIsNotWonWithinTheLimit, F)
         BOOST_CHECK_LT(m_search.analyze(basic_successor<variants::frisian>{}, pdn::read<variants::frisian>{}(walinga), plies), ludi::tree::win_value(plies));
 }
 
-using G = search_suite::fixture<basic_state<variant_with_limit<6>>>;
+constexpr auto limit = 6;
+
+using G = search_suite::fixture<basic_state<variant_with_limit<limit>>>;
 
 BOOST_FIXTURE_TEST_CASE(WalingaIsWonWithALimitOfSix, G)
 {
         // Two plies beyond the win, which a deeper search has to keep.
         constexpr auto plies = 41;
-        BOOST_CHECK_EQUAL(m_search.analyze(basic_successor<variant_with_limit<6>>{}, pdn::read<variant_with_limit<6>>{}(walinga), plies), ludi::tree::win_value(39));
+        BOOST_CHECK_EQUAL(m_search.analyze(basic_successor<variant_with_limit<limit>>{}, pdn::read<variant_with_limit<limit>>{}(walinga), plies), ludi::tree::win_value(plies - 2));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

@@ -12,6 +12,8 @@
 
 using namespace ludi::dctl;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(PerftInitialBoardRectangular)
 
 BOOST_AUTO_TEST_CASE(Spantsiretti)
@@ -59,3 +61,5 @@ BOOST_AUTO_TEST_CASE(Board12x10)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

@@ -40,7 +40,10 @@ void check_all_of(typename T::state_type const& s)
         // The first action that fails is the last one visited.
         for (auto n = 1UZ; n <= actions.size(); ++n) {
                 auto calls = 0UZ;
-                BOOST_CHECK(not T::all_of(s, [&](auto const& a) -> bool { return ++calls != n and a == actions[calls - 1]; }));
+                BOOST_CHECK(not T::all_of(s, [&](auto const& a) -> bool {
+                        auto const i = calls++;
+                        return i + 1 != n and a == actions[i];
+                }));
                 BOOST_CHECK_EQUAL(calls, n);
         }
 }
@@ -63,9 +66,10 @@ void walk(typename T::state_type const& s, std::size_t depth)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(AllOfVisitsTheActionsInOrderUntilOneFails, T, Successors)
 {
-        using retro = basic_predecessor<T::state_type::spec>;
-        walk<T, retro>(T::state_type::initial(), 7);
-        walk<T, retro>(pdn::read<T::state_type::spec>()("W:WK29,K30,22:BK3,10"), 5);
+        using retro          = basic_predecessor<T::state_type::spec>;
+        constexpr auto depth = 7UZ;
+        walk<T, retro>(T::state_type::initial(), depth);
+        walk<T, retro>(pdn::read<T::state_type::spec>()("W:WK29,K30,22:BK3,10"), depth - 2);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

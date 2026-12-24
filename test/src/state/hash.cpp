@@ -140,7 +140,7 @@ BOOST_AUTO_TEST_CASE(AnyHashAlgorithmAppendsAState)
 
 BOOST_AUTO_TEST_CASE(AStateHashesAtCompileTime)
 {
-        auto const digest = []() -> std::uint64_t {
+        auto const digest = [] -> std::uint64_t {
                 auto h = boost::hash2::xxhash_64();
                 boost::hash2::hash_append(h, {}, basic_state<variants::frisian>::initial());
                 return h.result();

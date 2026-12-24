@@ -12,6 +12,8 @@
 
 using namespace ludi::dctl;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(PerftInitialBoard06x06)
 
 // The "Perft for arbitrary board sizes" on the FMJD forum
@@ -32,3 +34,5 @@ BOOST_AUTO_TEST_CASE(Checkers)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

@@ -27,8 +27,8 @@ struct Fixture
         template<class Range>
         void test(std::string const& fen, Range const& rng)
         {
-                auto const state   = pdn::read<V>{}(fen);
-                auto const actions = basic_successor<V>::actions(state);
+                auto const state   = pdn::read<V>{}(fen);                // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+                auto const actions = basic_successor<V>::actions(state); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
                 BOOST_CHECK_EQUAL(actions.size(), rng.size());
 

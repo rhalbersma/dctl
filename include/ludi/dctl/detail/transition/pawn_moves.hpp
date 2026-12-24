@@ -13,6 +13,7 @@
 #include <ludi/geom/fold.hpp>                          // any_of, for_each
 #include <ludi/geom/bit_board.hpp>                     // step
 #include <ludi/geom/step.hpp>                          // step
+#include <algorithm>                                   // all_of
 
 namespace ludi::dctl::detail {
 
@@ -49,12 +50,9 @@ public:
                 -> bool
         {
                 return not ludi::geom::any_of<pawn_move_directions>([&](auto dir) {
-                        for (index_t<mask_type> const dest_sq : (ludi::geom::step<dir()>(pawns) & empty)) {
-                                if (not pred(ludi::geom::step<dir(), -1>(dest_sq), dest_sq, mask_type::promotion(Side).contains(dest_sq))) {
-                                        return true;
-                                }
-                        }
-                        return false;
+                        return not std::ranges::all_of(ludi::geom::step<dir()>(pawns) & empty, [&](index_t<mask_type> dest_sq) -> bool {
+                                return pred(ludi::geom::step<dir(), -1>(dest_sq), dest_sq, mask_type::promotion(Side).contains(dest_sq));
+                        });
                 });
         }
 };

@@ -12,6 +12,7 @@
 
 namespace ludi::dctl {
 
+// NOLINTBEGIN(readability-magic-numbers): the sizes of boards
 using BoardSequence = std::tuple<
         basic_board<boards::nano>,
         basic_board<boards::micro>,
@@ -29,6 +30,7 @@ using BoardSequence = std::tuple<
         basic_board<boards::sri_lankan>,
         basic_board<boards::dumm>,
         basic_board<board{.region = ludi::geom::rect(19, 10)}>>;
+// NOLINTEND(readability-magic-numbers)
 
 } // namespace ludi::dctl
 

@@ -12,6 +12,8 @@
 
 using namespace ludi::dctl;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(PerftInitialBoard08x08)
 
 BOOST_AUTO_TEST_CASE(Brazilian)
@@ -127,3 +129,5 @@ BOOST_AUTO_TEST_CASE(Thai)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

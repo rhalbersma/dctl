@@ -17,27 +17,25 @@ using namespace ludi::dctl;
 namespace {
 
 // Italian rules with one rule changed, on the checkers board.
-constexpr auto italian_with = [](auto change) {
+constexpr auto italian_with = [](auto change) -> variant {
         auto r = rule_sets::italian;
         change(r);
         return variant{.rules = r, .board = boards::checkers};
 };
 
-inline constexpr auto italian_08x08 = italian_with([](rules&) {}); // N
+constexpr auto italian_08x08 = italian_with([](rules&) -> void {}); // N
 
 // Precedence (6.6 to 6.9), by the number of pieces captured (N), capturing with a king (Q), the number of kings captured
 // (D) and the order in which kings are captured (V).
 using enum precedence_criterion;
-inline constexpr auto no_modality          = italian_with([](rules& r) { r.precedence = {quantity, regality, priority}; });           // noR2
-inline constexpr auto no_ordering          = italian_with([](rules& r) { r.precedence = {quantity, modality, regality}; });           // noR4
-inline constexpr auto no_contents_ordering = italian_with([](rules& r) { r.precedence = {quantity, modality}; });                     // noR3R4
-inline constexpr auto first_king_ordering  = italian_with([](rules& r) { r.precedence = {quantity, modality, regality, rapidity}; }); // A
+constexpr auto no_modality          = italian_with([](rules& r) -> void { r.precedence = {quantity, regality, priority}; });           // noR2
+constexpr auto no_ordering          = italian_with([](rules& r) -> void { r.precedence = {quantity, modality, regality}; });           // noR4
+constexpr auto no_contents_ordering = italian_with([](rules& r) -> void { r.precedence = {quantity, modality}; });                     // noR3R4
+constexpr auto first_king_ordering  = italian_with([](rules& r) -> void { r.precedence = {quantity, modality, regality, rapidity}; }); // A
 
-inline constexpr auto occupied_origin   = italian_with([](rules& r) { r.is_occupied_origin = true; });     // orig
-inline constexpr auto passing_promotion = italian_with([](rules& r) { r.is_passing_promotion = true; });   // promo
-inline constexpr auto men_capture_kings = italian_with([](rules& r) { r.is_superior_rank_jump = false; }); // menK
-
-} // namespace
+constexpr auto occupied_origin   = italian_with([](rules& r) -> void { r.is_occupied_origin = true; });     // orig
+constexpr auto passing_promotion = italian_with([](rules& r) -> void { r.is_passing_promotion = true; });   // promo
+constexpr auto men_capture_kings = italian_with([](rules& r) -> void { r.is_superior_rank_jump = false; }); // menK
 
 BOOST_AUTO_TEST_SUITE(PerftItalianVariants)
 
@@ -45,6 +43,7 @@ BOOST_AUTO_TEST_SUITE(PerftItalianVariants)
 // https://github.com/Jacopo888/italian-draughts-proof/blob/main/docs/PERFT_COMPARISON_GILBERT.md
 // Each variant changes one Italian rule (N): these are robustness checks, not variants anyone proposes for play. P counts
 // the distinct resulting positions (drop duplicates), S every legal capture sequence (keep duplicates).
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization): without the table there is nothing to test
 auto const table = std::map<std::pair<std::string, std::string>, std::vector<std::size_t>>{
         {{"Gilbert", "?"}, {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
         {{"N", "P"}, {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
@@ -65,6 +64,11 @@ auto const table = std::map<std::pair<std::string, std::string>, std::vector<std
         {{"menK", "S"}, {17'761'272, 81'617'103, 367'619'875, 1'651'485'489}},
 };
 
+// The depth of the first column.
+constexpr auto first_depth = 10;
+
+// NOLINTBEGIN(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+
 // The perft of every row of the variant, by the row's convention.
 template<variant const& V>
 void test(std::string const& name)
@@ -77,9 +81,9 @@ void test(std::string const& name)
                         continue;
                 }
                 if (convention == "P") {
-                        perft_suite::check(basic_successor<V, drop_duplicates_tag>{}, state, leafs, 10);
+                        perft_suite::check(basic_successor<V, drop_duplicates_tag>{}, state, leafs, first_depth);
                 } else if (convention == "S") {
-                        perft_suite::check(basic_successor<V, keep_duplicates_tag>{}, state, leafs, 10);
+                        perft_suite::check(basic_successor<V, keep_duplicates_tag>{}, state, leafs, first_depth);
                 } else {
                         BOOST_FAIL("unknown convention " + convention);
                 }
@@ -87,6 +91,8 @@ void test(std::string const& name)
         }
         BOOST_CHECK_EQUAL(num_rows, 2);
 }
+
+// NOLINTEND(readability-redundant-parentheses)
 
 // Gilbert's numbers are Italian's by capture sequences.
 BOOST_AUTO_TEST_CASE(Gilbert)
@@ -135,3 +141,5 @@ BOOST_AUTO_TEST_CASE(MenK)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

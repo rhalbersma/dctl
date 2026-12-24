@@ -59,7 +59,7 @@ public:
         [[nodiscard]] constexpr auto restricted(color c) const noexcept
                 -> set_type
         {
-                return count(c) == Rules::max_same_king_move ? set_type{index(c)} : set_type();
+                return count(c) == Rules::max_same_king_move ? set_type() | index(c) : set_type();
         }
 
         constexpr auto set(color c, index_type sq, int n) noexcept

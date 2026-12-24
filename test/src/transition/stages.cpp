@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <ludi/dctl/state.hpp>               // basic_state
 #include <ludi/dctl/state/piece.hpp>         // piece
 #include <ludi/dctl/transition.hpp>          // basic_jumps, basic_king_moves, basic_pawn_moves, basic_promotions, basic_successor
 #include <ludi/dctl/ui/pdn/state.hpp>        // read
@@ -50,6 +51,8 @@ struct counts
         std::size_t jumps, promotions, pawn_moves, king_moves;
 };
 
+// NOLINTBEGIN(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+
 // Plays on from a state with every third action.
 template<variant const& V>
 // NOLINTNEXTLINE(misc-no-recursion): a depth-limited tree walk recurses once per ply
@@ -78,16 +81,19 @@ void walk(basic_state<V> const& s, std::size_t depth, counts& met)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(StagesPartitionTheActions, T, Successors)
 {
+        constexpr auto depth           = 6UZ;
         static constexpr auto const& V = T::state_type::spec;
         auto met                       = counts();
-        walk<V>(T::state_type::initial(), 6, met);
-        walk<V>(pdn::read<V>()("W:WK29,9,10,22:BK4,19,23"), 6, met);
-        walk<V>(pdn::read<V>()("W:WK32,9,30:B12,K2"), 6, met);
+        walk<V>(T::state_type::initial(), depth, met);
+        walk<V>(pdn::read<V>()("W:WK29,9,10,22:BK4,19,23"), depth, met);
+        walk<V>(pdn::read<V>()("W:WK32,9,30:B12,K2"), depth, met);
         BOOST_CHECK_GT(met.jumps, 0);
         BOOST_CHECK_GT(met.promotions, 0);
         BOOST_CHECK_GT(met.pawn_moves, 0);
         BOOST_CHECK_GT(met.king_moves, 0);
 }
+
+// NOLINTEND(readability-redundant-parentheses)
 
 BOOST_AUTO_TEST_SUITE_END()
 

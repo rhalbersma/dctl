@@ -4,13 +4,15 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <ludi/dctl.hpp>
-#include <ludi/dctl/perft.hpp> // perft
-#include <cstddef>
+#include <ludi/dctl/ui/pdn/state.hpp> // read
+#include <ludi/dctl/perft.hpp>        // perft
 #include <vector>
 
 using namespace ludi::dctl;
 
-int main()
+// NOLINTNEXTLINE(bugprone-exception-escape): an error may end the program
+auto main()
+        -> int
 {
         using state = basic_state<variants::international>;
 
@@ -24,7 +26,7 @@ int main()
 
         auto const depths = std::vector<int>{11, 9, 15, 11, 9};
 
-        for (auto i = std::size_t(0); i < states.size(); ++i) {
+        for (auto i = 0UZ; i < states.size(); ++i) {
                 ludi::dctl::perft(basic_successor<variants::international>{}, states[i], depths[i]);
         }
 }

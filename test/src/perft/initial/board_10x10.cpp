@@ -11,6 +11,8 @@
 
 using namespace ludi::dctl;
 
+namespace {
+
 BOOST_AUTO_TEST_SUITE(PerftInitialBoard10x10)
 
 // The "Standard validation generator moves" thread on the shashki forum
@@ -55,3 +57,5 @@ BOOST_AUTO_TEST_CASE(Frisian)
 }
 
 BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

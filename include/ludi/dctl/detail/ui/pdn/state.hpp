@@ -52,7 +52,7 @@ struct read
                 using set_type      = set_t<basic_mask<Board>>;
                 auto by_color_piece = std::array<std::array<set_type, 2>, 2>{};
                 auto p_side         = color::black;
-                auto pushed_king    = std::conditional_t<Rules::is_restricted_king_move, most_recently_pushed_king<Rules, Board>, std::monostate>();
+                auto pushed_king    = std::conditional_t<Rules::is_restricted_king_move, most_recently_pushed_king<Rules, Board>, std::monostate>(); // NOLINT(misc-const-correctness): set where the rules count king moves
 
                 assert(by_color_piece[0][0].empty());
                 assert(by_color_piece[0][1].empty());
@@ -102,7 +102,7 @@ struct read
                                         break;
                         }
                 }
-                auto const position = typename basic_state<V>::position_type({by_color_piece[0][0], by_color_piece[1][0], by_color_piece[0][1], by_color_piece[1][1]});
+                auto const position = typename basic_state<V>::position_type({by_color_piece[0][0], by_color_piece[1][0], by_color_piece[0][1], by_color_piece[1][1]}); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
                 if constexpr (Rules::is_restricted_king_move) {
                         return {position, p_side, pushed_king};
                 } else {
@@ -115,7 +115,7 @@ template<class Token = token_set>
 struct write
 {
         template<class State>
-        constexpr auto operator()(State const& s) const noexcept
+        constexpr auto operator()(State const& s) const
         {
                 using board_type = board_t<State>;
 

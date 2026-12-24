@@ -55,7 +55,7 @@ public:
         {
                 auto d = position();
                 // An xor, so that a king's capture ending where it began leaves it there.
-                auto const from_dest = set_type{a.from()} ^ a.dest();
+                auto const from_dest = set_type() ^ a.from() ^ a.dest();
                 d.pieces(c)          = from_dest;
                 if (a.is_jump()) {
                         d.pieces(not c) = a.captured_pieces();

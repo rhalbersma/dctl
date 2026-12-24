@@ -44,17 +44,18 @@ auto check_deltas(State const& s)
 
 // Along games of random actions, a new one whenever the last is over.
 template<variant const& V>
-auto check_random_games(basic_state<V> const& start)
+auto check_random_games(basic_state<V> const& start) // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         -> void
 {
-        using transition          = basic_successor<V>;
-        constexpr auto num_states = 2'000;
-        auto generator            = std::mt19937(); // NOLINT(cert-msc32-c,cert-msc51-cpp,bugprone-random-generator-seed): the same games every run
-        auto s                    = start;
+        using transition           = basic_successor<V>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+        constexpr auto num_states  = 2'000;
+        constexpr auto game_length = 200;
+        auto generator             = std::mt19937(); // NOLINT(cert-msc32-c,cert-msc51-cpp,bugprone-random-generator-seed): the same games every run
+        auto s                     = start;
         for (auto i = 0; i < num_states; ++i) {
                 check_deltas(s);
                 auto const actions = transition::actions(s);
-                if (actions.empty() or i % 200 == 0) {
+                if (actions.empty() or i % game_length == 0) {
                         s = start;
                 } else {
                         s.make(actions[std::uniform_int_distribution<std::size_t>(0, actions.size() - 1)(generator)]);
