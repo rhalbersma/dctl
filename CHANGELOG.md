@@ -40,4 +40,5 @@ The first release, 0.1.0. What it changes from dctl as it stood before December 
 ### Project
 
 - CI runs on workflows rendered from rhalbersma/cpp-ci (#58), among them 32-bit x86 builds and builds against hardened
-  standard libraries. It runs the search suites beside the perft suites, lints both, and holds coverage to a minimum.
+  standard libraries. It runs the perft suites, and weekly the search suites, lints both, and holds coverage to a
+  minimum.

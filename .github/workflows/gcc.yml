@@ -56,7 +56,8 @@ jobs:
       build_types: Release
       cxx_flags: -D_GLIBCXX_ASSERTIONS
 
-  # The perft and search suites check the move generator and the search against published results, in Release.
+  # The perft suites check the move generator against published counts, in Release. The endgame searches take longer
+  # still: a pull request leaves them to the weekly canary and to tools/ci-local.sh, whose full run includes them.
   perft:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -64,7 +65,8 @@ jobs:
     with:
       tiers: stable
       build_types: Release
-      cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=ON
+      # No spaces in the expression: ci-local.sh splits at them, and does not evaluate it, which CMake takes as true.
+      cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=${{github.event_name!='pull_request'}}
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:

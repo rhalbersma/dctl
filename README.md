@@ -58,7 +58,7 @@ These header-only libraries depend on the C++ Standard Library, [Boost](http://b
 
 ### Continuously tested toolchains
 
-ludi-dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required. The GCC ladder's perft leg runs every perft and search suite in Release on GCC 15.
+ludi-dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required. The GCC ladder's perft leg runs every perft suite in Release on GCC 15, and in the weekly canary every search suite as well.
 
 <!-- cpp-ci: begin of what renders from .github/cpp-ci.toml -->
 
