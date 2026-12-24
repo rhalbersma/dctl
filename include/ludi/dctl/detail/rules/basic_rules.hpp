@@ -12,6 +12,7 @@
 #include <algorithm>                             // find
 #include <cstddef>                               // size_t
 #include <cstdint>                               // uint8_t
+#include <iterator>                              // distance
 #include <tuple>                                 // make_tuple
 #include <type_traits>                           // decay_t
 #include <utility>                               // index_sequence, make_index_sequence
@@ -44,8 +45,8 @@ template<precedence_criterion C>
         } else if constexpr (C == modality) {
                 return a.is_with_king();
         } else if constexpr (C == priority) {
-                // The piece order holds max_size() - 1 - n when the n-th captured piece is a king, ordered by std::greater:
-                // it compares as an unsigned number, the king captured soonest weighing most.
+                // The piece order holds whether the n-th captured piece is a king, and compares lexicographically: the king
+                // captured soonest weighs most.
                 return a.piece_order();
         } else if constexpr (C == totality) {
                 constexpr auto max_captured_pieces = board_t<std::decay_t<decltype(a)>>::squares(); // more than any count of captured kings
@@ -53,9 +54,9 @@ template<precedence_criterion C>
                 return ((a.num_captured_pieces() + num_captured_kings) * max_captured_pieces) - num_captured_kings;
         } else {
                 static_assert(C == rapidity);
-                // The largest element of the piece order is the first captured king's.
+                // How far the first captured king is from the end of the piece order: the sooner the more, none for no king.
                 auto const& order = a.piece_order();
-                return order.empty() ? 0UZ : static_cast<std::size_t>(order.front());
+                return std::ranges::distance(std::ranges::find(order, true), order.end());
         }
 }
 
