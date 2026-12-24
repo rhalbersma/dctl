@@ -31,6 +31,7 @@ The first release, 0.1.0. What it changes from dctl as it stood before December 
 - Up to 128 actions are held in place, and generating them is `noexcept` (#63).
 - The actions can be generated in stages, by kind of piece and kind of move, and `all_of` stops as soon as one
   fails (#64).
+- `search::remember_line` puts a line into the hash table, for the next search to try first.
 - States and actions have Boost.Hash2 hooks. The search hashes a state by Zobrist hashing, updated by what an action
   changes (#64).
 - In C++26, GCC no longer writes over the unused storage of a list of actions.

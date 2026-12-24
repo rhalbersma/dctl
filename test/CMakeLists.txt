@@ -191,4 +191,8 @@ foreach(t ${targets})
     )
 
     add_test(NAME ${target_id} COMMAND ${target_id})
+    if(is_slow)
+        # In seconds, where CTest's own limit of 1500 would stop the longest endgames on a slow machine.
+        set_tests_properties(${target_id} PROPERTIES TIMEOUT 5400)
+    endif()
 endforeach()
