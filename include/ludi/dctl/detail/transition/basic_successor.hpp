@@ -18,6 +18,7 @@
 namespace ludi::dctl {
 
 // The legal actions of a variant's states, with duplicate captures kept or dropped, and the state each one leads to.
+// Listing them is noexcept: only a list that has outgrown its place allocates, and running out of memory terminates.
 template<variant const& V, class DuplicatesPolicy = drop_duplicates_tag>
 class basic_successor
 {
@@ -27,13 +28,13 @@ public:
         using state_type  = basic_state<V>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 sees parentheses around a reference template argument
         using action_type = basic_action<rules_t<state_type>, board_t<state_type>>;
 
-        [[nodiscard]] static constexpr auto actions(state_type const& s)
+        [[nodiscard]] static constexpr auto actions(state_type const& s) noexcept
                 -> default_container<action_type>
         {
                 return generator::generate(s);
         }
 
-        [[nodiscard]] static constexpr auto size(state_type const& s)
+        [[nodiscard]] static constexpr auto size(state_type const& s) noexcept
                 -> std::size_t
         {
                 return static_cast<std::size_t>(generator::count(s));
