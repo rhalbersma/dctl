@@ -4,7 +4,6 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <ludi/dctl.hpp>
-#include <ludi/dctl/algo/node.hpp>
 #include <algorithm>
 #include <iomanip>
 #include <iostream>
@@ -12,7 +11,6 @@
 #include <vector>
 
 using namespace ludi::dctl;
-using namespace ludi::dctl::algo;
 
 auto main() -> int
 {

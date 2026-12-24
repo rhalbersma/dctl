@@ -39,7 +39,7 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        GIT_TAG 70502867ad04840b5943a08da62d716a69b7948d # v0.4.1
+        GIT_TAG 75d939f07b6123972dde3f167e27c7e9707a3b48 # hash2_zobrist, after v0.4.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
@@ -72,7 +72,7 @@ if(NOT ludi-tree_FOUND)
     FetchContent_Declare(
         ludi-tree
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-tree.git
-        GIT_TAG 826cd66df8f98f092cbb38f0d2ac8296d9f4e12f # noexcept perft, after v0.1.1
+        GIT_TAG a2f014654d6764de89c18d4e00b76632b7c13370 # the node hash and deltas, after v0.1.1
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-tree)
@@ -113,24 +113,6 @@ target_sources(
         include/ludi/dctl/action.hpp
         include/ludi/dctl/action/basic_action.hpp
         include/ludi/dctl/action/ostream.hpp
-        include/ludi/dctl/algo.hpp
-        include/ludi/dctl/algo/detail/node.hpp
-        include/ludi/dctl/algo/detail/search/bound.hpp
-        include/ludi/dctl/algo/detail/search/objective.hpp
-        include/ludi/dctl/algo/detail/search/ply.hpp
-        include/ludi/dctl/algo/detail/search/score.hpp
-        include/ludi/dctl/algo/detail/search/transposition.hpp
-        include/ludi/dctl/algo/detail/search/variation.hpp
-        include/ludi/dctl/algo/node.hpp
-        include/ludi/dctl/algo/search/bound.hpp
-        include/ludi/dctl/algo/search/objective.hpp
-        include/ludi/dctl/algo/search/ply.hpp
-        include/ludi/dctl/algo/search/root.hpp
-        include/ludi/dctl/algo/search/score.hpp
-        include/ludi/dctl/algo/search/transposition.hpp
-        include/ludi/dctl/algo/search/variation.hpp
-        include/ludi/dctl/algo/traversal/root.hpp
-        include/ludi/dctl/algo/traversal/transposition.hpp
         include/ludi/dctl/board.hpp
         include/ludi/dctl/board/basic_board.hpp
         include/ludi/dctl/board/board.hpp
@@ -146,6 +128,7 @@ target_sources(
         include/ludi/dctl/detail/eval/feature.hpp
         include/ludi/dctl/detail/eval/score.hpp
         include/ludi/dctl/detail/eval/weight.hpp
+        include/ludi/dctl/detail/perft/report.hpp
         include/ludi/dctl/detail/rules/basic_rules.hpp
         include/ludi/dctl/detail/rules/checkers.hpp
         include/ludi/dctl/detail/rules/czech.hpp
@@ -159,8 +142,13 @@ target_sources(
         include/ludi/dctl/detail/rules/spanish.hpp
         include/ludi/dctl/detail/rules/thai.hpp
         include/ludi/dctl/detail/rules/type_traits.hpp
+        include/ludi/dctl/detail/search/objective.hpp
+        include/ludi/dctl/detail/search/report.hpp
+        include/ludi/dctl/detail/search/table.hpp
         include/ludi/dctl/detail/state/basic_state.hpp
         include/ludi/dctl/detail/state/color.hpp
+        include/ludi/dctl/detail/state/hash.hpp
+        include/ludi/dctl/detail/state/most_recently_pushed_king.hpp
         include/ludi/dctl/detail/state/ostream.hpp
         include/ludi/dctl/detail/state/piece.hpp
         include/ludi/dctl/detail/state/position.hpp
@@ -188,7 +176,6 @@ target_sources(
         include/ludi/dctl/detail/ui/content.hpp
         include/ludi/dctl/detail/ui/diagram.hpp
         include/ludi/dctl/detail/ui/pdn/state.hpp
-        include/ludi/dctl/detail/util/hash/extract.hpp
         include/ludi/dctl/detail/util/hash/map.hpp
         include/ludi/dctl/detail/util/hash/replace.hpp
         include/ludi/dctl/detail/util/statistics.hpp
@@ -209,6 +196,7 @@ target_sources(
         include/ludi/dctl/game/objective.hpp
         include/ludi/dctl/game/terminal.hpp
         include/ludi/dctl/game/utility.hpp
+        include/ludi/dctl/perft.hpp
         include/ludi/dctl/rules.hpp
         include/ludi/dctl/rules/basic_rules.hpp
         include/ludi/dctl/rules/checkers.hpp
@@ -223,9 +211,11 @@ target_sources(
         include/ludi/dctl/rules/spanish.hpp
         include/ludi/dctl/rules/thai.hpp
         include/ludi/dctl/rules/type_traits.hpp
+        include/ludi/dctl/search.hpp
         include/ludi/dctl/state.hpp
         include/ludi/dctl/state/basic_state.hpp
         include/ludi/dctl/state/color.hpp
+        include/ludi/dctl/state/hash.hpp
         include/ludi/dctl/state/ostream.hpp
         include/ludi/dctl/state/piece.hpp
         include/ludi/dctl/state/position.hpp
@@ -239,7 +229,9 @@ target_sources(
         include/ludi/dctl/transition/basic_predecessor.hpp
         include/ludi/dctl/transition/basic_successor.hpp
         include/ludi/dctl/transition/container.hpp
+        include/ludi/dctl/transition/detail/basic_stage.hpp
         include/ludi/dctl/transition/detail/predecessor_generator.hpp
+        include/ludi/dctl/transition/stages.hpp
         include/ludi/dctl/ui/basic_token_set.hpp
         include/ludi/dctl/ui/color.hpp
         include/ludi/dctl/ui/content.hpp
@@ -253,8 +245,6 @@ target_sources(
         include/ludi/dctl/ui/pdn.hpp
         include/ludi/dctl/ui/pdn/state.hpp
         include/ludi/dctl/ui/string.hpp
-        include/ludi/dctl/util/hash/dual_map.hpp
-        include/ludi/dctl/util/hash/extract.hpp
         include/ludi/dctl/util/hash/map.hpp
         include/ludi/dctl/util/hash/replace.hpp
         include/ludi/dctl/util/statistics.hpp

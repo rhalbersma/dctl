@@ -13,6 +13,7 @@
 #include <ludi/geom/fold.hpp>                          // any_of, for_each
 #include <ludi/geom/bit_board.hpp>                     // step
 #include <ludi/geom/step.hpp>                          // step
+#include <algorithm>                                   // all_of
 
 namespace ludi::dctl::detail {
 
@@ -44,12 +45,14 @@ public:
                 return sum;
         }
 
-        static constexpr auto generate(set_type const& pawns, set_type const& empty, auto& actions) noexcept // NOLINT(bugprone-exception-escape): a move list holds the most moves a position has
+        // Whether a predicate holds for what makes up every move, one move at a time, up to the first one it fails for.
+        [[nodiscard]] static constexpr auto all_of(set_type const& pawns, set_type const& empty, auto& pred)
+                -> bool
         {
-                ludi::geom::for_each<pawn_move_directions>([&](auto dir) {
-                        for (index_t<mask_type> const dest_sq : (ludi::geom::step<dir()>(pawns) & empty)) {
-                                actions.emplace_back(ludi::geom::step<dir(), -1>(dest_sq), dest_sq, mask_type::promotion(Side).contains(dest_sq));
-                        }
+                return not ludi::geom::any_of<pawn_move_directions>([&](auto dir) {
+                        return not std::ranges::all_of(ludi::geom::step<dir()>(pawns) & empty, [&](index_t<mask_type> dest_sq) -> bool {
+                                return pred(ludi::geom::step<dir(), -1>(dest_sq), dest_sq, mask_type::promotion(Side).contains(dest_sq));
+                        });
                 });
         }
 };

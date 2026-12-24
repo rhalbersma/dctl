@@ -13,6 +13,7 @@
 #include <ludi/dctl/detail/transition/jumps.hpp> // jumps
 #include <ludi/dctl/detail/transition/moves.hpp> // moves
 #include <ludi/dctl/detail/util/type_traits.hpp> // board_t, rules_t
+#include <algorithm>                             // all_of
 #include <cassert>                               // assert
 #include <type_traits>                           // false_type
 
@@ -56,6 +57,24 @@ public:
                         return num_jumps;
                 }
                 return moves<Color>::count(state);
+        }
+
+        // Whether a predicate holds for every action, up to the first one it fails for. Quiet moves are made one at a time.
+        // Captures are all found first: a later one can take precedence over the ones before, or repeat one of them.
+        [[nodiscard]] static constexpr auto all_of(auto const& state, auto&& pred)
+                -> bool
+        {
+                return state.to_move() == color::black ? all_of<black_>(state, pred) : all_of<white_>(state, pred);
+        }
+
+        template<class Color>
+        [[nodiscard]] static constexpr auto all_of(auto const& state, auto&& pred)
+                -> bool
+        {
+                if (auto const actions = jumps<Color>::generate(state); not actions.empty()) {
+                        return std::ranges::all_of(actions, pred);
+                }
+                return moves<Color>::all_of(state, pred);
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>

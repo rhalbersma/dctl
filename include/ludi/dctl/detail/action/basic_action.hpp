@@ -115,6 +115,7 @@ public:
                 m_captured_pieces |= sq;
         }
 
+        // NOLINTNEXTLINE(bugprone-exception-escape): reverse_index is a key in range, as one of at most as many pieces
         [[nodiscard]] constexpr auto release(index_type sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(mask_type::squares.contains(sq));

@@ -49,6 +49,37 @@ public:
                 assert(is_legal<board_type>(black_pawns, white_pawns));
         }
 
+        // What an action changes, laid out as a position: the bits that differ between the positions before and after it.
+        [[nodiscard]] constexpr auto delta(color c, auto const& a) const noexcept
+                -> position
+        {
+                auto d = position();
+                // An xor, so that a king's capture ending where it began leaves it there.
+                auto const from_dest = set_type() ^ a.from() ^ a.dest();
+                d.pieces(c)          = from_dest;
+                if (a.is_jump()) {
+                        d.pieces(not c) = a.captured_pieces();
+                        d.m_kings       = m_kings & a.captured_pieces();
+                }
+                if (a.with() == piece::king) {
+                        d.m_kings ^= from_dest;
+                } else if (a.into() == piece::king) {
+                        d.m_kings ^= a.dest();
+                }
+                return d;
+        }
+
+        // Makes the action of a delta, or takes it back.
+        constexpr auto operator^=(position const& d) noexcept
+                -> position&
+        {
+                m_color[0] ^= d.m_color[0];
+                m_color[1] ^= d.m_color[1];
+                m_kings ^= d.m_kings;
+                return *this;
+        }
+
+        // The same as *this ^= delta(c, a), and faster.
         [[nodiscard]] constexpr auto make(color c, auto const& a) noexcept // NOLINT(bugprone-exception-escape): an action names squares on the board, which no set refuses
         {
                 if (a.is_jump()) {

@@ -25,7 +25,7 @@ Checks: >
   -readability-named-parameter,
   -readability-simplify-boolean-expr
 WarningsAsErrors: '*'
-HeaderFilterRegex: 'include/dctl/.*'
+HeaderFilterRegex: '(include/ludi|test/include)/.*'
 FormatStyle: none
 CheckOptions:
   # A literal shift count or width such as 1ULL << 30 is signed int, yet cannot sign-extend anything.

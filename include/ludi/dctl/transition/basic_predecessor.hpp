@@ -12,6 +12,7 @@
 #include <ludi/dctl/transition/detail/predecessor_generator.hpp> // predecessor_generator
 #include <ludi/dctl/detail/util/type_traits.hpp>                 // board_t, rules_t
 #include <ludi/dctl/detail/variant.hpp>                          // variant
+#include <concepts>                                              // predicate
 #include <cstddef>                                               // size_t
 
 namespace ludi::dctl {
@@ -30,6 +31,13 @@ public:
                 -> default_container<action_type>
         {
                 return generator::generate(s);
+        }
+
+        // Whether a predicate holds for every retraction, in the order of actions(s), up to the first one it fails for.
+        [[nodiscard]] static constexpr auto all_of(state_type const& s, std::predicate<action_type const&> auto pred)
+                -> bool
+        {
+                return generator::all_of(s, pred);
         }
 
         [[nodiscard]] static constexpr auto size(state_type const& s) noexcept

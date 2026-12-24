@@ -7,38 +7,25 @@
 #define LUDI_DCTL_DETAIL_UTIL_HASH_MAP_HPP
 
 #include <ludi/dctl/detail/util/units.hpp>
-#include <algorithm>  // find_if
-#include <array>      // array
-#include <cstddef>    // size_t
-#include <functional> // equal_to, hash
-#include <memory>     // allocator, allocator_traits
-#include <utility>    // make_pair, pair
-#include <vector>     // vector
+#include <algorithm> // ranges::find
+#include <array>     // array
+#include <bit>       // has_single_bit
+#include <cassert>   // assert
+#include <cstddef>   // size_t
+#include <cstdint>   // uint64_t
+#include <utility>   // pair
+#include <vector>    // vector
 
 namespace ludi::dctl::hash {
 
-template<
-        class Key,
-        class T,
-        std::size_t N,
-        class Replace,
-        class Tag,
-        class Hash      = std::hash<Key>,
-        class Pred      = std::equal_to<typename Tag::result_type>,
-        class Allocator = std::allocator<std::pair<typename Tag::result_type, T>>>
+// Keeps a value by a 64-bit hash, which names both the set the value goes to and the value within its set.
+template<class T, std::size_t N, class Replace>
 class set_associative_cache
 {
 public:
-        using key_type        = Key;
-        using tag_type        = Tag::result_type;
-        using value_type      = std::pair<tag_type, T>;
+        using key_type        = std::uint64_t;
+        using value_type      = std::pair<key_type, T>;
         using mapped_type     = T;
-        using tagger          = Tag;
-        using hasher          = Hash;
-        using tag_equal       = Pred;
-        using allocator_type  = Allocator;
-        using pointer         = std::allocator_traits<Allocator>::pointer;
-        using const_pointer   = std::allocator_traits<Allocator>::const_pointer;
         using reference       = value_type&;
         using const_reference = value_type const&;
 
@@ -67,76 +54,70 @@ public:
                 resize(default_size);
         }
 
-        auto size() const noexcept
+        [[nodiscard]] auto size() const noexcept
         {
                 return size_;
         }
 
-        auto max_size() const noexcept
+        [[nodiscard]] auto max_size() const noexcept
         {
                 return max_set_count() * N;
         }
 
+        // The number of sets is a power of two, so that a hash is mapped to a set by its low bits.
         auto resize(size_type sz)
         {
+                assert(std::has_single_bit(sz));
                 data_.resize(sz);
                 clear();
         }
 
-        auto capacity() const noexcept
+        [[nodiscard]] auto capacity() const noexcept
         {
                 return set_count() * N;
         }
 
-        auto empty() const noexcept
+        [[nodiscard]] auto empty() const noexcept
         {
-                return size() != 0;
+                return size() == 0;
         }
 
         auto clear()
         {
                 for (auto& b : data_) {
-                        b.fill(value_type{tag_type{0}, mapped_type{}});
+                        b.fill(value_type{key_type{0}, mapped_type{}});
                 }
                 size_ = 0;
         }
 
-        auto insert(Key const& key, T const& t)
+        auto insert(key_type hash, T const& t)
         {
-                auto const address = hasher{}(key);
-                auto const first   = begin(data_[index(address)]);
-                auto const last    = first + N;
-
-                auto const insertion = Replace{}(first, last, std::make_pair(tagger{}(key, address), t));
-                size_ += insertion;
+                auto& set = data_[index(hash)];
+                size_ += Replace{}(set.begin(), set.end(), value_type(hash, t));
         }
 
-        auto find(Key const& key) const
+        [[nodiscard]] auto find(key_type hash) const
+                -> T const*
         {
-                auto const address = hasher{}(key);
-                auto const first   = cbegin(data_[index(address)]);
-                auto const last    = first + N;
-
-                auto const it = std::find_if(first, last, [&](auto const& block) {
-                        return tag_equal{}(block.first, tagger{}(key, address));
-                });
-                return it != last ? &(it->second) : nullptr;
+                auto const& set = data_[index(hash)];
+                auto const it   = std::ranges::find(set, hash, &value_type::first);
+                return it != set.end() ? &it->second : nullptr;
         }
 
 private:
-        auto set_count() const noexcept
+        [[nodiscard]] auto set_count() const noexcept
         {
                 return data_.size();
         }
 
-        auto max_set_count() const noexcept
+        [[nodiscard]] auto max_set_count() const noexcept
         {
                 return data_.max_size();
         }
 
-        auto index(std::size_t address) const noexcept
+        [[nodiscard]] auto index(key_type hash) const noexcept
         {
-                return static_cast<size_type>(address) & (set_count() - 1); // % set_count()
+                return static_cast<size_type>(hash) & (set_count() - 1); // % set_count()
         }
 };
 

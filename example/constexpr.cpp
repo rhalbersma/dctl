@@ -6,7 +6,6 @@
 #include <ludi/dctl.hpp>
 #include <version> // __cpp_lib_constexpr_vector
 
-using namespace ludi::dctl::algo;
 using namespace ludi::dctl;
 
 auto main() -> int

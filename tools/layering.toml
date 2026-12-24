@@ -6,4 +6,4 @@ root = "include/ludi/dctl"
 # The bottom: every definition more than one folder needs. It includes no public header.
 shared = "detail"
 # Public fronts over the shared folder and their own detail/, never over one another.
-layers = ["action", "algo", "board", "eval", "game", "rules", "state", "transition", "ui", "util", "variant"]
+layers = ["action", "board", "eval", "game", "perft", "rules", "search", "state", "transition", "ui", "util", "variant"]

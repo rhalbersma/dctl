@@ -33,6 +33,13 @@ public:
                 return state.to_move() == color::black ? moves<white_>::count(state) : moves<black_>::count(state);
         }
 
+        // Whether a predicate holds for every retraction, which are made one at a time, up to the first one it fails for.
+        [[nodiscard]] static constexpr auto all_of(auto const& state, auto&& pred)
+                -> bool
+        {
+                return state.to_move() == color::black ? moves<white_>::all_of(state, pred) : moves<black_>::all_of(state, pred);
+        }
+
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>
         [[nodiscard]] static constexpr auto generate(State const& state)
                 -> SequenceContainer

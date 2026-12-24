@@ -9,6 +9,7 @@
 #include <ludi/dctl/detail/board/basic_board.hpp> // basic_board
 #include <ludi/dctl/detail/rules/basic_rules.hpp> // basic_rules
 #include <ludi/dctl/detail/state/color.hpp>
+#include <ludi/dctl/detail/state/most_recently_pushed_king.hpp> // most_recently_pushed_king
 #include <ludi/dctl/detail/state/piece.hpp>
 #include <ludi/dctl/detail/state/position.hpp>
 #include <ludi/dctl/detail/util/type_traits.hpp>             // set_t
@@ -24,13 +25,6 @@ struct nullmove_t
 {};
 
 inline constexpr auto nullmove = nullmove_t{};
-
-template<class Board>
-struct most_recently_pushed_king
-{
-        auto operator==(most_recently_pushed_king const&) const -> bool                  = default;
-        auto operator<=>(most_recently_pushed_king const&) const -> std::strong_ordering = default;
-};
 
 template<variant const& V>
 class basic_state
@@ -56,7 +50,7 @@ private:
         struct most_recently_pushed_king_tag
         {};
 
-        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_restricted_king_move, most_recently_pushed_king<Board>, most_recently_pushed_king_tag> m_mrpk;
+        [[XSTD_NO_UNIQUE_ADDRESS]] xstd::conditional_data_member_t<Rules::is_restricted_king_move, most_recently_pushed_king<Rules, Board>, most_recently_pushed_king_tag> m_mrpk;
         color m_color;
 
         [[nodiscard]] constexpr auto assert_invariants() const noexcept
@@ -80,6 +74,15 @@ public:
                 assert_invariants();
         }
 
+        [[nodiscard]] constexpr basic_state(position_type const& p, color c, most_recently_pushed_king<Rules, Board> const& k) noexcept
+                requires Rules::is_restricted_king_move
+                : m_position(p)
+                , m_mrpk(k)
+                , m_color(c)
+        {
+                assert_invariants();
+        }
+
         auto operator==(basic_state const&) const -> bool                  = default;
         auto operator<=>(basic_state const&) const -> std::strong_ordering = default;
 
@@ -93,9 +96,42 @@ public:
                 };
         }
 
+        // What an action changes, laid out as a state: the bits that differ between the states before and after it. Any hash
+        // that is linear in a state's bits, such as xstd::hash2_zobrist, takes a delta to the change of the hash.
+        [[nodiscard]] constexpr auto delta(auto const& a) const noexcept
+                -> basic_state
+        {
+                auto d       = basic_state();
+                d.m_position = m_position.delta(m_color, a);
+                if constexpr (Rules::is_restricted_king_move) {
+                        auto after = m_position;
+                        after ^= d.m_position;
+                        d.m_mrpk = m_mrpk;
+                        d.m_mrpk.make(m_color, a, after);
+                        d.m_mrpk ^= m_mrpk;
+                }
+                d.m_color = static_cast<color>(std::to_underlying(m_color) ^ std::to_underlying(not m_color));
+                return d;
+        }
+
+        // Makes the action of a delta, or takes it back.
+        constexpr auto operator^=(basic_state const& d) noexcept
+                -> basic_state&
+        {
+                m_position ^= d.m_position;
+                if constexpr (Rules::is_restricted_king_move) {
+                        m_mrpk ^= d.m_mrpk;
+                }
+                m_color = static_cast<color>(std::to_underlying(m_color) ^ std::to_underlying(d.m_color));
+                return *this;
+        }
+
         [[nodiscard]] constexpr auto make(auto const& a) noexcept
         {
                 m_position.make(m_color, a);
+                if constexpr (Rules::is_restricted_king_move) {
+                        m_mrpk.make(m_color, a, m_position);
+                }
                 pass_turn();
                 assert_invariants();
         }
@@ -106,11 +142,13 @@ public:
                 assert_invariants();
         }
 
-        // Takes back a quiet move of the side not to move, whose piece returns to the action's destination.
+        // Takes back a quiet move of the side not to move, whose piece returns to the action's destination. The moves
+        // before it are not known, so no king is counted afterwards.
         constexpr auto retract(auto const& a) noexcept
         {
                 assert(not a.is_jump() and a.with() == a.into());
                 m_position.make(not m_color, a);
+                m_mrpk = {};
                 pass_turn();
                 assert_invariants();
         }
@@ -135,6 +173,29 @@ public:
                 } else {
                         return pieces(not c);
                 }
+        }
+
+        [[nodiscard]] constexpr auto position() const noexcept
+                -> position_type const&
+        {
+                return m_position;
+        }
+
+        // The kings a side may move without capturing.
+        [[nodiscard]] constexpr auto movable_kings(auto c) const noexcept
+        {
+                if constexpr (Rules::is_restricted_king_move) {
+                        return pieces(c, king_c) - m_mrpk.restricted(c);
+                } else {
+                        return pieces(c, king_c);
+                }
+        }
+
+        [[nodiscard]] constexpr auto pushed_king() const noexcept
+                -> most_recently_pushed_king<Rules, Board> const&
+                requires Rules::is_restricted_king_move
+        {
+                return m_mrpk;
         }
 
         [[nodiscard]] constexpr auto to_move() const noexcept

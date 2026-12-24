@@ -1,0 +1,86 @@
+//          Copyright Rein Halbersma 2010-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <ludi/dctl.hpp>                      // the whole library beside the search
+#include <ludi/dctl/detail/search/table.hpp>  // cache, state_hash, table_ref
+#include <ludi/dctl/search.hpp>               // goal, search_objective, terminal_value
+#include <ludi/dctl/state.hpp>                // basic_state
+#include <ludi/dctl/transition.hpp>           // basic_successor
+#include <ludi/dctl/ui/pdn/state.hpp>         // read
+#include <ludi/dctl/variant.hpp>              // international
+#include <ludi/tree/search/score.hpp>         // loss_value, win_value
+#include <ludi/tree/search/transposition.hpp> // bound, transposition
+#include <search/fixture.hpp>                 // fixture
+#include <boost/test/unit_test.hpp>           // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_FIXTURE_TEST_CASE
+#include <optional>                           // nullopt
+#include <vector>                             // vector
+
+namespace {
+
+using namespace ludi::dctl;
+
+BOOST_AUTO_TEST_SUITE(Search)
+
+using state     = basic_state<variants::international>;
+using successor = basic_successor<variants::international>;
+using read      = pdn::read<variants::international>;
+
+// The longest wins of a few endgames of at most four pieces, as an endgame database gives them.
+BOOST_FIXTURE_TEST_CASE(FindsTheLongestWins, search_suite::fixture<state>)
+{
+        constexpr auto plies = 7;
+        run(std::vector<test>{
+                {"W:W10:BK46", 3},
+                {"W:WK10:BK5", 3},
+                {"W:W14:BK10,K46", 3},
+                {"W:WK42:B22", plies},
+                {"W:W6,7:BK45", plies},
+                {"W:WK1,K7:BK50", plies},
+                {"W:W6,12:BK7,K45", plies}
+        });
+}
+
+// Each state finds its own result, and none finds that of a state with another side to move or another king.
+BOOST_AUTO_TEST_CASE(TheTableTellsStatesApart)
+{
+        auto cache        = detail::search::cache();
+        auto table        = detail::search::table_ref(&cache);
+        auto const hash   = detail::search::state_hash<state>();
+        auto const states = std::vector{
+                read{}("W:W31:B20"),
+                read{}("B:W31:B20"),
+                read{}("W:WK31:B20"),
+                read{}("W:W31:BK20"),
+                read{}("W:W20:B31"),
+                state::initial()
+        };
+        for (auto depth = 1; auto const& s : states) {
+                BOOST_CHECK(table.find(hash(s)) == nullptr);
+                table.insert(hash(s), ludi::tree::transposition(0, ludi::tree::bound::exact, depth++, 0));
+        }
+        for (auto depth = 1; auto const& s : states) {
+                auto const* const entry = table.find(hash(s));
+                BOOST_CHECK(entry != nullptr and entry->depth() == depth);
+                ++depth;
+        }
+}
+
+BOOST_AUTO_TEST_CASE(TheObjectiveScoresTheEndOfPlay)
+{
+        static constexpr auto misere     = search_objective{.is_misere = true};
+        static constexpr auto kingscourt = search_objective{.goal = goal::kingscourt};
+
+        auto const no_pieces = read{}("W:W:B20");
+        BOOST_CHECK(terminal_value<search_objective{}>(successor{}, no_pieces) == ludi::tree::loss_value(0));
+        BOOST_CHECK(terminal_value<misere>(successor{}, no_pieces) == ludi::tree::win_value(0));
+
+        auto const black_king = read{}("W:W31:BK20");
+        BOOST_CHECK(terminal_value<search_objective{}>(successor{}, black_king) == std::nullopt);
+        BOOST_CHECK(terminal_value<kingscourt>(successor{}, black_king) == ludi::tree::loss_value(0));
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace
