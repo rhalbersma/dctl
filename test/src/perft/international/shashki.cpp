@@ -7,7 +7,7 @@
 #include <ludi/dctl.hpp>
 #include <ludi/dctl/ui/pdn/state.hpp> // read
 #include <boost/test/unit_test.hpp>
-#include <cstddef> // size_t
+#include <cstdint> // uint64_t
 #include <vector>
 
 using namespace ludi::dctl;
@@ -24,7 +24,7 @@ BOOST_AUTO_TEST_CASE(FrontRows)
         auto const state = pdn::read<variants::international>{}(
                 "W:B16,17,18,19,20:W31,32,33,34,35"
         );
-        auto const leafs = std::vector<std::size_t>{
+        auto const leafs = std::vector<std::uint64_t>{
                 9,
                 81,
                 534,

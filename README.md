@@ -40,7 +40,7 @@ The DCTL provides a series of [C++ templates](http://en.wikipedia.org/wiki/Templ
 
 ## Tip
 
-> Consult the test-suite sources (under the `dctl/test` directory) for concrete usage examples.
+> Consult the test-suite sources (under the `test` directory) for concrete usage examples.
 
 ## Road-map
 
@@ -58,7 +58,7 @@ These header-only libraries depend on the C++ Standard Library, [Boost](http://b
 
 ### Continuously tested toolchains
 
-dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required. The GCC ladder's perft leg runs every perft suite in Release on GCC 15.
+ludi-dctl is continuously tested with the compilers below, on the same three channels as its sibling libraries: the established release, the newest release still being qualified, and the current development branch. Every leg is required. The GCC ladder's perft leg runs every perft and search suite in Release on GCC 15.
 
 <!-- cpp-ci: begin of what renders from .github/cpp-ci.toml -->
 
@@ -87,10 +87,10 @@ Beyond the three rungs, each of these targets builds with one toolchain release 
 
 ### Download
 
-Clone the `dctl` repository to a directory of your choice:
+Clone the `ludi-dctl` repository to a directory of your choice:
 
       cd ~/projects/
-      git clone https://github.com/rhalbersma/dctl.git
+      git clone https://github.com/rhalbersma/ludi-dctl.git
 
 CMake takes xstd-ints, xstd-misc, xstd-bits, ludi-geom and ludi-tree from an installed package where it finds one, and otherwise fetches each at the commit `CMakeLists.txt` pins. To build against a local checkout instead, pass its path as `-DFETCHCONTENT_SOURCE_DIR_<NAME>=<path>`, as in `-DFETCHCONTENT_SOURCE_DIR_LUDI-GEOM=~/projects/ludi-geom`.
 
@@ -98,7 +98,7 @@ CMake takes xstd-ints, xstd-misc, xstd-bits, ludi-geom and ludi-tree from an ins
 
 The unit tests live under `test/`. To build and run them (where `-j N` builds on `N` cores in parallel):
 
-      cd dctl
+      cd ludi-dctl
       cmake -S . -B build
       cmake --build build -j N
       ctest --test-dir build

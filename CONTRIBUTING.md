@@ -1,22 +1,23 @@
-# Contributing to dctl
+# Contributing to ludi-dctl
 
 ## Workflow
 
 When adding or changing a public component:
 
 1. Add or update the relevant header under `include/ludi/dctl/`.
-2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/perft/` run for minutes each, so CMake builds them only with `-DLUDI_DCTL_BUILD_SLOW_TESTS=ON`, which the Perft workflow sets in Release. The search suites under `test/src/search/` search endgames for minutes each and stay off CI: CMake builds them only with `-DLUDI_DCTL_BUILD_SEARCH_TESTS=ON`.
+2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file there. The perft suites under `test/src/perft/` run for minutes each, so CMake builds them only with `-DLUDI_DCTL_BUILD_SLOW_TESTS=ON`, and the search suites under `test/src/search/` only with `-DLUDI_DCTL_BUILD_SEARCH_TESTS=ON`. The GCC workflow's perft leg sets both, in Release.
 3. Build and test locally (see below).
-4. Update the feature table and examples in [README.md](README.md) when the public API changes.
+4. Add an entry to [CHANGELOG.md](CHANGELOG.md) for a change that a user of the library meets.
+5. Update the feature table and examples in [README.md](README.md) when the public API changes.
 
 ## What a PR must satisfy before it can merge
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green:
 
-- **The supported compiler/platform legs pass.** The [README's compiler table](README.md) is the current matrix: GCC, Clang with libstdc++, Clang with libc++, MinGW, Apple Clang, Clang-CL and MSVC. Each includes every listed `Stable`, `Qualification` and `Development` leg (`17-SVN`, `24-SVN`, and Clang-CL's `2026-Preview`): dctl tracks the development channel deliberately and none of those legs are advisory.
-- **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright.
-- **Coverage does not regress.** The [Coverage workflow](.github/workflows/coverage.yml) reports line and branch coverage with gcovr and uses a 100% line/branch target. Its gcovr and Codecov checks are currently informational while dctl's existing coverage is brought up to that target; new code should nonetheless include tests for every line and meaningful branch it adds. The report excludes `assert(...)` contract checks, compiler-synthesized `= default;` members, exception-unwinding branches, and unreachable branches, none of which are meaningful coverage requirements for correct tests.
-- **The move generator matches the published perft counts.** The [Perft workflow](.github/workflows/perft.yml) runs every suite under `test/src/perft/` in Release.
+- **The supported compiler/platform legs pass.** The [README's compiler table](README.md) is the current matrix: GCC, Clang with libstdc++, Clang with libc++, MinGW, Apple Clang, Clang-CL and MSVC. Each includes every listed `Stable`, `Qualification` and `Development` leg (`17-SVN`, `24-SVN`, and Clang-CL's `2026-Preview`): ludi-dctl tracks the development channel deliberately and none of those legs are advisory.
+- **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers and the tests, the perft and search suites included, so any finding fails the job outright.
+- **Coverage does not regress.** The [Coverage workflow](.github/workflows/coverage.yml) measures line and branch coverage with gcovr, and fails below 96% of lines or 89% of branches. The target is 100% of both, and the minimum rises with the coverage, so new code should include tests for every line and meaningful branch it adds. The report excludes `assert(...)` contract checks, compiler-synthesized `= default;` members, exception-unwinding branches, and unreachable branches, none of which are meaningful coverage requirements for correct tests.
+- **The move generator matches the published perft counts, and the search the published endgame results.** The perft leg of the [GCC workflow](.github/workflows/gcc.yml) runs every suite under `test/src/perft/` and `test/src/search/` in Release.
 - **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs AddressSanitizer and UndefinedBehaviorSanitizer; both jobs must stay green.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
@@ -27,7 +28,7 @@ The scheduled Toolchain Canary re-runs the compiler workflows weekly, and Scorec
 
 ## Test suite requirements
 
-The library depends on Boost and on xstd-ints, xstd-misc, xstd-bits, ludi-geom and ludi-tree, which CMake fetches at pinned commits when no installed package is found - see [README.md](README.md). Its test suite needs more, none of which is needed to *use* dctl:
+The library depends on Boost and on xstd-ints, xstd-misc, xstd-bits, ludi-geom and ludi-tree, which CMake fetches at pinned commits when no installed package is found - see [README.md](README.md). Its test suite needs more, none of which is needed to *use* ludi-dctl:
 
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
@@ -61,12 +62,12 @@ cmake --build --preset dev-vcpkg
 ctest --preset dev-vcpkg
 ```
 
-To run the perft suites as well, in Release:
+To run the perft and search suites as well, in Release:
 
 ```sh
-cmake -S . -B build/perft -DCMAKE_BUILD_TYPE=Release -DLUDI_DCTL_BUILD_SLOW_TESTS=ON
+cmake -S . -B build/perft -DCMAKE_BUILD_TYPE=Release -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=ON
 cmake --build build/perft
-ctest --test-dir build/perft -R traversal --output-on-failure
+ctest --test-dir build/perft -R '^(perft|search)[.]' --output-on-failure
 ```
 
 ### Reproducing the coverage report
@@ -84,7 +85,7 @@ gcovr --root . --gcov-executable gcov-15 \
   --exclude-branches-by-pattern '^\s*assert\(' \
   --exclude-branches-by-pattern '^\s*.*=\s*default;' \
   --exclude-throw-branches --exclude-unreachable-branches \
-  --print-summary --fail-under-line 100 --fail-under-branch 100
+  --print-summary --fail-under-line 96 --fail-under-branch 89
 ```
 
 ### Reproducing the clang-tidy gate

@@ -1,0 +1,42 @@
+# Changelog
+
+Each release of ludi-dctl (dctl before it joined the ludi family), newest first. A version is a tag `vX.Y.Z` matching
+`project(VERSION)` in [CMakeLists.txt](CMakeLists.txt), and an entry is grouped by what a user of the library meets. The
+numbers are this repository's pull requests.
+
+## Unreleased
+
+The first release, 0.1.0. What it changes from dctl as it stood before December 2026:
+
+### Renamed
+
+- dctl is ludi-dctl, one library of the ludi family beside ludi-geom and ludi-tree. Its headers are `<ludi/dctl/...>`,
+  its namespace is `ludi::dctl`, its target is `ludi::dctl`, and its options are spelled `LUDI_DCTL_...` (#59).
+
+### Libraries underneath
+
+- Boards, directions, bit boards and rays come from ludi-geom (#59, #62).
+- Perft and the search come from ludi-tree, whose search `<ludi/dctl/search.hpp>` reports on in draughts notation (#64).
+- The endgame database code is out of the build, shelved in `old/` until ludi-egdb takes its place (#59).
+
+### Rules
+
+- A variant states its capture precedence as an ordered list of criteria (#61).
+- Italian ordering precedence prefers the capture that takes a king soonest, as Art. 6.9 has it (#60). An action keeps
+  the order of its captured kings as an array of `bool`, whose lexicographic order that is.
+- A Frisian state tracks the consecutive moves of the same king, which the rules limit to three (#64).
+
+### Moves and states
+
+- Up to 128 actions are held in place, and generating them is `noexcept` (#63).
+- The actions can be generated in stages, by kind of piece and kind of move, and `all_of` stops as soon as one
+  fails (#64).
+- States and actions have Boost.Hash2 hooks. The search hashes a state by Zobrist hashing, updated by what an action
+  changes (#64).
+- In C++26, GCC no longer writes over the unused storage of a list of actions.
+- Perft counts are 64 bits wide on every target.
+
+### Project
+
+- CI runs on workflows rendered from rhalbersma/cpp-ci (#58), among them 32-bit x86 builds and builds against hardened
+  standard libraries. It runs the search suites beside the perft suites, lints both, and holds coverage to a minimum.

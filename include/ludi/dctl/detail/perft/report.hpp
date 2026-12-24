@@ -10,6 +10,7 @@
 #include <ludi/dctl/detail/state/ostream.hpp>  // diag, fen, operator<<
 #include <chrono>                              // duration_cast, milliseconds
 #include <cstddef>                             // size_t
+#include <cstdint>                             // uint64_t
 #include <iomanip>                             // setw
 #include <iostream>                            // cout, right
 
@@ -34,7 +35,7 @@ void print_move(std::size_t index, auto const& action)
         std::cout << std::setw(2) << index << "." << action << " ";
 }
 
-void report(int depth, std::size_t leafs, auto const& stopwatch)
+void report(int depth, std::uint64_t leafs, auto const& stopwatch)
 {
         std::cout << "info";
 
@@ -56,7 +57,7 @@ void report(int depth, std::size_t leafs, auto const& stopwatch)
         std::cout << '\n';
 }
 
-inline void summary(std::size_t leafs)
+inline void summary(std::uint64_t leafs)
 {
         std::cout << "Total leafs: " << leafs << "\n\n";
 }

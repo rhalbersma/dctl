@@ -22,12 +22,21 @@ codeql = "17 6 * * 1"
 coverage = "30 2 * * 6"
 scorecard = "30 7 * * 1"
 
+[ladders.gcc]
+legs = ["i686", "hardened"]
+
+[ladders."clang-libc++"]
+legs = ["hardened"]
+
+[ladders.msvc]
+legs = ["x86"]
+
 [ladders.gcc.extra.perft]
-comment = "The perft suites check the move generator against published counts, and run for minutes each only in Release."
+comment = "The perft and search suites check the move generator and the search against published results, in Release."
 with = """
 tiers: stable
 build_types: Release
-cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON
+cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=ON
 """
 
 [jobs.clang-format]
@@ -40,6 +49,8 @@ with = """
 # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
 self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
 test_dir: test/src
+# The perft and search suites are linted as the other tests are, without running them.
+cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=ON
 # The per-header pass compiles standalone, so the FetchContent libraries and Boost (vcpkg) are named.
 adapted_dirs: >-
   build/_deps/xstd-ints-src/include
@@ -56,8 +67,8 @@ pr_test_analyzer: skip
 [jobs.coverage]
 with = """
 exclude: "test/.* example/.* build/.*"
-fail_under_line: 0
-fail_under_branch: 0
+fail_under_line: 96
+fail_under_branch: 89
 """
 
 [jobs.compile-budget]

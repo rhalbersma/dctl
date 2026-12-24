@@ -12,6 +12,7 @@
 #include <ludi/tree/algorithm/perft.hpp>       // perft
 #include <algorithm>                           // sort
 #include <cstddef>                             // size_t
+#include <cstdint>                             // uint64_t
 
 namespace ludi::dctl {
 
@@ -34,7 +35,7 @@ constexpr auto perft(auto const& transition, State const& state, int depth_limit
 template<class State>
 auto divide(auto const& transition, State const& state, int depth)
 {
-        auto leaf_nodes = 0UZ;
+        auto leaf_nodes = std::uint64_t{0};
 
         auto actions = transition.actions(state);
         std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
