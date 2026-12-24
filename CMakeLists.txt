@@ -229,7 +229,9 @@ target_sources(
         include/ludi/dctl/transition/basic_predecessor.hpp
         include/ludi/dctl/transition/basic_successor.hpp
         include/ludi/dctl/transition/container.hpp
+        include/ludi/dctl/transition/detail/basic_stage.hpp
         include/ludi/dctl/transition/detail/predecessor_generator.hpp
+        include/ludi/dctl/transition/stages.hpp
         include/ludi/dctl/ui/basic_token_set.hpp
         include/ludi/dctl/ui/color.hpp
         include/ludi/dctl/ui/content.hpp
