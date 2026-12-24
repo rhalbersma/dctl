@@ -96,6 +96,36 @@ public:
                 };
         }
 
+        // What an action changes, laid out as a state: the bits that differ between the states before and after it. Any hash
+        // that is linear in a state's bits, such as xstd::hash2_zobrist, takes a delta to the change of the hash.
+        [[nodiscard]] constexpr auto delta(auto const& a) const noexcept
+                -> basic_state
+        {
+                auto d       = basic_state();
+                d.m_position = m_position.delta(m_color, a);
+                if constexpr (Rules::is_restricted_king_move) {
+                        auto after = m_position;
+                        after ^= d.m_position;
+                        d.m_mrpk = m_mrpk;
+                        d.m_mrpk.make(m_color, a, after);
+                        d.m_mrpk ^= m_mrpk;
+                }
+                d.m_color = static_cast<color>(std::to_underlying(m_color) ^ std::to_underlying(not m_color));
+                return d;
+        }
+
+        // Makes the action of a delta, or takes it back.
+        constexpr auto operator^=(basic_state const& d) noexcept
+                -> basic_state&
+        {
+                m_position ^= d.m_position;
+                if constexpr (Rules::is_restricted_king_move) {
+                        m_mrpk ^= d.m_mrpk;
+                }
+                m_color = static_cast<color>(std::to_underlying(m_color) ^ std::to_underlying(d.m_color));
+                return *this;
+        }
+
         [[nodiscard]] constexpr auto make(auto const& a) noexcept
         {
                 m_position.make(m_color, a);

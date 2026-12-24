@@ -28,13 +28,14 @@ class most_recently_pushed_king
         using index_type = index_t<mask_type>;
         using set_type   = set_t<mask_type>;
 
-        // A side that is not counted has a count of zero and the first index, so that equal histories compare equal.
-        std::array<index_type, 2> m_index{};
+        // A side that is not counted has a count of zero and the first index, so that equal histories compare equal. Numbers
+        // rather than indices, whose xor need not be a square.
+        std::array<std::uint8_t, 2> m_index{};
         std::array<std::uint8_t, 2> m_count{};
 
         constexpr auto reset(color c) noexcept
         {
-                m_index[std::to_underlying(c)] = index_type();
+                m_index[std::to_underlying(c)] = 0;
                 m_count[std::to_underlying(c)] = 0;
         }
 
@@ -45,7 +46,7 @@ public:
         [[nodiscard]] constexpr auto index(color c) const noexcept
                 -> index_type
         {
-                return m_index[std::to_underlying(c)];
+                return index_type(m_index[std::to_underlying(c)]);
         }
 
         [[nodiscard]] constexpr auto count(color c) const noexcept
@@ -64,8 +65,21 @@ public:
         constexpr auto set(color c, index_type sq, int n) noexcept
         {
                 assert(0 < n and n <= Rules::max_same_king_move);
-                m_index[std::to_underlying(c)] = sq;
+                m_index[std::to_underlying(c)] = static_cast<std::uint8_t>(static_cast<std::size_t>(sq));
+                assert(index(c) == sq);
                 m_count[std::to_underlying(c)] = static_cast<std::uint8_t>(n);
+        }
+
+        // Makes the change that a delta holds, or takes it back.
+        constexpr auto operator^=(most_recently_pushed_king const& d) noexcept
+                -> most_recently_pushed_king&
+        {
+                for (auto const c : {color::black, color::white}) {
+                        auto const i = std::to_underlying(c);
+                        m_index[i]   = static_cast<std::uint8_t>(m_index[i] ^ d.m_index[i]);
+                        m_count[i]   = static_cast<std::uint8_t>(m_count[i] ^ d.m_count[i]);
+                }
+                return *this;
         }
 
         // Follows an action by a side, given the position it leads to.
