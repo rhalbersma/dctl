@@ -9,11 +9,10 @@
 #include <ludi/dctl/ui/pdn/state.hpp>        // read
 #include <ludi/dctl/variant.hpp>             // variants
 #include <ludi/tree/concepts/transition.hpp> // transition
-#include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_GT
+#include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_GT
 #include <algorithm>                         // copy_if, equal
 #include <cstddef>                           // size_t
 #include <iterator>                          // back_inserter
-#include <tuple>                             // tuple
 #include <vector>                            // vector
 
 namespace {
@@ -21,12 +20,6 @@ namespace {
 using namespace ludi::dctl;
 
 BOOST_AUTO_TEST_SUITE(Transition)
-
-using Successors = std::tuple<
-        basic_successor<variants::international>,
-        basic_successor<variants::frisian>,
-        basic_successor<variants::italian>,
-        basic_successor<variants::checkers>>;
 
 // A stage has the actions it is about, in the order in which the successor has them.
 template<class Stage>
@@ -79,12 +72,13 @@ void walk(basic_state<V> const& s, std::size_t depth, counts& met)
         }
 }
 
-BOOST_AUTO_TEST_CASE_TEMPLATE(StagesPartitionTheActions, T, Successors)
+// Named by its variant and not by a type that knows it: MSVC takes a state's spec for another template argument.
+template<variant const& V>
+void check_stages()
 {
-        constexpr auto depth           = 6UZ;
-        static constexpr auto const& V = T::state_type::spec;
-        auto met                       = counts();
-        walk<V>(T::state_type::initial(), depth, met);
+        constexpr auto depth = 6UZ;
+        auto met             = counts();
+        walk<V>(basic_state<V>::initial(), depth, met);
         walk<V>(pdn::read<V>()("W:WK29,9,10,22:BK4,19,23"), depth, met);
         walk<V>(pdn::read<V>()("W:WK32,9,30:B12,K2"), depth, met);
         BOOST_CHECK_GT(met.jumps, 0);
@@ -94,6 +88,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(StagesPartitionTheActions, T, Successors)
 }
 
 // NOLINTEND(readability-redundant-parentheses)
+
+BOOST_AUTO_TEST_CASE(StagesPartitionTheActions)
+{
+        check_stages<variants::international>();
+        check_stages<variants::frisian>();
+        check_stages<variants::italian>();
+        check_stages<variants::checkers>();
+}
 
 BOOST_AUTO_TEST_SUITE_END()
 
