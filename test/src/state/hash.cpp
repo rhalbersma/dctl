@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE(DistinctStatesHaveDistinctHashes)
 
 template<class Position>
 auto digest_of_two_pawns()
-        -> std::size_t
+        -> std::uint64_t
 {
         using mask_type  = mask_t<Position>;
         using set_type   = set_t<mask_type>;
