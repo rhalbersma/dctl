@@ -13,6 +13,7 @@
 #include <array>                                 // array
 #include <cassert>                               // assert
 #include <compare>                               // strong_ordering
+#include <cstddef>                               // size_t
 #include <cstdint>                               // uint8_t
 #include <utility>                               // to_underlying
 

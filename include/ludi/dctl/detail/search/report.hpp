@@ -40,7 +40,7 @@ void announce(auto const& state, int depth)
 }
 
 // The score, the nominal, mean and greatest depth, the nodes and their number per second, and the table's use in permille.
-void report(int depth, auto const& found, Statistics const& statistics, std::chrono::milliseconds time, auto const& cache)
+void report(int depth, auto const& found, Statistics const& statistics, std::chrono::milliseconds time, auto const& table)
 {
         constexpr auto score_width = 3;
         constexpr auto depth_width = 2;
@@ -51,7 +51,7 @@ void report(int depth, auto const& found, Statistics const& statistics, std::chr
         constexpr auto permille    = 1000.0;
 
         auto const nps      = static_cast<double>(found.nodes) / std::chrono::duration<double>(time).count();
-        auto const hashfull = permille * static_cast<double>(cache.size()) / static_cast<double>(cache.capacity());
+        auto const hashfull = permille * static_cast<double>(table.size()) / static_cast<double>(table.capacity());
         std::cout << "info score " << std::setw(score_width) << std::right << print(found.value)
                   << " depth " << std::setw(depth_width) << depth
                   << std::fixed << std::setprecision(1) << "/" << boost::accumulators::mean(statistics.ply())
