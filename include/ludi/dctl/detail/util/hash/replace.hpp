@@ -22,7 +22,7 @@ struct EmptyOldMin
                 using tag_type = Value::first_type;
 
                 // 1) fill an empty slot or replace an existing entry with the same tag
-                for (auto it = first; it != last; ++it) {
+                for (ForwardIterator it = first; it != last; ++it) {
                         if (it->first == tag_type{0}) {
                                 *it = value;
                                 return true;
@@ -35,8 +35,8 @@ struct EmptyOldMin
                 }
 
                 // 2) replace the minimal entry with respect to the Predicate
-                auto it = std::min_element(first, last, Predicate());
-                *it     = value;
+                ForwardIterator const it = std::min_element(first, last, Predicate());
+                *it                      = value;
                 return false;
         }
 };

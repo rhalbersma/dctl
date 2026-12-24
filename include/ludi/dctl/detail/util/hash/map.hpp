@@ -54,12 +54,12 @@ public:
                 resize(default_size);
         }
 
-        auto size() const noexcept
+        [[nodiscard]] auto size() const noexcept
         {
                 return size_;
         }
 
-        auto max_size() const noexcept
+        [[nodiscard]] auto max_size() const noexcept
         {
                 return max_set_count() * N;
         }
@@ -72,12 +72,12 @@ public:
                 clear();
         }
 
-        auto capacity() const noexcept
+        [[nodiscard]] auto capacity() const noexcept
         {
                 return set_count() * N;
         }
 
-        auto empty() const noexcept
+        [[nodiscard]] auto empty() const noexcept
         {
                 return size() == 0;
         }
@@ -96,7 +96,7 @@ public:
                 size_ += Replace{}(set.begin(), set.end(), value_type(hash, t));
         }
 
-        auto find(key_type hash) const
+        [[nodiscard]] auto find(key_type hash) const
                 -> T const*
         {
                 auto const& set = data_[index(hash)];
@@ -105,17 +105,17 @@ public:
         }
 
 private:
-        auto set_count() const noexcept
+        [[nodiscard]] auto set_count() const noexcept
         {
                 return data_.size();
         }
 
-        auto max_set_count() const noexcept
+        [[nodiscard]] auto max_set_count() const noexcept
         {
                 return data_.max_size();
         }
 
-        auto index(key_type hash) const noexcept
+        [[nodiscard]] auto index(key_type hash) const noexcept
         {
                 return static_cast<size_type>(hash) & (set_count() - 1); // % set_count()
         }
