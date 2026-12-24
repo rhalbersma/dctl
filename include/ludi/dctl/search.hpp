@@ -9,7 +9,7 @@
 #include <ludi/dctl/detail/eval/score.hpp>          // score
 #include <ludi/dctl/detail/search/objective.hpp>    // IWYU pragma: export; goal, search_objective, terminal_value
 #include <ludi/dctl/detail/search/report.hpp>       // announce, print_line, report
-#include <ludi/dctl/detail/search/table.hpp>        // cache, table_ref
+#include <ludi/dctl/detail/search/table.hpp>        // cache, state_hash, table_ref
 #include <ludi/dctl/detail/util/statistics.hpp>     // Statistics
 #include <ludi/dctl/detail/util/stopwatch.hpp>      // Stopwatch
 #include <ludi/tree/search/principal_variation.hpp> // principal_variation_search
@@ -22,7 +22,7 @@ namespace ludi::dctl {
 template<class State, search_objective O = search_objective{}>
 class search
 {
-        detail::search::cache<State> m_cache;
+        detail::search::cache m_cache;
 
 public:
         // The score of a state at a depth, after printing the best line at every second depth up to it.
@@ -37,7 +37,8 @@ public:
                                 statistics.collect(static_cast<int>(n.ply()));
                                 return terminal_value<O>(transition, n.state());
                         },
-                        detail::search::table_ref<State>(&m_cache)
+                        detail::search::state_hash<State>(),
+                        detail::search::table_ref(&m_cache)
                 );
 
                 detail::search::announce(s, depth);

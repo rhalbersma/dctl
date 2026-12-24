@@ -6,42 +6,43 @@
 #ifndef LUDI_DCTL_DETAIL_SEARCH_TABLE_HPP
 #define LUDI_DCTL_DETAIL_SEARCH_TABLE_HPP
 
-#include <ludi/dctl/detail/state/hash.hpp>             // IWYU pragma: keep; tag_invoke
-#include <ludi/dctl/detail/util/hash/combine_hash.hpp> // combine_hash
-#include <ludi/dctl/detail/util/hash/extract.hpp>      // UpperBits
-#include <ludi/dctl/detail/util/hash/map.hpp>          // set_associative_cache
-#include <ludi/dctl/detail/util/hash/replace.hpp>      // EmptyOldMin, Shallowest
-#include <ludi/tree/search/transposition.hpp>          // transposition
-#include <xstd/misc/functional/hash.hpp>               // hash
+#include <ludi/dctl/detail/state/hash.hpp>        // IWYU pragma: keep; tag_invoke
+#include <ludi/dctl/detail/util/hash/map.hpp>     // set_associative_cache
+#include <ludi/dctl/detail/util/hash/replace.hpp> // EmptyOldMin, Shallowest
+#include <ludi/tree/search/transposition.hpp>     // transposition
+#include <xstd/misc/functional/hash.hpp>          // hash
+#include <xstd/misc/functional/hash2_combine.hpp> // hash2_combine
+#include <cstdint>                                // uint64_t
 
 namespace ludi::dctl::detail::search {
 
 inline constexpr auto entries_per_set = 4UZ;
 
-// Keeps the deepest results of the states that share a set.
-template<class State>
-using cache = hash::set_associative_cache<State, ludi::tree::transposition, entries_per_set, hash::EmptyOldMin<hash::Shallowest>, extract::UpperBits, xstd::hash<State, hash::combine_hash>>;
+using cache = hash::set_associative_cache<ludi::tree::transposition, entries_per_set, hash::EmptyOldMin<hash::Shallowest>>;
 
-// Lends a cache to a search, which owns the table it is given.
+// A state is a few words, which take no longer to hash than what an action changes in them.
 template<class State>
+using state_hash = xstd::hash<State, xstd::hash2_combine>;
+
+// The search owns its table, so a cache that outlives a search is lent to it.
 class table_ref
 {
-        cache<State>* m_cache;
+        cache* m_cache;
 
 public:
-        [[nodiscard]] explicit table_ref(cache<State>* c) noexcept
+        [[nodiscard]] explicit table_ref(cache* c) noexcept
                 : m_cache(c)
         {}
 
-        [[nodiscard]] auto find(State const& s) const
+        [[nodiscard]] auto find(std::uint64_t hash) const
                 -> ludi::tree::transposition const*
         {
-                return m_cache->find(s);
+                return m_cache->find(hash);
         }
 
-        void insert(State const& s, ludi::tree::transposition const& t)
+        void insert(std::uint64_t hash, ludi::tree::transposition const& t)
         {
-                m_cache->insert(s, t);
+                m_cache->insert(hash, t);
         }
 };
 

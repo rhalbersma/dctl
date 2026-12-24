@@ -3,24 +3,27 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <ludi/dctl/board.hpp>             // basic_board, boards
-#include <ludi/dctl/state/basic_state.hpp> // basic_state, nullmove
-#include <ludi/dctl/state/hash.hpp>        // IWYU pragma: keep; tag_invoke
-#include <ludi/dctl/state/position.hpp>    // position
-#include <ludi/dctl/transition.hpp>        // basic_successor
-#include <ludi/dctl/ui/pdn/state.hpp>      // read
-#include <ludi/dctl/util/type_traits.hpp>  // index_t, mask_t, set_t
-#include <ludi/dctl/variant.hpp>           // variants
-#include <xstd/misc/functional/hash.hpp>   // hash
-#include <boost/hash2/fnv1a.hpp>           // fnv1a_64
-#include <boost/hash2/hash_append.hpp>     // hash_append
-#include <boost/hash2/xxhash.hpp>          // xxhash_64
-#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <algorithm>                       // sort, unique
-#include <cstddef>                         // size_t
-#include <cstdint>                         // uint64_t
-#include <string>                          // string
-#include <vector>                          // vector
+#include <ludi/dctl/board.hpp>               // basic_board, boards
+#include <ludi/dctl/detail/search/table.hpp> // state_hash
+#include <ludi/dctl/state/basic_state.hpp>   // basic_state, nullmove
+#include <ludi/dctl/state/hash.hpp>          // IWYU pragma: keep; tag_invoke
+#include <ludi/dctl/state/position.hpp>      // position
+#include <ludi/dctl/transition.hpp>          // basic_successor
+#include <ludi/dctl/ui/pdn/state.hpp>        // read
+#include <ludi/dctl/util/type_traits.hpp>    // index_t, mask_t, set_t
+#include <ludi/dctl/variant.hpp>             // variants
+#include <xstd/misc/functional/hash.hpp>     // hash
+#include <boost/hash2/fnv1a.hpp>             // fnv1a_64
+#include <boost/hash2/hash_append.hpp>       // hash_append
+#include <boost/hash2/xxhash.hpp>            // xxhash_64
+#include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_LT
+#include <algorithm>                         // sort, unique
+#include <cmath>                             // abs, sqrt
+#include <cstddef>                           // size_t
+#include <cstdint>                           // uint64_t
+#include <format>                            // format
+#include <string>                            // string
+#include <vector>                            // vector
 
 namespace {
 
@@ -144,6 +147,54 @@ BOOST_AUTO_TEST_CASE(AStateHashesAtCompileTime)
         };
         constexpr auto at_compile_time = digest();
         BOOST_CHECK_EQUAL(digest(), at_compile_time);
+}
+
+// The search's own hash, on the states of its own table.
+BOOST_AUTO_TEST_CASE(EverySquareAndSideToMoveHashesApart)
+{
+        using hash                 = detail::search::state_hash<basic_state<variants::international>>;
+        constexpr auto num_squares = 45;
+        auto hashes                = std::vector<std::size_t>();
+        for (auto sq = 1; sq <= num_squares; ++sq) {
+                for (auto const* const side : {"W", "B"}) {
+                        hashes.push_back(hash()(pdn::read<variants::international>{}(std::format("{}:B{}:W", side, sq))));
+                }
+        }
+        std::ranges::sort(hashes);
+        BOOST_CHECK_EQUAL(hashes.size(), 2UZ * num_squares);
+        BOOST_CHECK(std::ranges::unique(hashes).empty());
+}
+
+// The chi-squared statistic of states over a table's sets, within six standard deviations of a random hash's.
+BOOST_AUTO_TEST_CASE(SpreadsStatesOverATable)
+{
+        using state_type          = basic_state<variants::international>;
+        using hash                = detail::search::state_hash<state_type>;
+        using transition          = basic_successor<variants::international>;
+        constexpr auto num_sets   = 1024UZ;
+        constexpr auto num_states = num_sets * 16;
+        auto states               = std::vector{state_type::initial()};
+        for (auto i = 0UZ; states.size() < num_states; ++i) {
+                auto const s = states[i];
+                for (auto const& a : transition::actions(s)) {
+                        states.push_back(transition::result(s, a));
+                }
+        }
+        std::ranges::sort(states);
+        auto const repeated = std::ranges::unique(states);
+        states.erase(repeated.begin(), repeated.end());
+
+        auto counts = std::vector<double>(num_sets);
+        for (auto const& s : states) {
+                ++counts[hash()(s) % num_sets];
+        }
+        auto const expected = static_cast<double>(states.size()) / num_sets;
+        auto chi_squared    = 0.0;
+        for (auto const n : counts) {
+                chi_squared += (n - expected) * (n - expected) / expected;
+        }
+        constexpr auto degrees_of_freedom = num_sets - 1.0;
+        BOOST_CHECK_LT(std::abs(chi_squared - degrees_of_freedom), 6 * std::sqrt(2 * degrees_of_freedom));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

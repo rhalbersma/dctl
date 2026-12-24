@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <ludi/dctl.hpp>                      // the whole library beside the search
-#include <ludi/dctl/detail/search/table.hpp>  // cache, table_ref
+#include <ludi/dctl/detail/search/table.hpp>  // cache, state_hash, table_ref
 #include <ludi/dctl/search.hpp>               // goal, search_objective, terminal_value
 #include <ludi/dctl/state.hpp>                // basic_state
 #include <ludi/dctl/transition.hpp>           // basic_successor
@@ -45,8 +45,9 @@ BOOST_FIXTURE_TEST_CASE(FindsTheLongestWins, search_suite::fixture<state>)
 // Each state finds its own result, and none finds that of a state with another side to move or another king.
 BOOST_AUTO_TEST_CASE(TheTableTellsStatesApart)
 {
-        auto cache        = detail::search::cache<state>();
-        auto table        = detail::search::table_ref<state>(&cache);
+        auto cache        = detail::search::cache();
+        auto table        = detail::search::table_ref(&cache);
+        auto const hash   = detail::search::state_hash<state>();
         auto const states = std::vector{
                 read{}("W:W31:B20"),
                 read{}("B:W31:B20"),
@@ -56,11 +57,11 @@ BOOST_AUTO_TEST_CASE(TheTableTellsStatesApart)
                 state::initial()
         };
         for (auto depth = 1; auto const& s : states) {
-                BOOST_CHECK(table.find(s) == nullptr);
-                table.insert(s, ludi::tree::transposition(0, ludi::tree::bound::exact, depth++, 0));
+                BOOST_CHECK(table.find(hash(s)) == nullptr);
+                table.insert(hash(s), ludi::tree::transposition(0, ludi::tree::bound::exact, depth++, 0));
         }
         for (auto depth = 1; auto const& s : states) {
-                auto const* const entry = table.find(s);
+                auto const* const entry = table.find(hash(s));
                 BOOST_CHECK(entry != nullptr and entry->depth() == depth);
                 ++depth;
         }
