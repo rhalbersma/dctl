@@ -15,6 +15,7 @@
 #include <ludi/dctl/detail/transition/king_jumps.hpp> // king_jumps
 #include <ludi/dctl/detail/transition/pawn_jumps.hpp> // pawn_jumps
 #include <ludi/dctl/detail/util/type_traits.hpp>      // rules_t, board_t
+#include <algorithm>                                  // all_of
 #include <concepts>                                   // same_as
 #include <cstddef>                                    // size_t
 #include <type_traits>                                // conditional_t
@@ -98,6 +99,15 @@ public:
                 container_type<State, basic_action<rules_t<State>, board_t<State>>> actions;
                 generate(state, actions);
                 return actions.size();
+        }
+
+        // Whether a predicate holds for every jump, up to the first one it fails for. The jumps are all found first: a later
+        // one can take precedence over the ones before, or repeat one of them.
+        template<class State>
+        [[nodiscard]] static constexpr auto all_of(State const& state, auto&& pred)
+                -> bool
+        {
+                return std::ranges::all_of(generate(state), pred);
         }
 
         template<class State, class SequenceContainer = default_container<basic_action<rules_t<State>, board_t<State>>>>

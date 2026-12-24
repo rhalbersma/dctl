@@ -13,6 +13,7 @@
 #include <ludi/dctl/detail/transition/successor_generator.hpp> // successor_generator
 #include <ludi/dctl/detail/util/type_traits.hpp>               // board_t, rules_t
 #include <ludi/dctl/detail/variant.hpp>                        // variant
+#include <concepts>                                            // predicate
 #include <cstddef>                                             // size_t
 
 namespace ludi::dctl {
@@ -32,6 +33,14 @@ public:
                 -> default_container<action_type>
         {
                 return generator::generate(s);
+        }
+
+        // Whether a predicate holds for every action, in the order of actions(s), up to the first one it fails for.
+        // It lists the captures only, and none of the other moves.
+        [[nodiscard]] static constexpr auto all_of(state_type const& s, std::predicate<action_type const&> auto pred)
+                -> bool
+        {
+                return generator::all_of(s, pred);
         }
 
         [[nodiscard]] static constexpr auto size(state_type const& s) noexcept
