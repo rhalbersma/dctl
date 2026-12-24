@@ -11,6 +11,7 @@
 #include <ludi/dctl/detail/transition/container.hpp> // default_container
 #include <ludi/dctl/detail/transition/moves.hpp>     // moves
 #include <ludi/dctl/detail/util/type_traits.hpp>     // board_t, rules_t
+#include <xstd/misc/attributes/indeterminate.hpp>    // XSTD_INDETERMINATE
 #include <type_traits>                               // true_type
 
 namespace ludi::dctl::detail {
@@ -44,7 +45,7 @@ public:
         [[nodiscard]] static constexpr auto generate(State const& state)
                 -> SequenceContainer
         {
-                SequenceContainer actions;
+                [[XSTD_INDETERMINATE]] SequenceContainer actions;
                 generate(state, actions);
                 return actions;
         }

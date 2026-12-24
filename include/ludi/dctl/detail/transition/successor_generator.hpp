@@ -10,12 +10,13 @@
 #include <ludi/dctl/detail/rules/type_traits.hpp>
 #include <ludi/dctl/detail/state/color.hpp> // black
 #include <ludi/dctl/detail/transition/container.hpp>
-#include <ludi/dctl/detail/transition/jumps.hpp> // jumps
-#include <ludi/dctl/detail/transition/moves.hpp> // moves
-#include <ludi/dctl/detail/util/type_traits.hpp> // board_t, rules_t
-#include <algorithm>                             // all_of
-#include <cassert>                               // assert
-#include <type_traits>                           // false_type
+#include <ludi/dctl/detail/transition/jumps.hpp>  // jumps
+#include <ludi/dctl/detail/transition/moves.hpp>  // moves
+#include <ludi/dctl/detail/util/type_traits.hpp>  // board_t, rules_t
+#include <xstd/misc/attributes/indeterminate.hpp> // XSTD_INDETERMINATE
+#include <algorithm>                              // all_of
+#include <cassert>                                // assert
+#include <type_traits>                            // false_type
 
 namespace ludi::dctl::detail {
 
@@ -81,7 +82,7 @@ public:
         [[nodiscard]] static constexpr auto generate(State const& state)
                 -> SequenceContainer
         {
-                SequenceContainer actions;
+                [[XSTD_INDETERMINATE]] SequenceContainer actions;
                 generate(state, actions);
                 return actions;
         }
@@ -90,7 +91,7 @@ public:
         [[nodiscard]] static constexpr auto generate(State const& state)
                 -> SequenceContainer
         {
-                SequenceContainer actions;
+                [[XSTD_INDETERMINATE]] SequenceContainer actions;
                 generate<Color>(state, actions);
                 return actions;
         }

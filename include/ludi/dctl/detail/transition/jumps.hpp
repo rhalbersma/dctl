@@ -15,6 +15,7 @@
 #include <ludi/dctl/detail/transition/king_jumps.hpp> // king_jumps
 #include <ludi/dctl/detail/transition/pawn_jumps.hpp> // pawn_jumps
 #include <ludi/dctl/detail/util/type_traits.hpp>      // rules_t, board_t
+#include <xstd/misc/attributes/indeterminate.hpp>     // XSTD_INDETERMINATE
 #include <algorithm>                                  // all_of
 #include <concepts>                                   // same_as
 #include <cstddef>                                    // size_t
@@ -96,7 +97,7 @@ public:
         template<class State>
         [[nodiscard]] static constexpr auto count(State const& state)
         {
-                container_type<State, basic_action<rules_t<State>, board_t<State>>> actions;
+                [[XSTD_INDETERMINATE]] container_type<State, basic_action<rules_t<State>, board_t<State>>> actions;
                 generate(state, actions);
                 return actions.size();
         }
@@ -114,7 +115,7 @@ public:
         // NOLINTNEXTLINE(bugprone-exception-escape): a list that outgrows its place may run out of memory, which terminates
         [[nodiscard]] static constexpr auto generate(State const& state) noexcept
         {
-                SequenceContainer actions;
+                [[XSTD_INDETERMINATE]] SequenceContainer actions;
                 generate(state, actions);
                 return actions;
         }
