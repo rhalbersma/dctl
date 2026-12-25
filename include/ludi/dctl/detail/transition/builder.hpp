@@ -131,7 +131,7 @@ public:
 
         [[nodiscard]] constexpr auto is_last_jumped_king(index_type const sq) const noexcept
         {
-                return m_state.pieces(king_c).contains(sq);
+                return m_state.pieces(king_c)[sq];
         }
 
         [[nodiscard]] constexpr auto with() const noexcept
@@ -157,7 +157,7 @@ public:
 private:
         [[nodiscard]] constexpr auto is_king(index_type sq) const noexcept
         {
-                return m_state.pieces(king_c).contains(sq);
+                return m_state.pieces(king_c)[sq];
         }
 
         constexpr auto precedence_duplicates() const

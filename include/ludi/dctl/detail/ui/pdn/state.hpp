@@ -130,7 +130,7 @@ struct write
                         auto const bb = s.pieces(c);
                         auto n        = static_cast<std::size_t>(0);
                         for (index_t<basic_mask<board_type>> const sq : bb) {
-                                if (s.pieces(king_c).contains(sq)) {
+                                if (s.pieces(king_c)[sq]) {
                                         sstr << Token::king; // king tag
                                 }
                                 sstr << ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::square>(sq)); // square number

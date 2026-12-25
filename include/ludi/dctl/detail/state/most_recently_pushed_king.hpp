@@ -91,7 +91,7 @@ public:
                 } else {
                         reset(c);
                 }
-                if (a.is_jump() and count(not c) != 0 and (position.pieces(not c, pawn_c).empty() or a.captured_pieces().contains(index(not c)))) {
+                if (a.is_jump() and count(not c) != 0 and (position.pieces(not c, pawn_c).empty() or a.captured_pieces()[index(not c)])) {
                         reset(not c);
                 }
         }

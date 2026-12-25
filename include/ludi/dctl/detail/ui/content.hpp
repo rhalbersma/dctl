@@ -16,14 +16,14 @@ namespace ludi::dctl {
 template<class Token, class Position>
 constexpr auto content(Position const& p, index_t<mask_t<Position>> const n) noexcept
 {
-        if (p.pieces(black_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
+        if (p.pieces(black_c)[n]) {
+                if (p.pieces(king_c)[n]) {
                         return Token::kings[std::to_underlying(black_c())];
                 }
                 return Token::pawns[std::to_underlying(black_c())];
         }
-        if (p.pieces(white_c).contains(n)) {
-                if (p.pieces(king_c).contains(n)) {
+        if (p.pieces(white_c)[n]) {
+                if (p.pieces(king_c)[n]) {
                         return Token::kings[std::to_underlying(white_c())];
                 }
                 return Token::pawns[std::to_underlying(white_c())];

@@ -60,7 +60,7 @@ private:
         {
                 raii::capture const guard1{ludi::geom::step<dir(), -1>(sq), builder};
                 if constexpr (rules_type::is_passing_promotion) {
-                        if (mask_type::promotion(Side).contains(sq)) {
+                        if (mask_type::promotion(Side)[sq]) {
                                 raii::king_targets const guard2{builder};
                                 if (not king_jumps::next_target_passing_promotion(dir, sq, builder)) {
                                         builder.finalize(sq, piece::king);
@@ -75,7 +75,7 @@ private:
                         if (next_target(dir, sq, builder)) {
                                 return;
                         }
-                        builder.finalize(sq, mask_type::promotion(Side).contains(sq) ? piece::king : piece::pawn);
+                        builder.finalize(sq, mask_type::promotion(Side)[sq] ? piece::king : piece::pawn);
                 }
         }
 
@@ -86,7 +86,7 @@ private:
                 });
 
                 return ludi::geom::fold_or<scan_directions>([&](auto next) {
-                        if (not ludi::geom::hop_from<next()>(builder.targets(), builder.pieces(empty_c)).contains(sq)) {
+                        if (not ludi::geom::hop_from<next()>(builder.targets(), builder.pieces(empty_c))[sq]) {
                                 return false;
                         }
                         capture(next, ludi::geom::step<next(), 2>(sq), builder);

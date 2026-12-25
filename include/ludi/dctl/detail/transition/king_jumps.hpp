@@ -46,9 +46,9 @@ public:
                                                 return false;
                                         }
                                         auto const first = ludi::geom::nearest<dir()>(blockers);
-                                        return ludi::geom::hop_over<dir()>(targets, empty).contains(first);
+                                        return ludi::geom::hop_over<dir()>(targets, empty)[first];
                                 } else {
-                                        return ludi::geom::hop_from<dir()>(targets, empty).contains(from_sq);
+                                        return ludi::geom::hop_from<dir()>(targets, empty)[from_sq];
                                 }
                         });
                 });
@@ -67,12 +67,12 @@ public:
                                                 return;
                                         }
                                         auto const first = ludi::geom::nearest<dir()>(blockers);
-                                        if (not ludi::geom::hop_over<dir()>(builder.targets(), builder.pieces(empty_c)).contains(first)) {
+                                        if (not ludi::geom::hop_over<dir()>(builder.targets(), builder.pieces(empty_c))[first]) {
                                                 return;
                                         }
                                         capture(dir, ludi::geom::step<dir()>(first), builder);
                                 } else {
-                                        if (not ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c)).contains(from_sq)) {
+                                        if (not ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c))[from_sq]) {
                                                 return;
                                         }
                                         capture(dir, ludi::geom::step<dir(), 2>(from_sq), builder);
@@ -163,12 +163,12 @@ private:
                                         return false;
                                 }
                                 auto const first = ludi::geom::nearest<dir()>(blockers);
-                                if (not ludi::geom::hop_over<dir()>(builder.targets(), builder.pieces(empty_c)).contains(first)) {
+                                if (not ludi::geom::hop_over<dir()>(builder.targets(), builder.pieces(empty_c))[first]) {
                                         return false;
                                 }
                                 capture(dir, ludi::geom::step<dir()>(first), builder);
                         } else {
-                                if (not ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c)).contains(sq)) {
+                                if (not ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c))[sq]) {
                                         return false;
                                 }
                                 capture(dir, ludi::geom::step<dir(), 2>(sq), builder);
