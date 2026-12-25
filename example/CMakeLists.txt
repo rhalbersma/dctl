@@ -11,6 +11,8 @@ file(
     ${current_source_dir}/*.cpp
 )
 
+find_package(Threads REQUIRED)
+
 foreach(t ${targets})
     cmake_path(GET t STEM target_id)
     add_executable(example.${target_id} ${t})
@@ -18,5 +20,6 @@ foreach(t ${targets})
         example.${target_id} PRIVATE
         ludi::dctl
         ludi_dctl_test_options
+        Threads::Threads
     )
 endforeach()

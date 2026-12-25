@@ -37,6 +37,9 @@ The first release, 0.1.0. What it changes from dctl as it stood before December 
   `{}`, or in algebraic, `{:a}`, or numeric notation, `{:n}`. The library no longer uses iostreams: `operator<<`, the
   manipulators `diag`, `fen`, `algebraic`, `numeric`, `setpushsep` and `setjumpsep`, and `str_numeric` and
   `str_algebraic` are gone.
+- `<ludi/dctl/ui/hub.hpp>` is new: an engine for version 2 of the Hub protocol, over any channel that gives it lines,
+  and `example/hub.cpp` for one over the standard input and output.
+- `search::deepen` hands over what it finds at each depth, and can be stopped. `analyze` is built on it.
 - `search::remember_line` puts a line into the hash table, for the next search to try first.
 - States and actions have Boost.Hash2 hooks. The search hashes a state by Zobrist hashing, updated by what an action
   changes (#64).

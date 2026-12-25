@@ -148,7 +148,9 @@ target_sources(
         include/ludi/dctl/detail/rules/thai.hpp
         include/ludi/dctl/detail/rules/type_traits.hpp
         include/ludi/dctl/detail/search/objective.hpp
+        include/ludi/dctl/detail/search/iteration.hpp
         include/ludi/dctl/detail/search/report.hpp
+        include/ludi/dctl/detail/search/search.hpp
         include/ludi/dctl/detail/search/table.hpp
         include/ludi/dctl/detail/state/basic_state.hpp
         include/ludi/dctl/detail/state/color.hpp
@@ -179,8 +181,14 @@ target_sources(
         include/ludi/dctl/detail/ui/basic_token_set.hpp
         include/ludi/dctl/detail/ui/color.hpp
         include/ludi/dctl/detail/ui/diagram.hpp
+        include/ludi/dctl/detail/ui/hub/action.hpp
+        include/ludi/dctl/detail/ui/hub/engine.hpp
+        include/ludi/dctl/detail/ui/hub/limits.hpp
+        include/ludi/dctl/detail/ui/hub/line.hpp
+        include/ludi/dctl/detail/ui/hub/player.hpp
         include/ludi/dctl/detail/ui/pdn/state.hpp
         include/ludi/dctl/detail/ui/scanner.hpp
+        include/ludi/dctl/detail/ui/squares.hpp
         include/ludi/dctl/detail/util/hash/map.hpp
         include/ludi/dctl/detail/util/hash/replace.hpp
         include/ludi/dctl/detail/util/statistics.hpp
@@ -246,6 +254,7 @@ target_sources(
         include/ludi/dctl/ui/dxp.hpp
         include/ludi/dctl/ui/dxp/message.hpp
         include/ludi/dctl/ui/dxp/state.hpp
+        include/ludi/dctl/ui/hub.hpp
         include/ludi/dctl/ui/pdn.hpp
         include/ludi/dctl/ui/pdn/state.hpp
         include/ludi/dctl/ui/string.hpp

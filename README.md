@@ -44,13 +44,14 @@ The DCTL provides a series of [C++ templates](http://en.wikipedia.org/wiki/Templ
 
 ## Road-map
 
-The DCTL does not yet provide a fully functioning game engine that can be plugged into a GUI. It is currently not possible to play a game against a program based on the DCTL. Functionality being planned includes:
+The library has an engine that a graphical interface can play against: `example/hub.cpp` speaks version 2 of the [Hub protocol](https://github.com/rhalbersma/hub/blob/master/protocol.txt), for international draughts and its killer, breakthrough, Frisian and losing variants. Functionality being planned includes:
 
-* [ ] a generic engine class template
-* [ ] support for the [Checkerboard GUI](http://www.fierz.ch/cbdeveloper.php)
-* [ ] support for the [GUIDE protocol](http://damforum.nl/bb3/download/file.php?id=864)
+* [x] support for the [Hub protocol](https://github.com/rhalbersma/hub/blob/master/protocol.txt)
 * [ ] support for the [DamExchange protocol](http://www.mesander.nl/damexchange/edxpmain.htm)
-* [ ] endgame database generation
+* [ ] support for games in [PDN](https://pdn.fmjd.org/)
+* [ ] support for the [CheckerBoard interface](http://www.fierz.ch/cbdeveloper.php)
+* [ ] draws by repetition in the search
+* [ ] endgame databases, from ludi-egdb
 
 ## Requirements
 
