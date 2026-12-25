@@ -63,7 +63,7 @@ constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provid
         -> void
 {
         auto const narrow = [](auto n) -> std::uint16_t { return static_cast<std::uint16_t>(static_cast<std::size_t>(n)); };
-        pr.hash_append(h, f, std::array{narrow(v->index(color::black)), narrow(v->index(color::white)), narrow(v->count(color::black)), narrow(v->count(color::white))});
+        pr.hash_append(h, f, std::array{narrow(v->square(color::black)), narrow(v->square(color::white)), narrow(v->count(color::black)), narrow(v->count(color::white))});
 }
 
 template<class Provider, class Hash, class Flavor, variant const& V>

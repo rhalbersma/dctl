@@ -10,7 +10,7 @@
 #include <ludi/dctl/state/position.hpp>      // position
 #include <ludi/dctl/transition.hpp>          // basic_successor
 #include <ludi/dctl/ui/pdn/state.hpp>        // read
-#include <ludi/dctl/util/type_traits.hpp>    // index_t, mask_t, set_t
+#include <ludi/dctl/util/type_traits.hpp>    // mask_t, set_t, square_t
 #include <ludi/dctl/variant.hpp>             // variants
 #include <xstd/misc/functional/hash.hpp>     // hash
 #include <boost/hash2/fnv1a.hpp>             // fnv1a_64
@@ -105,12 +105,12 @@ template<class Position>
 auto digest_of_two_pawns()
         -> std::uint64_t
 {
-        using mask_type  = mask_t<Position>;
-        using set_type   = set_t<mask_type>;
-        using index_type = index_t<mask_type>;
-        using board_type = Position::board_type;
-        auto h           = boost::hash2::xxhash_64();
-        boost::hash2::hash_append(h, {}, Position(set_type{index_type(board_type::from_numeric(1))}, set_type{index_type(board_type::from_numeric(50))})); // NOLINT(readability-magic-numbers): the last square
+        using mask_type   = mask_t<Position>;
+        using set_type    = set_t<mask_type>;
+        using square_type = square_t<mask_type>;
+        using board_type  = Position::board_type;
+        auto h            = boost::hash2::xxhash_64();
+        boost::hash2::hash_append(h, {}, Position(set_type{square_type(board_type::from_numeric(1))}, set_type{square_type(board_type::from_numeric(50))})); // NOLINT(readability-magic-numbers): the last square
         return h.result();
 }
 

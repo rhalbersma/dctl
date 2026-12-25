@@ -8,8 +8,8 @@
 
 #include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
 #include <ludi/dctl/detail/util/type_traits.hpp> // set_t
-#include <ludi/geom/fold.hpp>                    // any_of, fold_or
 #include <ludi/geom/bit_board.hpp>               // ray, step
+#include <ludi/geom/fold.hpp>                    // any_of, fold_or
 #include <array>                                 // array
 #include <cassert>                               // assert
 #include <cstddef>                               // size_t
@@ -28,7 +28,7 @@ class king_moves
         static constexpr auto neighbour_table = []->std::array<set_type, Board::embedding.size()>
         {
                 std::array<set_type, Board::embedding.size()> result{};
-                for (index_t<mask_type> const from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                for (square_t<mask_type> const from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[static_cast<std::size_t>(from_sq)] = ludi::geom::fold_or<king_move_directions>([&](auto dir) {
                                 return ludi::geom::step<dir()>(set_type{from_sq});
                         });
@@ -38,7 +38,7 @@ class king_moves
         ();
 
         // The empty squares a king reaches: a long-ranged king's rays are cut at their first blocker.
-        [[nodiscard]] static constexpr auto attacks(index_t<mask_type> from_sq, set_type const& empty) noexcept
+        [[nodiscard]] static constexpr auto attacks(square_t<mask_type> from_sq, set_type const& empty) noexcept
         {
                 assert(mask_type::squares.contains(from_sq));
                 if constexpr (Rules::is_long_ranged_king) {
@@ -60,7 +60,7 @@ public:
         [[nodiscard]] static constexpr auto count(set_type const& kings, set_type const& empty) noexcept
         {
                 auto sum = 0UZ;
-                for (index_t<mask_type> const from_sq : kings) {
+                for (square_t<mask_type> const from_sq : kings) {
                         sum += attacks(from_sq, empty).size();
                 }
                 return sum;
@@ -70,8 +70,8 @@ public:
         [[nodiscard]] static constexpr auto all_of(set_type const& kings, set_type const& empty, auto& pred)
                 -> bool
         {
-                for (index_t<mask_type> const from_sq : kings) {
-                        for (index_t<mask_type> const dest_sq : attacks(from_sq, empty)) {
+                for (square_t<mask_type> const from_sq : kings) {
+                        for (square_t<mask_type> const dest_sq : attacks(from_sq, empty)) {
                                 if (not pred(from_sq, dest_sq)) {
                                         return false;
                                 }

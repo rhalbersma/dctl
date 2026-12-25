@@ -15,7 +15,7 @@ using action_t = T::action_type;
 template<class T>
 using board_t = T::board_type;
 template<class T>
-using index_t = T::index_type;
+using square_t = T::square_type;
 template<class T>
 using mask_t = T::mask_type;
 template<class T>

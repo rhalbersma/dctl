@@ -8,7 +8,7 @@
 
 #include <ludi/dctl/detail/board/mask.hpp>                   // basic_mask
 #include <ludi/dctl/detail/state/piece.hpp>                  // pawn, king
-#include <ludi/dctl/detail/util/type_traits.hpp>             // index_t, set_t
+#include <ludi/dctl/detail/util/type_traits.hpp>             // set_t, square_t
 #include <boost/integer.hpp>                                 // uint_value_t
 #include <xstd/bits/bit_array/bit_array.hpp>                 // bit_array
 #include <xstd/bits/bit_type_traits/bit_least.hpp>           // bit_least
@@ -22,11 +22,11 @@ template<class Rules, class Board>
 class basic_action
 {
 public:
-        using rules_type = Rules;
-        using board_type = Board;
-        using mask_type  = basic_mask<Board>;
-        using set_type   = set_t<mask_type>;
-        using index_type = index_t<mask_type>;
+        using rules_type  = Rules;
+        using board_type  = Board;
+        using mask_type   = basic_mask<Board>;
+        using set_type    = set_t<mask_type>;
+        using square_type = square_t<mask_type>;
 
         // A count of captured kings, as narrow as the board allows.
         using count_type = boost::uint_value_t<Board::squares()>::least;
@@ -37,8 +37,8 @@ public:
 
 private:
         set_type m_captured_pieces;
-        index_type m_from;
-        index_type m_dest;
+        square_type m_from;
+        square_type m_dest;
         piece m_with;
         piece m_into;
 
@@ -68,7 +68,7 @@ public:
         auto operator==(basic_action const&) const -> bool                  = default;
         auto operator<=>(basic_action const&) const -> std::strong_ordering = default;
 
-        [[nodiscard]] constexpr basic_action(index_type src, index_type dst, bool is_promotion) noexcept
+        [[nodiscard]] constexpr basic_action(square_type src, square_type dst, bool is_promotion) noexcept
                 : m_captured_pieces()
                 , m_from(src)
                 , m_dest(dst)
@@ -78,7 +78,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr basic_action(index_type src, index_type dst) noexcept
+        [[nodiscard]] constexpr basic_action(square_type src, square_type dst) noexcept
                 : m_captured_pieces()
                 , m_from(src)
                 , m_dest(dst)
@@ -88,7 +88,7 @@ public:
                 assert_invariants();
         }
 
-        [[nodiscard]] constexpr auto capture(index_type sq, bool is_king [[maybe_unused]])
+        [[nodiscard]] constexpr auto capture(square_type sq, bool is_king [[maybe_unused]])
         {
                 assert(mask_type::squares.contains(sq));
                 if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
@@ -104,7 +104,7 @@ public:
                 m_captured_pieces |= sq;
         }
 
-        [[nodiscard]] constexpr auto release(index_type sq, bool is_king [[maybe_unused]]) noexcept
+        [[nodiscard]] constexpr auto release(square_type sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(mask_type::squares.contains(sq));
                 m_captured_pieces -= sq;
@@ -130,7 +130,7 @@ public:
                 return m_captured_pieces.size();
         }
 
-        [[nodiscard]] constexpr auto from(index_type sq) noexcept
+        [[nodiscard]] constexpr auto from(square_type sq) noexcept
         {
                 assert(mask_type::squares.contains(sq));
                 m_from = sq;
@@ -141,7 +141,7 @@ public:
                 return m_from;
         }
 
-        [[nodiscard]] constexpr auto dest(index_type sq) noexcept
+        [[nodiscard]] constexpr auto dest(square_type sq) noexcept
         {
                 assert(mask_type::squares.contains(sq));
                 m_dest = sq;

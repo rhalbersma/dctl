@@ -8,13 +8,13 @@
 
 #include <ludi/dctl/detail/state/color.hpp>      // black_c, white_c
 #include <ludi/dctl/detail/state/piece.hpp>      // king_c
-#include <ludi/dctl/detail/util/type_traits.hpp> // index_t, mask_t
+#include <ludi/dctl/detail/util/type_traits.hpp> // mask_t, square_t
 #include <utility>                               // to_underlying
 
 namespace ludi::dctl {
 
 template<class Token, class Position>
-constexpr auto content(Position const& p, index_t<mask_t<Position>> const n) noexcept
+constexpr auto content(Position const& p, square_t<mask_t<Position>> const n) noexcept
 {
         if (p.pieces(black_c)[n]) {
                 if (p.pieces(king_c)[n]) {

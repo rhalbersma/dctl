@@ -9,9 +9,9 @@
 #include <ludi/dctl/detail/board/board.hpp> // board
 #include <ludi/geom/board.hpp>              // contains, size
 #include <ludi/geom/embedding.hpp>          // least
-#include <ludi/geom/index.hpp>              // index
 #include <ludi/geom/labels/numeric.hpp>     // from_numeric
 #include <ludi/geom/played.hpp>             // played
+#include <ludi/geom/point.hpp>              // point
 #include <ludi/geom/square.hpp>             // square
 #include <cstddef>                          // size_t
 
@@ -27,8 +27,8 @@ public:
         static constexpr auto embedding = ludi::geom::least(B, B.padded);
 
         using type        = basic_board;
-        using square_type = ludi::geom::square;
-        using index_type  = ludi::geom::index<embedding>;
+        using point_type  = ludi::geom::point;
+        using square_type = ludi::geom::square<embedding>;
 
         static constexpr auto width  = B.region.bounding_rect().width();
         static constexpr auto height = B.region.bounding_rect().height();
@@ -51,17 +51,17 @@ public:
                 return static_cast<std::size_t>(size);
         }
 
-        // The index of the square with a number, counting from 1.
+        // The square with a number, counting from 1.
         static constexpr auto from_numeric(std::size_t const number)
-                -> index_type
+                -> square_type
         {
-                return index_type(ludi::geom::from_numeric(B, number));
+                return square_type(ludi::geom::from_numeric(B, number));
         }
 
-        static constexpr auto is_valid(square_type const sq) noexcept
+        static constexpr auto is_valid(point_type const p) noexcept
                 -> bool
         {
-                return ludi::geom::contains(B, sq);
+                return ludi::geom::contains(B, p);
         }
 };
 

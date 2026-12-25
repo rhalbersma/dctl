@@ -14,8 +14,8 @@
 #include <ludi/dctl/detail/transition/orientation.hpp> // oriented
 #include <ludi/dctl/detail/transition/raii.hpp>        // capture, lift
 #include <ludi/dctl/detail/util/type_traits.hpp>       // set_t
-#include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
 #include <ludi/geom/bit_board.hpp>                     // hop_from, hop_over, step
+#include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
 #include <ludi/geom/step.hpp>                          // step
 
 namespace ludi::dctl::detail {
@@ -47,7 +47,7 @@ public:
                 builder.with(piece::pawn);
                 raii::king_targets const guard1{builder};
                 ludi::geom::for_each<pawn_jump_directions>([&](auto dir) {
-                        for (index_t<mask_type> const from_sq : (builder.pieces(color_c<Side>, pawn_c) & ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c)))) {
+                        for (square_t<mask_type> const from_sq : (builder.pieces(color_c<Side>, pawn_c) & ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c)))) {
                                 raii::lift const guard2{from_sq, builder};
                                 capture(dir, ludi::geom::step<dir(), 2>(from_sq), builder);
                         }

@@ -14,8 +14,8 @@
 #include <ludi/dctl/detail/transition/raii.hpp>        // capture, lift
 #include <ludi/dctl/detail/transition/tables.hpp>      // king_jumps
 #include <ludi/dctl/detail/util/type_traits.hpp>       // set_t
-#include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
 #include <ludi/geom/bit_board.hpp>                     // hop_from, hop_over, nearest
+#include <ludi/geom/fold.hpp>                          // any_of, fold_or, for_each
 #include <ludi/geom/step.hpp>                          // step
 #include <algorithm>                                   // any_of
 #include <cassert>                                     // assert
@@ -58,7 +58,7 @@ public:
         {
                 builder.with(piece::king);
                 builder.into(piece::king);
-                for (index_t<mask_type> const from_sq : builder.pieces(color_c<Side>, king_c)) {
+                for (square_t<mask_type> const from_sq : builder.pieces(color_c<Side>, king_c)) {
                         raii::lift const lift_guard{from_sq, builder};
                         ludi::geom::for_each<king_jump_directions>([&](auto dir) {
                                 if constexpr (rules_type::is_long_ranged_king) {

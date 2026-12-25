@@ -18,7 +18,7 @@
 #include <ludi/dctl/detail/util/type_traits.hpp>   // set_t
 #include <ludi/dctl/detail/variant.hpp>            // variant
 #include <ludi/geom/labels.hpp>                    // from_numeric, to_numeric
-#include <ludi/geom/square.hpp>                    // square
+#include <ludi/geom/point.hpp>                     // point
 #include <array>                                   // array
 #include <cassert>                                 // assert
 #include <cctype>                                  // isdigit
@@ -88,13 +88,13 @@ struct read
                                         if (std::isdigit(ch) != 0) {
                                                 sstr.putback(ch);
                                                 sstr >> sq; // read square
-                                                auto const index = index_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq));
-                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)] |= index;
+                                                auto const square = square_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq));
+                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)] |= square;
                                                 if constexpr (Rules::is_restricted_king_move) {
                                                         if (sstr.peek() == Token::count) {
                                                                 auto n = 0;
                                                                 sstr >> ch >> n;
-                                                                pushed_king.set(setup_color, index, n);
+                                                                pushed_king.set(setup_color, square, n);
                                                         }
                                                 }
                                         }
@@ -129,13 +129,13 @@ struct write
                         }
                         auto const bb = s.pieces(c);
                         auto n        = static_cast<std::size_t>(0);
-                        for (index_t<basic_mask<board_type>> const sq : bb) {
+                        for (square_t<basic_mask<board_type>> const sq : bb) {
                                 if (s.pieces(king_c)[sq]) {
                                         sstr << Token::king; // king tag
                                 }
-                                sstr << ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::square>(sq)); // square number
+                                sstr << ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::point>(sq)); // square number
                                 if constexpr (rules_t<State>::is_restricted_king_move) {
-                                        if (auto const& k = s.pushed_king(); k.count(c) != 0 and k.index(c) == sq) {
+                                        if (auto const& k = s.pushed_king(); k.count(c) != 0 and k.square(c) == sq) {
                                                 sstr << Token::count << k.count(c);
                                         }
                                 }

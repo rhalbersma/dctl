@@ -9,7 +9,7 @@
 #include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
 #include <ludi/dctl/detail/state/color.hpp>      // color
 #include <ludi/dctl/detail/state/piece.hpp>      // pawn_c
-#include <ludi/dctl/detail/util/type_traits.hpp> // index_t, set_t
+#include <ludi/dctl/detail/util/type_traits.hpp> // set_t, square_t
 #include <array>                                 // array
 #include <cassert>                               // assert
 #include <compare>                               // strong_ordering
@@ -25,12 +25,12 @@ namespace ludi::dctl {
 template<class Rules, class Board>
 class most_recently_pushed_king
 {
-        using mask_type  = basic_mask<Board>;
-        using index_type = index_t<mask_type>;
-        using set_type   = set_t<mask_type>;
+        using mask_type   = basic_mask<Board>;
+        using square_type = square_t<mask_type>;
+        using set_type    = set_t<mask_type>;
 
-        // A side that is not counted has a count of zero and the first index, so that equal histories compare equal. Numbers
-        // rather than indices, whose xor need not be a square.
+        // A side that is not counted has a count of zero and the first square, so that equal histories compare equal. Numbers
+        // rather than squares, whose xor need not be a square.
         std::array<std::uint8_t, 2> m_index{};
         std::array<std::uint8_t, 2> m_count{};
 
@@ -44,10 +44,10 @@ public:
         auto operator==(most_recently_pushed_king const&) const -> bool                  = default;
         auto operator<=>(most_recently_pushed_king const&) const -> std::strong_ordering = default;
 
-        [[nodiscard]] constexpr auto index(color c) const noexcept
-                -> index_type
+        [[nodiscard]] constexpr auto square(color c) const noexcept
+                -> square_type
         {
-                return index_type(m_index[std::to_underlying(c)]);
+                return square_type(m_index[std::to_underlying(c)]);
         }
 
         [[nodiscard]] constexpr auto count(color c) const noexcept
@@ -60,14 +60,14 @@ public:
         [[nodiscard]] constexpr auto restricted(color c) const noexcept
                 -> set_type
         {
-                return count(c) == Rules::max_same_king_move ? set_type() | index(c) : set_type();
+                return count(c) == Rules::max_same_king_move ? set_type() | square(c) : set_type();
         }
 
-        constexpr auto set(color c, index_type sq, int n) noexcept
+        constexpr auto set(color c, square_type sq, int n) noexcept
         {
                 assert(0 < n and n <= Rules::max_same_king_move);
                 m_index[std::to_underlying(c)] = static_cast<std::uint8_t>(static_cast<std::size_t>(sq));
-                assert(index(c) == sq);
+                assert(square(c) == sq);
                 m_count[std::to_underlying(c)] = static_cast<std::uint8_t>(n);
         }
 
@@ -87,11 +87,11 @@ public:
         constexpr auto make(color c, auto const& a, auto const& position) noexcept
         {
                 if (a.is_with_king() and not a.is_jump() and not position.pieces(c, pawn_c).empty()) {
-                        set(c, a.dest(), count(c) != 0 and index(c) == a.from() ? count(c) + 1 : 1);
+                        set(c, a.dest(), count(c) != 0 and square(c) == a.from() ? count(c) + 1 : 1);
                 } else {
                         reset(c);
                 }
-                if (a.is_jump() and count(not c) != 0 and (position.pieces(not c, pawn_c).empty() or a.captured_pieces()[index(not c)])) {
+                if (a.is_jump() and count(not c) != 0 and (position.pieces(not c, pawn_c).empty() or a.captured_pieces()[square(not c)])) {
                         reset(not c);
                 }
         }

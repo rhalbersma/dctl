@@ -32,7 +32,7 @@ public:
         using rules_type                = rules_t<State>;
         using mask_type                 = mask_t<State>;
         using set_type                  = set_t<mask_type>;
-        using index_type                = index_t<mask_type>;
+        using square_type               = square_t<mask_type>;
 
 private:
         State const& m_state;
@@ -55,7 +55,7 @@ public:
                 m_initial_targets ^= m_state.pieces(not to_move_c, king_c);
         }
 
-        constexpr auto lift(index_type const sq)
+        constexpr auto lift(square_type const sq)
         {
                 m_candidate_action.from(sq);
                 if constexpr (not rules_type::is_occupied_origin) {
@@ -63,12 +63,12 @@ public:
                 }
         }
 
-        constexpr auto drop(index_type const sq) noexcept
+        constexpr auto drop(square_type const sq) noexcept
         {
                 m_empty -= sq;
         }
 
-        constexpr auto capture(index_type const sq)
+        constexpr auto capture(square_type const sq)
         {
                 m_candidate_action.capture(sq, is_king(sq));
                 if constexpr (rules_type::is_passing_capture) {
@@ -76,7 +76,7 @@ public:
                 }
         }
 
-        constexpr auto release(index_type const sq)
+        constexpr auto release(square_type const sq)
         {
                 if constexpr (rules_type::is_passing_capture) {
                         m_empty -= sq;
@@ -94,14 +94,14 @@ public:
                 m_candidate_action.into(p);
         }
 
-        constexpr auto finalize(index_type const sq, piece const p)
+        constexpr auto finalize(square_type const sq, piece const p)
         {
                 m_candidate_action.into(p);
                 m_candidate_action.dest(sq);
                 precedence_duplicates();
         }
 
-        constexpr auto finalize(index_type const sq)
+        constexpr auto finalize(square_type const sq)
         {
                 assert(into() == piece::king);
                 m_candidate_action.dest(sq);
@@ -129,7 +129,7 @@ public:
                 return m_initial_targets - m_candidate_action.captured_pieces();
         }
 
-        [[nodiscard]] constexpr auto is_last_jumped_king(index_type const sq) const noexcept
+        [[nodiscard]] constexpr auto is_last_jumped_king(square_type const sq) const noexcept
         {
                 return m_state.pieces(king_c)[sq];
         }
@@ -155,7 +155,7 @@ public:
         }
 
 private:
-        [[nodiscard]] constexpr auto is_king(index_type sq) const noexcept
+        [[nodiscard]] constexpr auto is_king(square_type sq) const noexcept
         {
                 return m_state.pieces(king_c)[sq];
         }

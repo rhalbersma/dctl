@@ -8,7 +8,7 @@
 
 #include <ludi/dctl/detail/state/color.hpp> // color
 #include <ludi/geom/bit_board.hpp>          // bit_board, file, rank, squares
-#include <ludi/geom/index.hpp>              // index
+#include <ludi/geom/square.hpp>             // square
 #include <cassert>                          // assert
 
 namespace ludi::dctl {
@@ -21,8 +21,8 @@ class basic_mask
         static constexpr auto E = Board::embedding;
 
 public:
-        using set_type   = ludi::geom::bit_board<E>;
-        using index_type = ludi::geom::index<E>;
+        using set_type    = ludi::geom::bit_board<E>;
+        using square_type = ludi::geom::square<E>;
 
         static constexpr auto squares = ludi::geom::squares<E>();
 

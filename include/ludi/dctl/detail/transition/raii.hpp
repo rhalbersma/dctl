@@ -16,7 +16,7 @@ template<class Builder>
 class lift
 {
         Builder& m_builder;
-        index_t<Builder> const m_square;
+        square_t<Builder> const m_square;
 
 public:
         constexpr ~lift() noexcept
@@ -24,7 +24,7 @@ public:
                 m_builder.drop(m_square);
         }
 
-        constexpr lift(index_t<Builder> const sq, Builder& b)
+        constexpr lift(square_t<Builder> const sq, Builder& b)
                 : m_builder{b}
                 , m_square{sq}
         {
@@ -36,7 +36,7 @@ template<class Builder>
 class capture
 {
         Builder& m_builder;
-        index_t<Builder> const m_square;
+        square_t<Builder> const m_square;
 
 public:
         constexpr ~capture() noexcept
@@ -44,7 +44,7 @@ public:
                 m_builder.release(m_square);
         }
 
-        constexpr capture(index_t<Builder> const sq, Builder& b)
+        constexpr capture(square_t<Builder> const sq, Builder& b)
                 : m_builder{b}
                 , m_square{sq}
         {
@@ -108,7 +108,7 @@ public:
                 m_builder.leave();
         }
 
-        constexpr Visit(Builder& b, index_t<Builder> sq)
+        constexpr Visit(Builder& b, square_t<Builder> sq)
                 : m_builder(b)
         {
                 m_builder.visit(sq);
