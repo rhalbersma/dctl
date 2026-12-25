@@ -15,6 +15,7 @@
 #include <ludi/dctl/detail/state/piece.hpp>
 #include <ludi/dctl/detail/ui/basic_token_set.hpp> // basic_token_set
 #include <ludi/dctl/detail/ui/color.hpp>           // read_color, write_color
+#include <ludi/dctl/detail/ui/scanner.hpp>         // scanner
 #include <ludi/dctl/detail/util/type_traits.hpp>   // set_t
 #include <ludi/dctl/detail/variant.hpp>            // variant
 #include <ludi/geom/labels.hpp>                    // from_numeric, to_numeric
@@ -23,8 +24,10 @@
 #include <cassert>                                 // assert
 #include <cctype>                                  // isdigit
 #include <cstddef>                                 // size_t
-#include <sstream>                                 // stringstream
+#include <format>                                  // format_to
+#include <iterator>                                // back_inserter
 #include <string>                                  // string
+#include <string_view>                             // string_view
 #include <type_traits>                             // conditional_t
 #include <utility>                                 // to_underlying
 #include <variant>                                 // monostate
@@ -46,7 +49,7 @@ struct read
         using Rules = basic_rules<V.rules>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         using Board = basic_board<V.board>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
-        constexpr auto operator()(std::string const& s) const
+        constexpr auto operator()(std::string_view s) const
                 -> basic_state<V> // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         {
                 using set_type      = set_t<basic_mask<Board>>;
@@ -67,34 +70,31 @@ struct read
                 auto setup_color = p_side;
                 auto setup_piece = piece::pawn;
 
-                std::stringstream sstr(s);
-                char ch;
-                std::size_t sq;
-
-                for (sstr >> ch; sstr; sstr >> ch) {
-                        switch (std::toupper(ch)) {
+                auto text = detail::scanner(s);
+                while (not text.empty()) {
+                        auto const ch = text.peek();
+                        if (std::isdigit(static_cast<unsigned char>(ch)) == 0) {
+                                text.next();
+                        }
+                        switch (std::toupper(static_cast<unsigned char>(ch))) {
                                 case Token::black:
                                 case Token::white:
                                         p_side = read_color<Token>(ch);
                                         break;
                                 case Token::colon:
-                                        sstr >> ch;
-                                        setup_color = read_color<Token>(ch);
+                                        setup_color = read_color<Token>(text.next());
                                         break;
                                 case Token::king: // setup king
                                         setup_piece = piece::king;
                                         break;
                                 default:
-                                        if (std::isdigit(ch) != 0) {
-                                                sstr.putback(ch);
-                                                sstr >> sq; // read square
-                                                auto const square = square_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq));
+                                        if (std::isdigit(static_cast<unsigned char>(ch)) != 0) {
+                                                auto const square = square_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, text.number<std::size_t>()));
                                                 by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)] |= square;
                                                 if constexpr (Rules::is_restricted_king_move) {
-                                                        if (sstr.peek() == Token::count) {
-                                                                auto n = 0;
-                                                                sstr >> ch >> n;
-                                                                pushed_king.set(setup_color, square, n);
+                                                        if (text.peek() == Token::count) {
+                                                                text.next();
+                                                                pushed_king.set(setup_color, square, text.number<int>());
                                                         }
                                                 }
                                         }
@@ -119,32 +119,32 @@ struct write
         {
                 using board_type = board_t<State>;
 
-                std::stringstream sstr;
-                sstr << write_color<Token>(s.to_move()); // side to move
+                auto text = std::string();
+                text += write_color<Token>(s.to_move()); // side to move
                 for (auto i = 0; i < 2; ++i) {
                         auto const c = i ? color::white : color::black;
                         if (not s.pieces(c).empty()) {
-                                sstr << Token::colon;                        // colon
-                                sstr << Token::color[std::to_underlying(c)]; // color tag
+                                text += Token::colon;                        // colon
+                                text += Token::color[std::to_underlying(c)]; // color tag
                         }
                         auto const bb = s.pieces(c);
                         auto n        = static_cast<std::size_t>(0);
                         for (auto const sq : bb) {
                                 if (s.pieces(king_c)[sq]) {
-                                        sstr << Token::king; // king tag
+                                        text += Token::king; // king tag
                                 }
-                                sstr << ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::point>(sq)); // square number
+                                std::format_to(std::back_inserter(text), "{}", ludi::geom::to_numeric(board_type::spec, static_cast<ludi::geom::point>(sq))); // square number
                                 if constexpr (rules_t<State>::is_restricted_king_move) {
                                         if (auto const& k = s.pushed_king(); k.count(c) != 0 and k.square(c) == sq) {
-                                                sstr << Token::count << k.count(c);
+                                                std::format_to(std::back_inserter(text), "{}{}", Token::count, k.count(c));
                                         }
                                 }
                                 if (++n != bb.size()) {       // still pieces remaining
-                                        sstr << Token::comma; // comma separator
+                                        text += Token::comma; // comma separator
                                 }
                         }
                 }
-                return sstr.str();
+                return text;
         }
 };
 

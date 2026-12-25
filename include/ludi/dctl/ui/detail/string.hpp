@@ -6,8 +6,8 @@
 #ifndef LUDI_DCTL_UI_DETAIL_STRING_HPP
 #define LUDI_DCTL_UI_DETAIL_STRING_HPP
 
-#include <ranges>  // iota
-#include <sstream> // stringstream
+#include <ranges> // iota
+#include <string> // string
 
 namespace ludi::dctl {
 
@@ -17,11 +17,11 @@ struct string
         template<class UnaryFunction>
         auto operator()(UnaryFunction fun) const
         {
-                std::stringstream sstr;
+                auto text = std::string();
                 for (auto const n : std::views::iota(1UZ, Board::squares() + 1)) {
-                        sstr << fun(Board::from_numeric(n));
+                        text += fun(Board::from_numeric(n));
                 }
-                return sstr.str();
+                return text;
         }
 };
 

@@ -14,14 +14,15 @@
 #include <ludi/dctl/detail/ui/basic_token_set.hpp> // basic_token_set
 #include <ludi/dctl/detail/ui/color.hpp>           // read_color, write_color
 #include <ludi/dctl/detail/ui/diagram.hpp>         // diagram
+#include <ludi/dctl/detail/ui/scanner.hpp>         // scanner
 #include <ludi/dctl/ui/detail/string.hpp>          // string
 #include <ludi/dctl/detail/util/type_traits.hpp>   // set_t
 #include <ludi/dctl/detail/variant.hpp>            // variant
 #include <array>                                   // array
 #include <cassert>                                 // assert
 #include <cctype>                                  // islower, isupper, tolower, toupper
-#include <sstream>                                 // stringstream
-#include <string>                                  // string
+#include <format>                                  // format
+#include <string_view>                             // string_view
 
 namespace ludi::dctl::dxp::inline v1 {
 
@@ -33,7 +34,7 @@ struct read
         using Rules = basic_rules<V.rules>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         using Board = basic_board<V.board>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
-        auto operator()(std::string const& s) const
+        auto operator()(std::string_view s) const
                 -> basic_state<V> // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
         {
                 using mask_type = basic_mask<Board>;
@@ -51,13 +52,11 @@ struct read
                         return {{by_color_piece[0][0], by_color_piece[1][0], by_color_piece[0][1], by_color_piece[1][1]}, p_side};
                 }
 
-                std::stringstream sstr(s);
-                char ch;
-                sstr >> ch;
-                p_side = read_color<Token>(ch);
+                auto text = detail::scanner(s);
+                p_side    = read_color<Token>(text.next());
 
                 for (auto const sq : mask_type::squares) {
-                        sstr >> ch;
+                        auto const ch = text.next();
                         if (std::islower(ch) and ch == std::tolower(Token::black)) {
                                 by_color_piece[0][0] |= sq;
                         } else if (std::isupper(ch) and ch == std::toupper(Token::black)) {
@@ -82,13 +81,10 @@ struct write
         {
                 using board_type = board_t<State>;
 
-                std::stringstream sstr;
-                sstr << write_color<Token>(s.to_move());
                 auto const pieces   = diagram<Token>(s);
                 auto const occupied = pieces.squares();
-                sstr << string<board_type>{}([&](auto const n) -> char { return occupied[n] ? pieces[n] : Token::empty; });
-                sstr << '\n';
-                return sstr.str();
+                auto const squares  = string<board_type>{}([&](auto const n) -> char { return occupied[n] ? pieces[n] : Token::empty; });
+                return std::format("{}{}\n", write_color<Token>(s.to_move()), squares);
         }
 };
 

@@ -8,10 +8,10 @@
 
 #include <chrono>     // minutes, seconds
 #include <cstddef>    // size_t
+#include <format>     // format, format_to
 #include <functional> // function
-#include <iomanip>    // setfill, setw
+#include <iterator>   // back_inserter
 #include <map>        // map
-#include <sstream>    // stringstream
 #include <stdexcept>  // invalid_argument
 #include <string>     // stoi, string
 #include <utility>    // move
@@ -152,19 +152,12 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << std::setw(2) << std::setfill('0') << version();
-                sstr << initiator_name();
-                sstr << follower_color();
-                sstr << std::setw(3) << thinking_time().count();
-                sstr << std::setw(3) << number_of_moves();
-                sstr << starting_position();
+                auto text = std::format("{}{:02}{}{}{:03}{:03}{}", header(), version(), initiator_name(), follower_color(), thinking_time().count(), number_of_moves(), starting_position());
                 if (starting_position() == 'B') {
-                        sstr << color_to_move_first();
-                        sstr << position();
+                        text += color_to_move_first();
+                        text += position();
                 }
-                return sstr.str();
+                return text;
         }
 };
 
@@ -205,11 +198,7 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << follower_name();
-                sstr << std::setw(1) << acceptance_code();
-                return sstr.str();
+                return std::format("{}{}{}", header(), follower_name(), acceptance_code());
         }
 };
 
@@ -282,16 +271,11 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << std::setw(4) << std::setfill('0') << time().count();
-                sstr << std::setw(2) << std::setfill('0') << from_field();
-                sstr << std::setw(2) << std::setfill('0') << to_field();
-                sstr << std::setw(2) << std::setfill('0') << number_captured();
+                auto text = std::format("{}{:04}{:02}{:02}{:02}", header(), time().count(), from_field(), to_field(), number_captured());
                 for (auto const c : captured_pieces()) {
-                        sstr << std::setw(2) << std::setfill('0') << c;
+                        std::format_to(std::back_inserter(text), "{:02}", c);
                 }
-                return sstr.str();
+                return text;
         }
 };
 
@@ -332,11 +316,7 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << std::setw(1) << reason();
-                sstr << std::setw(1) << stop_code();
-                return sstr.str();
+                return std::format("{}{}{}", header(), reason(), stop_code());
         }
 };
 
@@ -365,10 +345,7 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << text();
-                return sstr.str();
+                return std::format("{}{}", header(), text());
         }
 };
 
@@ -409,11 +386,7 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << std::setw(3) << std::setfill('0') << move_number();
-                sstr << color_to_move();
-                return sstr.str();
+                return std::format("{}{:03}{}", header(), move_number(), color_to_move());
         }
 };
 
@@ -446,10 +419,7 @@ public:
 
         [[nodiscard]] auto str() const
         {
-                std::stringstream sstr;
-                sstr << header();
-                sstr << std::setw(1) << acceptance_code();
-                return sstr.str();
+                return std::format("{}{}", header(), acceptance_code());
         }
 };
 

@@ -6,17 +6,17 @@
 #ifndef SEARCH_FIXTURE_HPP
 #define SEARCH_FIXTURE_HPP
 
-#include <ludi/dctl/detail/action/ostream.hpp> // str_numeric
-#include <ludi/dctl/search.hpp>                // search
-#include <ludi/dctl/state.hpp>                 // read
-#include <ludi/dctl/transition.hpp>            // basic_successor
+#include <ludi/dctl/action.hpp>     // IWYU pragma: keep; formatter
+#include <ludi/dctl/search.hpp>     // search
+#include <ludi/dctl/state.hpp>      // read
+#include <ludi/dctl/transition.hpp> // basic_successor
 #include <ludi/dctl/util/units.hpp>
 #include <ludi/tree/search/score.hpp> // win_value
 #include <boost/test/unit_test.hpp>   // BOOST_CHECK_EQUAL, BOOST_REQUIRE_MESSAGE, BOOST_TEST_CONTEXT
 #include <algorithm>                  // find
 #include <cstddef>                    // size_t
-#include <ranges>                     // istream, range_value_t
-#include <sstream>                    // istringstream
+#include <format>                     // format
+#include <ranges>                     // range_value_t, split
 #include <string>                     // string
 #include <utility>                    // move
 #include <vector>                     // vector
@@ -73,10 +73,10 @@ private:
         [[nodiscard]] static auto read_line(auto const& transition, State s, std::string const& line)
         {
                 auto actions = std::vector<std::ranges::range_value_t<decltype(transition.actions(s))>>();
-                auto words   = std::istringstream(line);
-                for (auto const& word : std::views::istream<std::string>(words)) {
+                for (auto const part : std::views::split(line, ' ')) {
+                        auto const word       = std::string(part.begin(), part.end());
                         auto const candidates = transition.actions(s);
-                        auto const it         = std::ranges::find(candidates, word, [](auto const& a) { return str_numeric(a); });
+                        auto const it         = std::ranges::find(candidates, word, [](auto const& a) { return std::format("{:n}", a); });
                         BOOST_REQUIRE_MESSAGE(it != candidates.end(), word << " is not an action");
                         actions.push_back(*it);
                         s = transition.result(s, *it);

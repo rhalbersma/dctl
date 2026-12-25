@@ -5,10 +5,16 @@
 
 #include <ludi/dctl.hpp>
 #include <algorithm>
-#include <iomanip>
+#include <cctype>
+#include <charconv>
+#include <cstddef>
+#include <cstdio>
+#include <format>
 #include <iostream>
+#include <print>
 #include <stack>
-#include <vector>
+#include <string>
+#include <system_error>
 
 using namespace ludi::dctl;
 
@@ -23,27 +29,26 @@ auto main() -> int
 
         while (true) {
                 auto const state = game.top();
-                std::cout << diag << state;
-                std::cout << fen << state;
-                // std::cout << "[" << p.reversible_actions() << "]\n";
+                std::println("{0:d}{0:f}", state);
 
                 auto actions = ludi::dctl::basic_successor<variants::international>::actions(state);
                 std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
-                        return str_numeric(lhs) < str_numeric(rhs);
+                        return std::format("{:n}", lhs) < std::format("{:n}", rhs);
                 });
 
                 if (actions.empty()) {
-                        std::cout << "\nNo valid moves (Undo or stop [u/s]): ";
+                        std::print("\nNo valid moves (Undo or stop [u/s]): ");
                 } else {
                         auto index = 0;
                         for (auto const& a : actions) {
-                                std::cout << std::setw(2) << index++ << ". " << a << '\n';
+                                std::println("{:2}. {}", index++, a);
                         }
-                        std::cout << "\nEnter move number, undo or stop [0/u/s]): ";
+                        std::print("\nEnter move number, undo or stop [0/u/s]): ");
                 }
 
                 int choice = 0;
 
+                std::fflush(stdout); // the prompt has no newline
                 for (std::string input; std::getline(std::cin, input);) {
                         std::ranges::transform(input, input.begin(), ::tolower);
 
@@ -53,12 +58,11 @@ auto main() -> int
                                 } else if (input == "s") {
                                         choice = -1;
                                 } else {
-                                        std::cout << "Invalid input\n";
+                                        std::println("Invalid input");
                                         continue;
                                 }
                         } else {
-                                std::stringstream sstr(input);
-                                if (not(sstr >> choice)) {
+                                if (std::from_chars(input.data(), input.data() + input.size(), choice).ec != std::errc()) {
                                         if (input.empty()) {
                                                 choice = 0;
                                         } else if (input == "s") {
@@ -66,9 +70,12 @@ auto main() -> int
                                         } else if (input == "u") {
                                                 choice = -2;
                                         } else {
-                                                std::cout << "Invalid input\n";
+                                                std::println("Invalid input");
                                                 continue;
                                         }
+                                } else if (choice < 0 or static_cast<std::size_t>(choice) >= actions.size()) {
+                                        std::println("Invalid input");
+                                        continue;
                                 }
                         }
                         break;
@@ -81,7 +88,7 @@ auto main() -> int
                         if (game.size() > 1) {
                                 game.pop();
                         } else {
-                                std::cout << "Cannot undo from the initial position!\n";
+                                std::println("Cannot undo from the initial position!");
                         }
                         continue;
                 }

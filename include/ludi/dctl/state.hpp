@@ -7,6 +7,6 @@
 #define LUDI_DCTL_STATE_HPP
 
 #include <ludi/dctl/state/basic_state.hpp> // IWYU pragma: export
-#include <ludi/dctl/state/ostream.hpp>     // IWYU pragma: export
+#include <ludi/dctl/state/format.hpp>      // IWYU pragma: export
 
 #endif // LUDI_DCTL_STATE_HPP

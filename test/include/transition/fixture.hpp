@@ -15,6 +15,7 @@
 #include <boost/algorithm/string.hpp> // trim_copy
 #include <boost/test/unit_test.hpp>   // BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                  // is_permutation, transform
+#include <format>                     // format
 #include <functional>                 // cref
 #include <string>                     // string
 #include <vector>                     // vector
@@ -32,7 +33,7 @@ struct Fixture
 
                 BOOST_CHECK_EQUAL(actions.size(), rng.size());
 
-                auto const action_str = [](auto const& action) { return str_numeric(action); };
+                auto const action_str = [](auto const& action) { return std::format("{:n}", action); };
                 std::vector<std::string> notations;
                 std::ranges::transform(actions, std::back_inserter(notations), std::cref(action_str));
 

@@ -97,6 +97,11 @@ target_link_libraries(
     xstd::misc
 )
 
+# std::print writes to a Windows console through libstdc++'s experimental library.
+if(MINGW)
+    target_link_libraries(${PROJECT_NAME} INTERFACE stdc++exp)
+endif()
+
 # No target_include_directories: the HEADERS file set adds its base directory to the build interface, and
 # install(TARGETS ... FILE_SET) adds the install destination to the install interface.
 target_compile_features(
@@ -112,14 +117,14 @@ target_sources(
         include/ludi/dctl.hpp
         include/ludi/dctl/action.hpp
         include/ludi/dctl/action/basic_action.hpp
-        include/ludi/dctl/action/ostream.hpp
+        include/ludi/dctl/action/format.hpp
         include/ludi/dctl/board.hpp
         include/ludi/dctl/board/basic_board.hpp
         include/ludi/dctl/board/board.hpp
         include/ludi/dctl/board/direction.hpp
         include/ludi/dctl/board/mask.hpp
         include/ludi/dctl/detail/action/basic_action.hpp
-        include/ludi/dctl/detail/action/ostream.hpp
+        include/ludi/dctl/detail/action/format.hpp
         include/ludi/dctl/detail/board/basic_board.hpp
         include/ludi/dctl/detail/board/board.hpp
         include/ludi/dctl/detail/board/direction.hpp
@@ -149,7 +154,7 @@ target_sources(
         include/ludi/dctl/detail/state/color.hpp
         include/ludi/dctl/detail/state/hash.hpp
         include/ludi/dctl/detail/state/most_recently_pushed_king.hpp
-        include/ludi/dctl/detail/state/ostream.hpp
+        include/ludi/dctl/detail/state/format.hpp
         include/ludi/dctl/detail/state/piece.hpp
         include/ludi/dctl/detail/state/position.hpp
         include/ludi/dctl/detail/state/position/bwk.hpp
@@ -175,6 +180,7 @@ target_sources(
         include/ludi/dctl/detail/ui/color.hpp
         include/ludi/dctl/detail/ui/diagram.hpp
         include/ludi/dctl/detail/ui/pdn/state.hpp
+        include/ludi/dctl/detail/ui/scanner.hpp
         include/ludi/dctl/detail/util/hash/map.hpp
         include/ludi/dctl/detail/util/hash/replace.hpp
         include/ludi/dctl/detail/util/statistics.hpp
@@ -215,7 +221,7 @@ target_sources(
         include/ludi/dctl/state/basic_state.hpp
         include/ludi/dctl/state/color.hpp
         include/ludi/dctl/state/hash.hpp
-        include/ludi/dctl/state/ostream.hpp
+        include/ludi/dctl/state/format.hpp
         include/ludi/dctl/state/piece.hpp
         include/ludi/dctl/state/position.hpp
         include/ludi/dctl/state/position/bwk.hpp

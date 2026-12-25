@@ -6,13 +6,14 @@
 #ifndef LUDI_DCTL_PERFT_HPP
 #define LUDI_DCTL_PERFT_HPP
 
-#include <ludi/dctl/detail/action/ostream.hpp> // str_numeric
+#include <ludi/dctl/detail/action/format.hpp>  // IWYU pragma: keep; formatter
 #include <ludi/dctl/detail/perft/report.hpp>   // announce, print_move, report, summary
 #include <ludi/dctl/detail/util/stopwatch.hpp> // Stopwatch
 #include <ludi/tree/algorithm/perft.hpp>       // perft
 #include <algorithm>                           // sort
 #include <cstddef>                             // size_t
 #include <cstdint>                             // uint64_t
+#include <format>                              // format
 
 namespace ludi::dctl {
 
@@ -39,7 +40,7 @@ auto divide(auto const& transition, State const& state, int depth)
 
         auto actions = transition.actions(state);
         std::ranges::sort(actions, [](auto const& lhs, auto const& rhs) {
-                return str_numeric(lhs) < str_numeric(rhs);
+                return std::format("{:n}", lhs) < std::format("{:n}", rhs);
         });
 
         detail::perft::announce(state, depth, actions.size());

@@ -9,9 +9,8 @@
 #include <ludi/dctl/detail/eval/delta.hpp>
 #include <ludi/dctl/detail/eval/feature.hpp>
 #include <ludi/dctl/detail/state/color.hpp>
-#include <iomanip>
-#include <iostream>
-#include <string>
+#include <print>       // println
+#include <string_view> // string_view
 
 namespace ludi::dctl::eval {
 
@@ -22,20 +21,20 @@ constexpr auto score(auto const& s)
 
 [[maybe_unused]] constexpr auto print_break_down(auto const& s)
 {
-        constexpr auto width       = 6;
-        constexpr auto rule_length = 26UZ;
-        std::cout << "Term    " << " BLACK" << " WHITE" << " DELTA" << '\n';
-        std::cout << std::string(rule_length, '-');
-        std::cout << '\n';
-        std::cout << "Action  " << std::setw(width) << Feature<black_>::material(s) << std::setw(width) << Feature<white_>::material(s) << std::setw(width) << Delta<black_>::material(s) << '\n';
-        std::cout << "Tempo   " << std::setw(width) << Feature<black_>::tempo(s) << std::setw(width) << Feature<white_>::tempo(s) << std::setw(width) << Delta<black_>::tempo(s) << '\n';
-        std::cout << "Center  " << std::setw(width) << Feature<black_>::center(s) << std::setw(width) << Feature<white_>::center(s) << std::setw(width) << Delta<black_>::center(s) << '\n';
-        std::cout << "Balance " << std::setw(width) << Feature<black_>::balance(s) << std::setw(width) << Feature<white_>::balance(s) << std::setw(width) << Delta<black_>::balance(s) << '\n';
-        std::cout << "Mobility" << std::setw(width) << Feature<black_>::mobility(s) << std::setw(width) << Feature<white_>::mobility(s) << std::setw(width) << Delta<black_>::mobility(s) << '\n';
-        std::cout << std::string(rule_length, '-');
-        std::cout << '\n';
-        std::cout << "Evaluate" << std::setw(width) << Feature<black_>::value(s) << std::setw(width) << Feature<white_>::value(s) << std::setw(width) << Delta<black_>::value(s) << '\n';
-        std::cout << '\n';
+        auto const row = [](std::string_view term, auto black, auto white, auto delta) -> void {
+                std::println("{:8}{:>6}{:>6}{:>6}", term, black, white, delta);
+        };
+        constexpr auto rule = "--------------------------";
+        row("Term", "BLACK", "WHITE", "DELTA");
+        std::println("{}", rule);
+        row("Action", Feature<black_>::material(s), Feature<white_>::material(s), Delta<black_>::material(s));
+        row("Tempo", Feature<black_>::tempo(s), Feature<white_>::tempo(s), Delta<black_>::tempo(s));
+        row("Center", Feature<black_>::center(s), Feature<white_>::center(s), Delta<black_>::center(s));
+        row("Balance", Feature<black_>::balance(s), Feature<white_>::balance(s), Delta<black_>::balance(s));
+        row("Mobility", Feature<black_>::mobility(s), Feature<white_>::mobility(s), Delta<black_>::mobility(s));
+        std::println("{}", rule);
+        row("Evaluate", Feature<black_>::value(s), Feature<white_>::value(s), Delta<black_>::value(s));
+        std::println("");
 }
 
 } // namespace ludi::dctl::eval
