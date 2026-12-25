@@ -10,14 +10,11 @@
 #include <ludi/dctl/detail/state/piece.hpp>                  // pawn, king
 #include <ludi/dctl/detail/util/type_traits.hpp>             // index_t, set_t
 #include <boost/integer.hpp>                                 // uint_value_t
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>               // basic_bit_fixed_set
-#include <xstd/bits/bit_set/bit_key_mapping.hpp>             // bit_key_mapping
+#include <xstd/bits/bit_array/bit_array.hpp>                 // bit_array
 #include <xstd/bits/bit_type_traits/bit_least.hpp>           // bit_least
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // XSTD_NO_UNIQUE_ADDRESS, conditional_data_member_t
 #include <cassert>                                           // assert
 #include <compare>                                           // strong_ordering
-#include <cstddef>                                           // size_t
-#include <functional>                                        // greater
 
 namespace ludi::dctl {
 
@@ -34,10 +31,9 @@ public:
         // A count of captured kings, as narrow as the board allows.
         using count_type = boost::uint_value_t<set_type::max_size()>::least;
 
-        // The captured kings by capture order: max_size() - 1 - n when the n-th captured piece is a king. Ordered by
-        // std::greater, the set compares its largest elements first, as an unsigned number does, so the capture that
-        // takes a king soonest is the largest, which is the one the precedence tuple keeps (Art. 6.9).
-        using piece_order_type = xstd::bit_least<xstd::basic_bit_fixed_set<std::size_t, std::size_t, set_type::max_size(), xstd::bit_key_mapping<std::size_t>, std::greater<>>>;
+        // Whether the n-th captured piece is a king. Arrays of bool compare lexicographically, so the capture that takes a
+        // king soonest is the largest, which is the one the precedence tuple keeps (Art. 6.9).
+        using piece_order_type = xstd::bit_least<xstd::bit_array<set_type::max_size()>>;
 
 private:
         set_type m_captured_pieces;
@@ -65,13 +61,6 @@ private:
         {
                 assert(m_from != m_dest or is_jump());
                 assert(not is_demotion());
-        }
-
-        // The position of the next captured king in the piece order, counted down from the highest bit.
-        [[nodiscard]] constexpr auto reverse_index() const noexcept
-                -> std::size_t
-        {
-                return piece_order_type::max_size() - 1 - m_captured_pieces.size();
         }
 
 public:
@@ -108,14 +97,13 @@ public:
                                         ++m_num_captured_kings;
                                 }
                                 if constexpr (Rules::tracks_piece_order) {
-                                        m_piece_order |= piece_order_type{reverse_index()};
+                                        m_piece_order[m_captured_pieces.size()] = true;
                                 }
                         }
                 }
                 m_captured_pieces |= sq;
         }
 
-        // NOLINTNEXTLINE(bugprone-exception-escape): reverse_index is a key in range, as one of at most as many pieces
         [[nodiscard]] constexpr auto release(index_type sq, bool is_king [[maybe_unused]]) noexcept
         {
                 assert(mask_type::squares.contains(sq));
@@ -123,7 +111,7 @@ public:
                 if constexpr (rules_type::tracks_num_captured_kings or rules_type::tracks_piece_order) {
                         if (is_king) {
                                 if constexpr (Rules::tracks_piece_order) {
-                                        m_piece_order -= piece_order_type{reverse_index()};
+                                        m_piece_order[m_captured_pieces.size()] = false;
                                 }
                                 if constexpr (Rules::tracks_num_captured_kings) {
                                         --m_num_captured_kings;

@@ -12,6 +12,7 @@
 #include <ludi/dctl/detail/transition/container.hpp> // default_container
 #include <ludi/dctl/detail/util/type_traits.hpp>     // board_t, rules_t
 #include <ludi/dctl/detail/variant.hpp>              // variant
+#include <xstd/misc/attributes/indeterminate.hpp>    // XSTD_INDETERMINATE
 #include <concepts>                                  // predicate
 #include <cstddef>                                   // size_t
 
@@ -29,7 +30,7 @@ public:
         [[nodiscard]] static constexpr auto actions(state_type const& s) noexcept
                 -> default_container<action_type>
         {
-                default_container<action_type> result;
+                [[XSTD_INDETERMINATE]] default_container<action_type> result;
                 if (s.to_move() == color::black) {
                         Black::generate(s, result);
                 } else {

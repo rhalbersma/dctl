@@ -34,7 +34,30 @@ jobs:
     with:
       reduce_on_pr: true
 
-  # The perft suites check the move generator against published counts, and run for minutes each only in Release.
+  # 32-bit x86: a 32-bit size_t, 4-byte alignment for 64-bit integers, and no __int128. One rung in Debug, since what is
+  # under test is the target.
+  i686:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    with:
+      arch: x86
+      tiers: stable
+      build_types: Debug
+
+  # A release against libstdc++ with _GLIBCXX_ASSERTIONS, as several distributions build: the standard library checks
+  # the preconditions of every call the library makes into it.
+  hardened:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    with:
+      tiers: stable
+      build_types: Release
+      cxx_flags: -D_GLIBCXX_ASSERTIONS
+
+  # The perft suites check the move generator against published counts, in Release. The endgame searches take longer
+  # still: a pull request leaves them to the weekly canary and to tools/ci-local.sh, whose full run includes them.
   perft:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -42,12 +65,13 @@ jobs:
     with:
       tiers: stable
       build_types: Release
-      cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON
+      # No spaces in the expression: ci-local.sh splits at them, and does not evaluate it, which CMake takes as true.
+      cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=${{github.event_name!='pull_request'}}
 
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder, perft ]
+    needs: [ changes, gcc_ladder, i686, hardened, perft ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:

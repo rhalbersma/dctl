@@ -28,7 +28,7 @@ jobs:
       # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
       dependency_repos: |
         https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
-        https://github.com/rhalbersma/xstd-misc.git 75d939f07b6123972dde3f167e27c7e9707a3b48
+        https://github.com/rhalbersma/xstd-misc.git 7cc8b62973bbbd28ef0552b08b9b134507daaab5
         https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
         https://github.com/rhalbersma/ludi-geom.git f3fb0c4bdae7d6d735983ed4631e1f8d98e36075
         https://github.com/rhalbersma/ludi-tree.git a2f014654d6764de89c18d4e00b76632b7c13370

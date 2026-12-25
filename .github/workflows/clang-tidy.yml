@@ -34,6 +34,8 @@ jobs:
       # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
       self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
       test_dir: test/src
+      # The perft and search suites are linted as the other tests are, without running them.
+      cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=ON
       # The per-header pass compiles standalone, so the FetchContent libraries and Boost (vcpkg) are named.
       adapted_dirs: >-
         build/_deps/xstd-ints-src/include

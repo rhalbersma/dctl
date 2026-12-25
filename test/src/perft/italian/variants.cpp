@@ -6,11 +6,10 @@
 #include <perft/fixture.hpp>
 #include <ludi/dctl.hpp>
 #include <boost/test/unit_test.hpp>
-#include <cstddef> // size_t
-#include <map>     // map
-#include <string>  // string
-#include <utility> // pair
-#include <vector>  // vector
+#include <algorithm>   // find_if
+#include <array>       // array
+#include <cstdint>     // uint64_t
+#include <string_view> // string_view
 
 using namespace ludi::dctl;
 
@@ -43,25 +42,31 @@ BOOST_AUTO_TEST_SUITE(PerftItalianVariants)
 // https://github.com/Jacopo888/italian-draughts-proof/blob/main/docs/PERFT_COMPARISON_GILBERT.md
 // Each variant changes one Italian rule (N): these are robustness checks, not variants anyone proposes for play. P counts
 // the distinct resulting positions (drop duplicates), S every legal capture sequence (keep duplicates).
-// NOLINTNEXTLINE(bugprone-throwing-static-initialization): without the table there is nothing to test
-auto const table = std::map<std::pair<std::string, std::string>, std::vector<std::size_t>>{
-        {{"Gilbert", "?"}, {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
-        {{"N", "P"}, {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
-        {{"N", "S"}, {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
-        {{"A", "P"}, {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
-        {{"A", "S"}, {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
-        {{"noR4", "P"}, {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
-        {{"noR4", "S"}, {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
-        {{"noR3R4", "P"}, {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
-        {{"noR3R4", "S"}, {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
-        {{"noR2", "P"}, {17'762'883, 81'659'264, 368'071'546, 1'656'447'911}},
-        {{"noR2", "S"}, {17'762'883, 81'659'264, 368'077'218, 1'656'506'636}},
-        {{"orig", "P"}, {17'761'384, 81'647'058, 367'917'089, 1'655'255'937}},
-        {{"orig", "S"}, {17'761'384, 81'647'058, 367'917'089, 1'655'255'937}},
-        {{"promo", "P"}, {17'761'173, 81'629'411, 368'063'413, 1'657'349'791}},
-        {{"promo", "S"}, {17'762'091, 81'639'740, 368'160'356, 1'658'119'483}},
-        {{"menK", "P"}, {17'761'272, 81'617'103, 367'614'203, 1'651'426'779}},
-        {{"menK", "S"}, {17'761'272, 81'617'103, 367'619'875, 1'651'485'489}},
+struct row
+{
+        std::string_view variant_name;
+        std::string_view convention;
+        std::array<std::uint64_t, 4> leafs;
+};
+
+constexpr auto table = std::array{
+        row{.variant_name = "Gilbert", .convention = "?", .leafs = {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
+        row{.variant_name = "N", .convention = "P", .leafs = {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
+        row{.variant_name = "N", .convention = "S", .leafs = {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
+        row{.variant_name = "A", .convention = "P", .leafs = {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
+        row{.variant_name = "A", .convention = "S", .leafs = {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
+        row{.variant_name = "noR4", .convention = "P", .leafs = {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
+        row{.variant_name = "noR4", .convention = "S", .leafs = {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
+        row{.variant_name = "noR3R4", .convention = "P", .leafs = {17'761'384, 81'647'058, 367'911'475, 1'655'211'086}},
+        row{.variant_name = "noR3R4", .convention = "S", .leafs = {17'761'384, 81'647'058, 367'917'147, 1'655'269'811}},
+        row{.variant_name = "noR2", .convention = "P", .leafs = {17'762'883, 81'659'264, 368'071'546, 1'656'447'911}},
+        row{.variant_name = "noR2", .convention = "S", .leafs = {17'762'883, 81'659'264, 368'077'218, 1'656'506'636}},
+        row{.variant_name = "orig", .convention = "P", .leafs = {17'761'384, 81'647'058, 367'917'089, 1'655'255'937}},
+        row{.variant_name = "orig", .convention = "S", .leafs = {17'761'384, 81'647'058, 367'917'089, 1'655'255'937}},
+        row{.variant_name = "promo", .convention = "P", .leafs = {17'761'173, 81'629'411, 368'063'413, 1'657'349'791}},
+        row{.variant_name = "promo", .convention = "S", .leafs = {17'762'091, 81'639'740, 368'160'356, 1'658'119'483}},
+        row{.variant_name = "menK", .convention = "P", .leafs = {17'761'272, 81'617'103, 367'614'203, 1'651'426'779}},
+        row{.variant_name = "menK", .convention = "S", .leafs = {17'761'272, 81'617'103, 367'619'875, 1'651'485'489}},
 };
 
 // The depth of the first column.
@@ -71,12 +76,11 @@ constexpr auto first_depth = 10;
 
 // The perft of every row of the variant, by the row's convention.
 template<variant const& V>
-void test(std::string const& name)
+void test(std::string_view name)
 {
         auto const state = basic_state<V>::initial();
         auto num_rows    = 0;
-        for (auto const& [key, leafs] : table) {
-                auto const& [variant_name, convention] = key;
+        for (auto const& [variant_name, convention, leafs] : table) {
                 if (variant_name != name) {
                         continue;
                 }
@@ -85,7 +89,7 @@ void test(std::string const& name)
                 } else if (convention == "S") {
                         perft_suite::check(basic_successor<V, keep_duplicates_tag>{}, state, leafs, first_depth);
                 } else {
-                        BOOST_FAIL("unknown convention " + convention);
+                        BOOST_FAIL("unknown convention " << convention);
                 }
                 ++num_rows;
         }
@@ -97,7 +101,10 @@ void test(std::string const& name)
 // Gilbert's numbers are Italian's by capture sequences.
 BOOST_AUTO_TEST_CASE(Gilbert)
 {
-        BOOST_CHECK(table.at({"Gilbert", "?"}) == table.at({"N", "S"}));
+        auto const leafs = [](std::string_view name, std::string_view convention) -> auto const& {
+                return std::ranges::find_if(table, [&](row const& r) -> bool { return r.variant_name == name and r.convention == convention; })->leafs;
+        };
+        BOOST_CHECK(leafs("Gilbert", "?") == leafs("N", "S"));
 }
 
 BOOST_AUTO_TEST_CASE(N)

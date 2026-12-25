@@ -39,7 +39,7 @@ if(NOT xstd-misc_FOUND)
     FetchContent_Declare(
         xstd-misc
         GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-        GIT_TAG 75d939f07b6123972dde3f167e27c7e9707a3b48 # hash2_zobrist, after v0.4.1
+        GIT_TAG 7cc8b62973bbbd28ef0552b08b9b134507daaab5 # XSTD_INDETERMINATE, after v0.4.1
         SYSTEM
     )
     FetchContent_MakeAvailable(xstd-misc)
@@ -72,7 +72,7 @@ if(NOT ludi-tree_FOUND)
     FetchContent_Declare(
         ludi-tree
         GIT_REPOSITORY https://github.com/rhalbersma/ludi-tree.git
-        GIT_TAG a2f014654d6764de89c18d4e00b76632b7c13370 # the node hash and deltas, after v0.1.1
+        GIT_TAG a2f014654d6764de89c18d4e00b76632b7c13370 # v0.2.0
         SYSTEM
     )
     FetchContent_MakeAvailable(ludi-tree)

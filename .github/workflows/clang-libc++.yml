@@ -34,10 +34,21 @@ jobs:
     with:
       reduce_on_pr: true
 
+  # A release against libc++ in its fast hardening mode, as several distributions build: the standard library checks the
+  # preconditions of every call the library makes into it.
+  hardened:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/clang-libc++.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    with:
+      tiers: stable
+      build_types: Release
+      cxx_flags: -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST
+
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: clang_libcxx / all
-    needs: [ changes, clang_libcxx_ladder ]
+    needs: [ changes, clang_libcxx_ladder, hardened ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:

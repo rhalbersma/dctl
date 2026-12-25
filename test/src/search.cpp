@@ -27,8 +27,10 @@ using state     = basic_state<variants::international>;
 using successor = basic_successor<variants::international>;
 using read      = pdn::read<variants::international>;
 
+using small_fixture = search_suite::fixture<state, search_suite::small_table>;
+
 // The longest wins of a few endgames of at most four pieces, as an endgame database gives them.
-BOOST_FIXTURE_TEST_CASE(FindsTheLongestWins, search_suite::fixture<state>)
+BOOST_FIXTURE_TEST_CASE(FindsTheLongestWins, small_fixture)
 {
         constexpr auto plies = 7;
         run(std::vector<test>{
@@ -39,6 +41,16 @@ BOOST_FIXTURE_TEST_CASE(FindsTheLongestWins, search_suite::fixture<state>)
                 {"W:W6,7:BK45", plies},
                 {"W:WK1,K7:BK50", plies},
                 {"W:W6,12:BK7,K45", plies}
+        });
+}
+
+// A line in the table orders the search, whether it wins or not, and leaves the score to it.
+BOOST_FIXTURE_TEST_CASE(ALineOnlyOrdersTheSearch, small_fixture)
+{
+        constexpr auto plies = 7;
+        run(std::vector<test>{
+                {"W:WK42:B22", plies, "42-37 22-27 37-26 27-32 26-42 32-37 42x31"},
+                {"W:WK42:B22", plies, "42-29 22-27"}
         });
 }
 

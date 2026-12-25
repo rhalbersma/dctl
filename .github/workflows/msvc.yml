@@ -34,10 +34,21 @@ jobs:
     with:
       reduce_on_pr: true
 
+  # 32-bit MSVC: 8-byte alignment for 64-bit members, and no 128-bit integer of the compiler's own. One rung; Release
+  # too, as the optimizer is under test.
+  msvc_x86:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    with:
+      arch: x86
+      tiers: qualification
+      build_types: Release,Debug
+
   # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: msvc / all
-    needs: [ changes, msvc_ladder ]
+    needs: [ changes, msvc_ladder, msvc_x86 ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:

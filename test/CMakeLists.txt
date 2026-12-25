@@ -7,7 +7,7 @@ add_library(ludi_dctl_test_options INTERFACE)
 option(LUDI_DCTL_WARNINGS_AS_ERRORS "Treat warnings as errors in ludi-dctl tests" ${PROJECT_IS_TOP_LEVEL})
 # A perft suite runs for minutes in Release and for hours in Debug, so only a build that asks for them has them.
 option(LUDI_DCTL_BUILD_SLOW_TESTS "Build the perft suites under test/src/perft" OFF)
-# A search suite builds endgame databases, which CI leaves out, so it is built only on request.
+# A search suite searches endgames to their end, for minutes in Release, so it too is built only on request.
 option(LUDI_DCTL_BUILD_SEARCH_TESTS "Build the search suites under test/src/search" OFF)
 
 # clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style driver flags, not GNU-style ones.
@@ -70,7 +70,6 @@ set(cxx_compile_options_warnings
         -Wsign-compare
         -Wsign-conversion
         -Wsign-promo
-        -Wno-maybe-uninitialized            # triggered by Boost.Graph
     >
     $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<NOT:$<BOOL:${ludi_dctl_is_clang_cl}>>>:
         -pedantic-errors
@@ -192,4 +191,8 @@ foreach(t ${targets})
     )
 
     add_test(NAME ${target_id} COMMAND ${target_id})
+    if(is_slow)
+        # In seconds, where CTest's own limit of 1500 would stop the longest endgames on a slow machine.
+        set_tests_properties(${target_id} PROPERTIES TIMEOUT 5400)
+    endif()
 endforeach()

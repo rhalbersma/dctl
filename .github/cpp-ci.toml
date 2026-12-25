@@ -22,12 +22,22 @@ codeql = "17 6 * * 1"
 coverage = "30 2 * * 6"
 scorecard = "30 7 * * 1"
 
+[ladders.gcc]
+legs = ["i686", "hardened"]
+
+[ladders."clang-libc++"]
+legs = ["hardened"]
+
+[ladders.msvc]
+legs = ["x86"]
+
 [ladders.gcc.extra.perft]
-comment = "The perft suites check the move generator against published counts, and run for minutes each only in Release."
+comment = "The perft suites check the move generator against published counts, in Release. The endgame searches take longer still: a pull request leaves them to the weekly canary and to tools/ci-local.sh, whose full run includes them."
 with = """
 tiers: stable
 build_types: Release
-cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON
+# No spaces in the expression: ci-local.sh splits at them, and does not evaluate it, which CMake takes as true.
+cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=${{github.event_name!='pull_request'}}
 """
 
 [jobs.clang-format]
@@ -40,6 +50,8 @@ with = """
 # The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
 self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
 test_dir: test/src
+# The perft and search suites are linted as the other tests are, without running them.
+cmake_args: -DLUDI_DCTL_BUILD_SLOW_TESTS=ON -DLUDI_DCTL_BUILD_SEARCH_TESTS=ON
 # The per-header pass compiles standalone, so the FetchContent libraries and Boost (vcpkg) are named.
 adapted_dirs: >-
   build/_deps/xstd-ints-src/include
@@ -56,8 +68,8 @@ pr_test_analyzer: skip
 [jobs.coverage]
 with = """
 exclude: "test/.* example/.* build/.*"
-fail_under_line: 0
-fail_under_branch: 0
+fail_under_line: 96
+fail_under_branch: 89
 """
 
 [jobs.compile-budget]
@@ -65,7 +77,7 @@ with = """
 # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
 dependency_repos: |
   https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
-  https://github.com/rhalbersma/xstd-misc.git 75d939f07b6123972dde3f167e27c7e9707a3b48
+  https://github.com/rhalbersma/xstd-misc.git 7cc8b62973bbbd28ef0552b08b9b134507daaab5
   https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
   https://github.com/rhalbersma/ludi-geom.git f3fb0c4bdae7d6d735983ed4631e1f8d98e36075
   https://github.com/rhalbersma/ludi-tree.git a2f014654d6764de89c18d4e00b76632b7c13370
@@ -77,7 +89,7 @@ vcpkg: true
 # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
 dependency_repos: |
   https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
-  https://github.com/rhalbersma/xstd-misc.git 75d939f07b6123972dde3f167e27c7e9707a3b48
+  https://github.com/rhalbersma/xstd-misc.git 7cc8b62973bbbd28ef0552b08b9b134507daaab5
   https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
   https://github.com/rhalbersma/ludi-geom.git f3fb0c4bdae7d6d735983ed4631e1f8d98e36075
   https://github.com/rhalbersma/ludi-tree.git a2f014654d6764de89c18d4e00b76632b7c13370
