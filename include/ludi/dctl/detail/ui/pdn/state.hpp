@@ -89,7 +89,7 @@ struct read
                                                 sstr.putback(ch);
                                                 sstr >> sq; // read square
                                                 auto const index = index_t<basic_mask<Board>>(ludi::geom::from_numeric(Board::spec, sq));
-                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)].insert(index);
+                                                by_color_piece[std::to_underlying(setup_color)][std::to_underlying(setup_piece)] |= index;
                                                 if constexpr (Rules::is_restricted_king_move) {
                                                         if (sstr.peek() == Token::count) {
                                                                 auto n = 0;

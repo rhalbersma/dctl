@@ -59,13 +59,13 @@ struct read
                 for (auto const sq : mask_type::squares) {
                         sstr >> ch;
                         if (std::islower(ch) and ch == std::tolower(Token::black)) {
-                                by_color_piece[0][0].insert(sq);
+                                by_color_piece[0][0] |= sq;
                         } else if (std::isupper(ch) and ch == std::toupper(Token::black)) {
-                                by_color_piece[0][1].insert(sq);
+                                by_color_piece[0][1] |= sq;
                         } else if (std::islower(ch) and ch == std::tolower(Token::white)) {
-                                by_color_piece[1][0].insert(sq);
+                                by_color_piece[1][0] |= sq;
                         } else if (std::isupper(ch) and ch == std::toupper(Token::white)) {
-                                by_color_piece[1][1].insert(sq);
+                                by_color_piece[1][1] |= sq;
                         } else if (ch != Token::empty) {
                                 assert(false);
                         }

@@ -29,11 +29,11 @@ public:
         using index_type = index_t<mask_type>;
 
         // A count of captured kings, as narrow as the board allows.
-        using count_type = boost::uint_value_t<set_type::max_size()>::least;
+        using count_type = boost::uint_value_t<Board::squares()>::least;
 
         // Whether the n-th captured piece is a king. Arrays of bool compare lexicographically, so the capture that takes a
         // king soonest is the largest, which is the one the precedence tuple keeps (Art. 6.9).
-        using piece_order_type = xstd::bit_least<xstd::bit_array<set_type::max_size()>>;
+        using piece_order_type = xstd::bit_least<xstd::bit_array<Board::squares()>>;
 
 private:
         set_type m_captured_pieces;

@@ -12,7 +12,6 @@
 #include <ludi/dctl/detail/state/piece.hpp>                     // king_c
 #include <ludi/dctl/detail/util/type_traits.hpp>                // rules_t
 #include <ludi/dctl/detail/variant.hpp>                         // variant
-#include <xstd/bits/bit_functional/bit_hash.hpp>                // bit_hash_append
 #include <boost/hash2/hash_append.hpp>                          // hash_append, hash_append_tag
 #include <array>                                                // array
 #include <cstddef>                                              // size_t
@@ -24,12 +23,12 @@ namespace detail::position_hash {
 // One hook for every layout, so that a position hashes alike whichever way it is laid out. The sets of pieces are appended
 // as their bits, where Hash2 would append a set one square at a time.
 template<class Provider, class Hash, class Flavor, class Position>
-constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provider const& /* pr */, Hash& h, Flavor const& f, Position const* v) noexcept
+constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provider const& pr, Hash& h, Flavor const& f, Position const* v) noexcept
         -> void
 {
-        xstd::bit_hash_append(h, f, v->pieces(black_c));
-        xstd::bit_hash_append(h, f, v->pieces(white_c));
-        xstd::bit_hash_append(h, f, v->pieces(king_c));
+        pr.hash_append(h, f, v->pieces(black_c));
+        pr.hash_append(h, f, v->pieces(white_c));
+        pr.hash_append(h, f, v->pieces(king_c));
 }
 
 } // namespace detail::position_hash

@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(SquareNumbersIndexEverySquare, T, BoardSequence)
                 auto const i = index_t<mask_type>(ludi::geom::from_numeric(T::spec, n));
                 BOOST_CHECK(mask_type::squares.contains(i));
                 BOOST_CHECK_EQUAL(ludi::geom::to_numeric(T::spec, static_cast<ludi::geom::square>(i)), n);
-                numbered.insert(i);
+                numbered |= i;
         }
         BOOST_CHECK(numbered == mask_type::squares);
 }

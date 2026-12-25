@@ -10,14 +10,13 @@
 #include <ludi/dctl/board/mask.hpp>        // basic_mask
 #include <ludi/dctl/rules/type_traits.hpp>
 #include <ludi/dctl/state/color.hpp>
-#include <boost/test/unit_test.hpp>                   // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
-#include <ludi/geom/played.hpp>                       // played
-#include <ludi/geom/rect.hpp>                         // rect
-#include <xstd/bits/bit_algorithm/bit_intersects.hpp> // bit_intersects
-#include <algorithm>                                  // all_of
-#include <iterator>                                   // ssize
-#include <numeric>                                    // accumulate
-#include <ranges>                                     // iota
+#include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE
+#include <ludi/geom/played.hpp>     // played
+#include <ludi/geom/rect.hpp>       // rect
+#include <algorithm>                // all_of
+#include <iterator>                 // ssize
+#include <numeric>                  // accumulate
+#include <ranges>                   // iota
 
 namespace {
 
@@ -78,7 +77,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ColumnsEquivalencePartitionSquares, T, BoardSequen
         BOOST_CHECK(
                 std::ranges::all_of(files, [=](auto i) {
                         return std::ranges::all_of(files, [=](auto j) {
-                                return i == j ? true : not xstd::ranges::bit_intersects(mask_type::file(white_c, i), mask_type::file(white_c, j));
+                                return i == j ? true : (mask_type::file(white_c, i) & mask_type::file(white_c, j)).empty();
                         });
                 })
         );
@@ -104,7 +103,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(RowsEquivalencePartitionSquares, T, BoardSequence)
         BOOST_CHECK(
                 std::ranges::all_of(rows, [=](auto i) {
                         return std::ranges::all_of(rows, [=](auto j) {
-                                return i == j ? true : not xstd::ranges::bit_intersects(mask_type::rank(white_c, i), mask_type::rank(white_c, j));
+                                return i == j ? true : (mask_type::rank(white_c, i) & mask_type::rank(white_c, j)).empty();
                         });
                 })
         );
