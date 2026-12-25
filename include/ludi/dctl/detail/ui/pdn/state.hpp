@@ -127,9 +127,9 @@ struct write
                                 sstr << Token::colon;                        // colon
                                 sstr << Token::color[std::to_underlying(c)]; // color tag
                         }
-                        auto const bs = s.pieces(c);
+                        auto const bb = s.pieces(c);
                         auto n        = static_cast<std::size_t>(0);
-                        for (index_t<basic_mask<board_type>> const sq : bs) {
+                        for (index_t<basic_mask<board_type>> const sq : bb) {
                                 if (s.pieces(king_c).contains(sq)) {
                                         sstr << Token::king; // king tag
                                 }
@@ -139,7 +139,7 @@ struct write
                                                 sstr << Token::count << k.count(c);
                                         }
                                 }
-                                if (++n != bs.size()) {       // still pieces remaining
+                                if (++n != bb.size()) {       // still pieces remaining
                                         sstr << Token::comma; // comma separator
                                 }
                         }
