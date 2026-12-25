@@ -13,7 +13,7 @@
 #include <ludi/dctl/detail/state/color.hpp>
 #include <ludi/dctl/detail/ui/basic_token_set.hpp> // basic_token_set
 #include <ludi/dctl/detail/ui/color.hpp>           // read_color, write_color
-#include <ludi/dctl/detail/ui/content.hpp>         // content
+#include <ludi/dctl/detail/ui/diagram.hpp>         // diagram
 #include <ludi/dctl/ui/detail/string.hpp>          // string
 #include <ludi/dctl/detail/util/type_traits.hpp>   // set_t
 #include <ludi/dctl/detail/variant.hpp>            // variant
@@ -84,7 +84,9 @@ struct write
 
                 std::stringstream sstr;
                 sstr << write_color<Token>(s.to_move());
-                sstr << string<board_type>{}([&](auto const n) { return content<Token>(s, n); });
+                auto const pieces   = diagram<Token>(s);
+                auto const occupied = pieces.squares();
+                sstr << string<board_type>{}([&](auto const n) -> char { return occupied[n] ? pieces[n] : Token::empty; });
                 sstr << '\n';
                 return sstr.str();
         }

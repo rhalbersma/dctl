@@ -7,13 +7,13 @@
 #define LUDI_DCTL_DETAIL_STATE_OSTREAM_HPP
 
 #include <ludi/dctl/detail/state/basic_state.hpp>
-#include <ludi/dctl/detail/ui/content.hpp> // content
 #include <ludi/dctl/detail/ui/diagram.hpp> // diagram
 #include <ludi/dctl/detail/ui/pdn/state.hpp>
-#include <ludi/dctl/detail/util/type_traits.hpp> // board_t
-#include <ludi/dctl/detail/variant.hpp>          // variant
+#include <ludi/dctl/detail/variant.hpp>   // variant
+#include <ludi/geom/bit_board/format.hpp> // IWYU pragma: keep; formatter
 #include <cassert>
 #include <cstdint>   // uint8_t
+#include <format>    // format
 #include <ios>       // ios_base
 #include <ostream>   // basic_ostream
 #include <stdexcept> // runtime_error
@@ -50,7 +50,7 @@ auto operator<<(std::basic_ostream<CharT, Traits>& ostr, basic_state<V> const& s
 {
         switch (detail::getstateformat(ostr)) {
                 case detail::stateformat::diag:
-                        return ostr << diagram<board_t<basic_state<V>>>{}([&](auto const n) { return content<pdn::token_set>(s, n); }); // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
+                        return ostr << std::format("{}", diagram<pdn::token_set>(s));
                 case detail::stateformat::fen:
                         return ostr << pdn::write<>{}(s);
                 default:

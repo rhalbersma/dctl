@@ -6,32 +6,25 @@
 #ifndef LUDI_DCTL_DETAIL_UI_DIAGRAM_HPP
 #define LUDI_DCTL_DETAIL_UI_DIAGRAM_HPP
 
-#include <iomanip> // setw
-#include <sstream> // stringstream
-#include <string>  // string
+#include <ludi/dctl/detail/state/color.hpp> // color
+#include <ludi/dctl/detail/state/piece.hpp> // king_c, pawn_c
+#include <ludi/geom/bit_board/overlay.hpp>  // layer
+#include <utility>                          // to_underlying
 
 namespace ludi::dctl {
 
-template<class Board>
-struct diagram
+// The pieces of a position or a state as one overlay, whatever sets the position holds: each side's pawns and kings are
+// disjoint, and show as the token set's symbols.
+template<class Token>
+[[nodiscard]] auto diagram(auto const& position)
 {
-        template<class UnaryFunction>
-        auto operator()(UnaryFunction fun) const
-        {
-                std::stringstream sstr;
-                for (auto r = Board::height - 1; r >= 0; --r) {
-                        for (auto f = 0; f < Board::width; ++f) {
-                                if (auto const p = typename Board::point_type{.file = f, .rank = r}; Board::is_valid(p)) {
-                                        sstr << std::setw(2) << fun(typename Board::square_type(p));
-                                } else {
-                                        sstr << std::string(2, ' ');
-                                }
-                        }
-                        sstr << '\n';
-                }
-                return sstr.str();
-        }
-};
+        auto const side = [&](color c) -> auto {
+                auto const i = std::to_underlying(c);
+                return ludi::geom::layer(position.pieces(c, pawn_c), Token::pawns[i]) |
+                       ludi::geom::layer(position.pieces(c, king_c), Token::kings[i]);
+        };
+        return side(color::black) | side(color::white);
+}
 
 } // namespace ludi::dctl
 

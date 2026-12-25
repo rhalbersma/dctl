@@ -173,7 +173,6 @@ target_sources(
         include/ludi/dctl/detail/transition/tables.hpp
         include/ludi/dctl/detail/ui/basic_token_set.hpp
         include/ludi/dctl/detail/ui/color.hpp
-        include/ludi/dctl/detail/ui/content.hpp
         include/ludi/dctl/detail/ui/diagram.hpp
         include/ludi/dctl/detail/ui/pdn/state.hpp
         include/ludi/dctl/detail/util/hash/map.hpp
@@ -234,7 +233,6 @@ target_sources(
         include/ludi/dctl/transition/stages.hpp
         include/ludi/dctl/ui/basic_token_set.hpp
         include/ludi/dctl/ui/color.hpp
-        include/ludi/dctl/ui/content.hpp
         include/ludi/dctl/ui/detail/dxp/message.hpp
         include/ludi/dctl/ui/detail/dxp/state.hpp
         include/ludi/dctl/ui/detail/string.hpp
