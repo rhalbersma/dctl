@@ -129,7 +129,7 @@ struct write
                         }
                         auto const bb = s.pieces(c);
                         auto n        = static_cast<std::size_t>(0);
-                        for (square_t<basic_mask<board_type>> const sq : bb) {
+                        for (auto const sq : bb) {
                                 if (s.pieces(king_c)[sq]) {
                                         sstr << Token::king; // king tag
                                 }

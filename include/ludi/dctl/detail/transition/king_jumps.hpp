@@ -58,7 +58,7 @@ public:
         {
                 builder.with(piece::king);
                 builder.into(piece::king);
-                for (square_t<mask_type> const from_sq : builder.pieces(color_c<Side>, king_c)) {
+                for (auto const from_sq : builder.pieces(color_c<Side>, king_c)) {
                         raii::lift const lift_guard{from_sq, builder};
                         ludi::geom::for_each<king_jump_directions>([&](auto dir) {
                                 if constexpr (rules_type::is_long_ranged_king) {

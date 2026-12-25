@@ -47,7 +47,7 @@ public:
                 builder.with(piece::pawn);
                 raii::king_targets const guard1{builder};
                 ludi::geom::for_each<pawn_jump_directions>([&](auto dir) {
-                        for (square_t<mask_type> const from_sq : (builder.pieces(color_c<Side>, pawn_c) & ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c)))) {
+                        for (auto const from_sq : (builder.pieces(color_c<Side>, pawn_c) & ludi::geom::hop_from<dir()>(builder.targets(), builder.pieces(empty_c)))) {
                                 raii::lift const guard2{from_sq, builder};
                                 capture(dir, ludi::geom::step<dir(), 2>(from_sq), builder);
                         }

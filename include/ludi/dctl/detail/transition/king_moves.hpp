@@ -7,7 +7,7 @@
 #define LUDI_DCTL_DETAIL_TRANSITION_KING_MOVES_HPP
 
 #include <ludi/dctl/detail/board/mask.hpp>       // basic_mask
-#include <ludi/dctl/detail/util/type_traits.hpp> // set_t
+#include <ludi/dctl/detail/util/type_traits.hpp> // set_t, square_t
 #include <ludi/geom/bit_board.hpp>               // ray, step
 #include <ludi/geom/fold.hpp>                    // any_of, fold_or
 #include <array>                                 // array
@@ -28,7 +28,7 @@ class king_moves
         static constexpr auto neighbour_table = []->std::array<set_type, Board::embedding.size()>
         {
                 std::array<set_type, Board::embedding.size()> result{};
-                for (square_t<mask_type> const from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
+                for (auto const from_sq : set_type{mask_type::squares}) { // iterate a copy: GCC under -fsanitize=null holds a template static member's address non-constant, as a weak symbol may be null
                         result[static_cast<std::size_t>(from_sq)] = ludi::geom::fold_or<king_move_directions>([&](auto dir) {
                                 return ludi::geom::step<dir()>(set_type{from_sq});
                         });
@@ -60,7 +60,7 @@ public:
         [[nodiscard]] static constexpr auto count(set_type const& kings, set_type const& empty) noexcept
         {
                 auto sum = 0UZ;
-                for (square_t<mask_type> const from_sq : kings) {
+                for (auto const from_sq : kings) {
                         sum += attacks(from_sq, empty).size();
                 }
                 return sum;
@@ -70,8 +70,8 @@ public:
         [[nodiscard]] static constexpr auto all_of(set_type const& kings, set_type const& empty, auto& pred)
                 -> bool
         {
-                for (square_t<mask_type> const from_sq : kings) {
-                        for (square_t<mask_type> const dest_sq : attacks(from_sq, empty)) {
+                for (auto const from_sq : kings) {
+                        for (auto const dest_sq : attacks(from_sq, empty)) {
                                 if (not pred(from_sq, dest_sq)) {
                                         return false;
                                 }
