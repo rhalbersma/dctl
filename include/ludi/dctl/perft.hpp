@@ -7,7 +7,7 @@
 #define LUDI_DCTL_PERFT_HPP
 
 #include <ludi/dctl/detail/action/format.hpp>  // IWYU pragma: keep; formatter
-#include <ludi/dctl/detail/perft/report.hpp>   // announce, print_move, report, summary
+#include <ludi/dctl/detail/perft/report.hpp>   // announce, print_action, report, summary
 #include <ludi/dctl/detail/util/stopwatch.hpp> // Stopwatch
 #include <ludi/tree/algorithm/perft.hpp>       // perft
 #include <algorithm>                           // sort
@@ -47,7 +47,7 @@ auto divide(auto const& transition, State const& state, int depth)
         util::Stopwatch stopwatch;
         stopwatch.start_stop();
         for (auto index = 1UZ; auto const& action : actions) {
-                detail::perft::print_move(index++, action);
+                detail::perft::print_action(index++, action);
                 auto const sub_count = ludi::tree::perft(transition, transition.result(state, action), static_cast<std::size_t>(depth - 1));
                 leaf_nodes += sub_count;
                 stopwatch.split_reset();

@@ -26,7 +26,7 @@ void announce(auto const& state, int depth, std::size_t num_actions)
         std::print("Found {} actions, searching each to nominal depth={}\n\n", num_actions, depth - 1);
 }
 
-void print_move(std::size_t index, auto const& action)
+void print_action(std::size_t index, auto const& action)
 {
         std::print("{:2}.{} ", index, action);
 }
