@@ -50,7 +50,7 @@ The library has an engine that a graphical interface can play against: `example/
 * [ ] support for the [DamExchange protocol](http://www.mesander.nl/damexchange/edxpmain.htm)
 * [ ] support for games in [PDN](https://pdn.fmjd.org/)
 * [ ] support for the [CheckerBoard interface](http://www.fierz.ch/cbdeveloper.php)
-* [ ] draws by repetition in the search
+* [x] draws by repetition, and by the other rules of each variant
 * [ ] endgame databases, from ludi-egdb
 
 ## Requirements

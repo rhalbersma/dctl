@@ -91,10 +91,6 @@ struct rules
         // The initializer lets a variant leave the member out, which both GCC and Clang warn about without one.
         precedence_criteria precedence = {}; // NOLINT(readability-redundant-member-init)
 
-        // The draw, where 0 states no limit
-        int max_repetitions      = 0;
-        int max_reversible_moves = 0;
-
         // The notation
         bool is_algebraic_notation = false;
         char pushsep               = '-';

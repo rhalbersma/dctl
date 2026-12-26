@@ -1,0 +1,180 @@
+//          Copyright Rein Halbersma 2010-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#include <ludi/dctl/detail/game/draw.hpp> // max_endgame_moves
+#include <ludi/dctl/game.hpp>             // draw_sets, draw_type, draws, objectives, official_draws, record, with_repetitions, without_endgames
+#include <ludi/dctl/search.hpp>           // search
+#include <ludi/dctl/state.hpp>            // basic_state
+#include <ludi/dctl/transition.hpp>       // basic_successor
+#include <ludi/dctl/ui/hub.hpp>           // read_action
+#include <ludi/dctl/ui/pdn.hpp>           // read
+#include <ludi/dctl/variant.hpp>          // variant, variants
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_REQUIRE
+#include <cstddef>                        // size_t
+#include <initializer_list>               // initializer_list
+#include <optional>                       // nullopt, optional
+#include <string_view>                    // string_view
+
+namespace {
+
+using namespace ludi::dctl;
+
+constexpr auto hash_size = 1UZ << 12U; // NOLINT(readability-magic-numbers)
+
+// A game with certain draws, that takes its actions as text.
+template<variant const& V, draws D>
+class played
+{
+        using transition = basic_successor<V>;
+        using state_type = basic_state<V>;
+
+public:
+        record<state_type> game;
+
+        explicit played(std::string_view fen)
+                : game(pdn::read<V>{}(fen), D)
+        {}
+
+        auto make(std::initializer_list<std::string_view> actions)
+                -> played&
+        {
+                for (auto const text : actions) {
+                        auto const a = hub::read_action(transition::actions(game.state()), text);
+                        BOOST_REQUIRE(a);
+                        if (a) {
+                                game.make(transition(), *a);
+                        }
+                }
+                return *this;
+        }
+
+        [[nodiscard]] auto draw() const
+                -> std::optional<draw_type>
+        {
+                return game.draw(transition());
+        }
+
+        // The score of a search to a depth that knows of the game so far.
+        [[nodiscard]] auto score(int depth) const
+                -> int
+        {
+                auto s = search<state_type>();
+                s.resize_hash(hash_size);
+                return s.deepen(transition(), game, {.first = 1, .last = depth}, [](std::size_t) -> bool { return false; }, [](auto const&) -> bool { return true; }).value;
+        }
+};
+
+using international = played<variants::international, draw_sets::international>;
+using undrawn       = played<variants::international, draw_sets::none>;
+using frisian       = played<variants::frisian, draw_sets::frisian>;
+
+BOOST_AUTO_TEST_SUITE(Record)
+
+BOOST_AUTO_TEST_CASE(TheThirdOccurrenceIsADraw)
+{
+        auto g = international("W:WK47,K48,31:BK5,16");
+        g.make({"48-25", "5-10", "25-48", "10-5"});
+        BOOST_CHECK_EQUAL(g.game.count(g.game.state()), 2);
+        BOOST_CHECK(g.draw() == std::nullopt);
+        g.make({"48-25", "5-10", "25-48", "10-5"});
+        BOOST_CHECK(g.draw() == draw_type::repetition);
+        g.game.undo();
+        BOOST_CHECK(g.draw() == std::nullopt);
+}
+
+// The same rules and the same actions, and yet another end: the draws are a choice of their own.
+BOOST_AUTO_TEST_CASE(AGameHasTheDrawsThatItWasGiven)
+{
+        auto g                = undrawn("W:WK47,K48:BK5");
+        constexpr auto rounds = 20;
+        for (auto i = 0; i < rounds; ++i) {
+                g.make({"48-25", "5-10", "25-48", "10-5"});
+        }
+        BOOST_CHECK_EQUAL(g.game.count(g.game.state()), rounds + 1);
+        BOOST_CHECK_EQUAL(g.game.reversible_moves(), 4 * rounds);
+        BOOST_CHECK(g.draw() == std::nullopt);
+        BOOST_CHECK_GT(g.score(3), 0);
+
+        static_assert(official_draws(variants::international, objectives::standard) == draw_sets::international);
+        static_assert(official_draws(variants::frisian, objectives::standard) == draw_sets::frisian);
+        static_assert(official_draws(variants::frisian, objectives::giveaway) == std::nullopt);
+        static_assert(with_repetitions(draw_sets::frisian, 3).max_repetitions == 3);
+        static_assert(without_endgames(draw_sets::frisian) == draw_sets::none);
+}
+
+BOOST_AUTO_TEST_CASE(TwentyFiveKingMovesEachAreADraw)
+{
+        auto g                = played<variants::international, with_repetitions(draw_sets::international, 0)>("W:WK47,K48,31:BK5,16");
+        constexpr auto rounds = 12;
+        for (auto i = 0; i < rounds; ++i) {
+                g.make({"48-25", "5-10", "25-48", "10-5"});
+        }
+        g.make({"48-25"});
+        BOOST_CHECK(g.draw() == std::nullopt);
+        g.make({"5-10"});
+        BOOST_CHECK(g.draw() == draw_type::no_progress);
+}
+
+BOOST_AUTO_TEST_CASE(AMoveByAPawnLeavesNothingToRepeat)
+{
+        auto g = international("W:WK47,K48,31:BK5,16");
+        g.make({"48-25", "5-10", "25-48", "10-5"});
+        BOOST_CHECK_EQUAL(g.game.reversible_moves(), 4);
+        g.make({"31-27"});
+        BOOST_CHECK_EQUAL(g.game.reversible_moves(), 0);
+        BOOST_CHECK_EQUAL(g.game.count(g.game.state()), 1);
+}
+
+BOOST_AUTO_TEST_CASE(TheEndgamesAgainstALoneKingHaveALimit)
+{
+        // Three pieces have sixteen moves, and two have five.
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK46,K47,31:BK5").game.state()), 32);
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK5:BK46,K47").game.state()), 10);
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK5:BK46").game.state()), 10);
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:W31,32:BK5").game.state()), 0);
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK46,K47,K48,K49:BK5").game.state()), 0);
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(without_endgames(draw_sets::international), international("W:WK46,K47:BK5").game.state()), 0);
+
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::frisian, frisian("W:WK46,K47:BK5").game.state()), 14);
+        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::frisian, frisian("W:WK46,31:BK5").game.state()), 0);
+
+        auto g = international("W:WK47,K48:BK5");
+        g.make({"48-25", "5-10", "25-48", "10-5", "48-43", "5-10", "43-48", "10-4", "48-25"});
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 9);
+        BOOST_CHECK(g.draw() == std::nullopt);
+        g.make({"4-10"});
+        BOOST_CHECK(g.draw() == draw_type::endgame_limit);
+}
+
+BOOST_AUTO_TEST_CASE(OneFrisianKingEachIsADraw)
+{
+        BOOST_CHECK(frisian("W:WK46:BK4").draw() == draw_type::lone_kings);
+        BOOST_CHECK(international("W:WK46:BK4").draw() == std::nullopt);
+        BOOST_CHECK(frisian("W:WK46:BK41").draw() == std::nullopt); // there is a capture
+}
+
+BOOST_AUTO_TEST_CASE(ASearchSeesTheDrawsOfTheGameSoFar)
+{
+        // White is a king ahead, until both sides have only one move left to win with.
+        auto g = international("W:WK47,K48:BK5");
+        BOOST_CHECK_GT(g.score(3), 0);
+        g.make({"48-25", "5-10", "25-48", "10-5", "48-43", "5-10", "43-48", "10-4"});
+        BOOST_CHECK_GT(g.score(1), 0);
+        BOOST_CHECK_EQUAL(g.score(3), 0);
+}
+
+BOOST_AUTO_TEST_CASE(ASearchOfAStateAloneKnowsOfNoDraws)
+{
+        using state_type = basic_state<variants::international>;
+        auto const g     = international("W:WK47,K48:BK5").make({"48-25", "5-10", "25-48", "10-5", "48-43", "5-10", "43-48", "10-4"});
+        auto s           = search<state_type>();
+        s.resize_hash(hash_size);
+        auto const found = s.deepen(basic_successor<variants::international>(), g.game.state(), {.first = 1, .last = 3}, [](std::size_t) -> bool { return false; }, [](auto const&) -> bool { return true; });
+        BOOST_CHECK_GT(found.value, 0);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace

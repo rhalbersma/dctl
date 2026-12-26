@@ -18,8 +18,6 @@ inline constexpr auto italian = rules{
         .is_backward_pawn_jump = false,                                                                                                                            // 5.3(a)
         .is_superior_rank_jump = true,                                                                                                                             // 5.3(b)
         .precedence            = {precedence_criterion::quantity, precedence_criterion::modality, precedence_criterion::regality, precedence_criterion::priority}, // 6.6, 6.7, 6.8, 6.9
-        .max_repetitions       = 4,                                                                                                                                // 9.3(b1)
-        .max_reversible_moves  = 80,                                                                                                                               // 10.4
 };
 
 } // namespace rule_sets

@@ -21,8 +21,6 @@ inline constexpr auto checkers = rules{
         .is_passing_capture    = false, // 1.19
         .is_passing_promotion  = false, // 1.19
         .precedence            = {},    // 1.20
-        .max_repetitions       = 3,     // 1.32.1
-        .max_reversible_moves  = 80,    // 1.32.2
         .is_algebraic_notation = false, // 1.5
 };
 

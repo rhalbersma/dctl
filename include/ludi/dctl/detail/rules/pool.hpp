@@ -21,8 +21,6 @@ inline constexpr auto pool = rules{
         .is_passing_capture    = false, // 19 (and 17 and 18)
         .is_passing_promotion  = false, // 16 (and 22 and 23)
         .precedence            = {},    // 20
-        .max_repetitions       = 3,     // 26
-        .max_reversible_moves  = 30,    // 26
 };
 
 } // namespace rule_sets

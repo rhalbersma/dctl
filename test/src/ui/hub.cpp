@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <ludi/dctl/search.hpp>     // objectives
+#include <ludi/dctl/game.hpp>       // draw_sets, objectives, with_repetitions, without_endgames
 #include <ludi/dctl/transition.hpp> // basic_successor
 #include <ludi/dctl/ui/hub.hpp>     // basic_engine, engine, limits, line, max_time, quoted, read_action, read_limits, read_seconds, time_per_action, write_action
 #include <ludi/dctl/ui/pdn.hpp>     // read
@@ -111,6 +111,7 @@ struct russian
         static constexpr auto name           = std::string_view("russian");
         static constexpr auto const& variant = variants::russian;
         static constexpr auto objective      = objectives::standard;
+        static constexpr auto draws          = with_repetitions(draw_sets::none, 3);
 };
 
 struct italian_losing
@@ -118,6 +119,7 @@ struct italian_losing
         static constexpr auto name           = std::string_view("italian-losing");
         static constexpr auto const& variant = variants::italian;
         static constexpr auto objective      = objectives::giveaway;
+        static constexpr auto draws          = draw_sets::italian;
 };
 
 struct canadian_breakthrough
@@ -125,6 +127,7 @@ struct canadian_breakthrough
         static constexpr auto name           = std::string_view("canadian-bt");
         static constexpr auto const& variant = variants::canadian;
         static constexpr auto objective      = objectives::breakthrough;
+        static constexpr auto draws          = without_endgames(draw_sets::international);
 };
 
 [[nodiscard]] auto other_games(script s)

@@ -1,0 +1,121 @@
+//          Copyright Rein Halbersma 2010-2026.
+// Distributed under the Boost Software License, Version 1.0.
+//    (See accompanying file LICENSE_1_0.txt or copy at
+//          http://www.boost.org/LICENSE_1_0.txt)
+
+#ifndef LUDI_DCTL_DETAIL_GAME_RECORD_HPP
+#define LUDI_DCTL_DETAIL_GAME_RECORD_HPP
+
+#include <ludi/dctl/detail/game/draw.hpp>  // is_lone_kings_draw, is_reversible, max_endgame_moves
+#include <ludi/dctl/detail/game/draws.hpp> // draws
+#include <algorithm>                       // count
+#include <cassert>                         // assert
+#include <cstdint>                         // uint8_t
+#include <optional>                        // nullopt, optional
+#include <ranges>                          // subrange
+#include <vector>                          // vector
+
+namespace ludi::dctl {
+
+// Why a game ended undecided.
+enum class draw_type : std::uint8_t
+{
+        repetition,
+        no_progress,
+        lone_kings,
+        endgame_limit,
+};
+
+// The states of a game so far, which tell of the draws that its present state alone does not. Who wins is up to the
+// objective, which comes first where a state ends the game both ways.
+template<class State>
+class record
+{
+        struct entry
+        {
+                State state;
+                int reversible_moves = 0; // up to this state, since the last capture or move by a pawn
+                int endgame_moves    = 0; // up to this state, in the kind of endgame that it belongs to
+        };
+
+        dctl::draws m_draws;
+        std::vector<entry> m_entries;
+
+public:
+        [[nodiscard]] record(State const& s, dctl::draws const& d)
+                : m_draws(d)
+                , m_entries(1, {.state = s})
+        {}
+
+        [[nodiscard]] auto draws() const noexcept
+                -> dctl::draws const&
+        {
+                return m_draws;
+        }
+
+        [[nodiscard]] auto state() const noexcept
+                -> State const&
+        {
+                return m_entries.back().state;
+        }
+
+        [[nodiscard]] auto reversible_moves() const noexcept
+                -> int
+        {
+                return m_entries.back().reversible_moves;
+        }
+
+        [[nodiscard]] auto endgame_moves() const noexcept
+                -> int
+        {
+                return m_entries.back().endgame_moves;
+        }
+
+        // How often a state has occurred that can still occur again.
+        [[nodiscard]] auto count(State const& s) const
+                -> int
+        {
+                auto const last = m_entries.end();
+                return static_cast<int>(std::ranges::count(std::ranges::subrange(last - 1 - reversible_moves(), last), s, &entry::state));
+        }
+
+        void make(auto const& transition, auto const& action)
+        {
+                auto const next  = transition.result(state(), action);
+                auto const limit = detail::max_endgame_moves(m_draws, next);
+                m_entries.push_back(
+                        {.state            = next,
+                         .reversible_moves = detail::is_reversible(action) ? reversible_moves() + 1 : 0,
+                         .endgame_moves    = limit != 0 and limit == detail::max_endgame_moves(m_draws, state()) ? endgame_moves() + 1 : 0}
+                );
+        }
+
+        void undo()
+        {
+                assert(m_entries.size() > 1);
+                m_entries.pop_back();
+        }
+
+        // Why the game is drawn, or nullopt where it is not.
+        [[nodiscard]] auto draw(auto const& transition) const
+                -> std::optional<draw_type>
+        {
+                if (m_draws.max_repetitions != 0 and count(state()) >= m_draws.max_repetitions) {
+                        return draw_type::repetition;
+                }
+                if (m_draws.max_reversible_moves != 0 and reversible_moves() >= m_draws.max_reversible_moves) {
+                        return draw_type::no_progress;
+                }
+                if (detail::is_lone_kings_draw(m_draws, transition, state())) {
+                        return draw_type::lone_kings;
+                }
+                if (auto const limit = detail::max_endgame_moves(m_draws, state()); limit != 0 and endgame_moves() >= limit) {
+                        return draw_type::endgame_limit;
+                }
+                return std::nullopt;
+        }
+};
+
+} // namespace ludi::dctl
+
+#endif // LUDI_DCTL_DETAIL_GAME_RECORD_HPP

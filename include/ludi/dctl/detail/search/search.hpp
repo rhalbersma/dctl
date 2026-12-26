@@ -8,6 +8,8 @@
 
 #include <ludi/dctl/detail/eval/score.hpp>            // score
 #include <ludi/dctl/detail/game/objective.hpp>        // objective, objectives
+#include <ludi/dctl/detail/game/record.hpp>           // record
+#include <ludi/dctl/detail/search/draw.hpp>           // is_draw
 #include <ludi/dctl/detail/search/iteration.hpp>      // depth_range, iteration
 #include <ludi/dctl/detail/search/report.hpp>         // announce, print_line, report
 #include <ludi/dctl/detail/search/table.hpp>          // cache, state_hash, table_ref
@@ -15,7 +17,7 @@
 #include <ludi/dctl/detail/util/statistics.hpp>       // Statistics
 #include <ludi/dctl/detail/util/stopwatch.hpp>        // Stopwatch
 #include <ludi/tree/search/principal_variation.hpp>   // principal_variation_search
-#include <ludi/tree/search/score.hpp>                 // infinity
+#include <ludi/tree/search/score.hpp>                 // draw_value, infinity
 #include <ludi/tree/search/transposition.hpp>         // bound, transposition
 #include <boost/accumulators/statistics/max.hpp>      // max
 #include <boost/accumulators/statistics/mean.hpp>     // mean
@@ -37,11 +39,24 @@ class search
         detail::search::cache m_cache;
 
 public:
+        // Searches the present state of a game, with an eye to the draws that it ends in.
+        auto deepen(auto const& transition, record<State> const& game, depth_range depths, std::predicate<std::size_t> auto stop, auto on_iteration)
+        {
+                return deepen(transition, game.state(), depths, stop, on_iteration, [&](auto const& n) -> bool { return detail::search::is_draw(transition, game, n); });
+        }
+
+        // Searches a state on its own, where only the objective ends play, however long it takes.
+        auto deepen(auto const& transition, State const& s, depth_range depths, std::predicate<std::size_t> auto stop, auto on_iteration)
+        {
+                return deepen(transition, s, depths, stop, on_iteration, [](auto const&) -> bool { return false; });
+        }
+
+private:
         // Searches a state to one depth after another. After each, on_iteration takes what was found, and says whether to go
         // on. Every few nodes stop takes the number of nodes so far, and says whether to give up the depth now searched, whose
         // result is lost. It is not asked during the first depth, so that there is always a result, which is returned: the
         // last one that was completed.
-        auto deepen(auto const& transition, State const& s, depth_range depths, std::predicate<std::size_t> auto stop, auto on_iteration)
+        auto deepen(auto const& transition, State const& s, depth_range depths, std::predicate<std::size_t> auto stop, auto on_iteration, auto is_draw)
                 -> iteration<typename std::remove_cvref_t<decltype(transition)>::action_type>
         {
                 class stopped
@@ -64,7 +79,10 @@ public:
                                         throw stopped();
                                 }
                                 statistics.collect(static_cast<int>(n.ply()));
-                                return terminal_value<O>(transition, n.state());
+                                if (auto const value = terminal_value<O>(transition, n.state()); value or not is_draw(n)) {
+                                        return value;
+                                }
+                                return ludi::tree::draw_value();
                         },
                         detail::search::state_hash<State>(),
                         detail::search::table_ref(&m_cache)
@@ -99,6 +117,7 @@ public:
                 return result;
         }
 
+public:
         // The score of a state at a depth, after printing the best line at every second depth up to it, from a first one.
         auto analyze(auto const& transition, State const& s, int depth, int first_depth = 1)
                 -> int

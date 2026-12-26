@@ -86,7 +86,7 @@ class basic_engine
                 if (m_variant != G::name) {
                         return false;
                 }
-                m_player.template emplace<player_type<G>>(hash_size);
+                m_player.template emplace<player_type<G>>(hash_size, G::draws);
                 return true;
         }
 

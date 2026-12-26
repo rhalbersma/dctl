@@ -109,17 +109,13 @@ struct basic_rules
         static constexpr auto tracks_num_captured_kings = is_regality_precedence or is_totality_precedence;
         static constexpr auto tracks_piece_order        = is_priority_precedence or is_rapidity_precedence;
 
-        static constexpr auto max_repetitions      = R.max_repetitions;
-        static constexpr auto max_reversible_moves = R.max_reversible_moves;
-
         static constexpr auto is_algebraic_notation = R.is_algebraic_notation;
         static constexpr auto pushsep               = R.pushsep;
         static constexpr auto jumpsep               = R.jumpsep;
 
         static constexpr auto notation = R.is_algebraic_notation ? notation::algebraic : notation::numeric;
 
-        static constexpr auto is_restricted_king_move        = R.max_same_king_move != 0;
-        static constexpr auto is_restricted_reversible_moves = R.max_reversible_moves != 0;
+        static constexpr auto is_restricted_king_move = R.max_same_king_move != 0;
 
         static constexpr auto is_reverse_king_jump = R.is_long_ranged_king and R.is_passing_capture;
 
