@@ -83,8 +83,14 @@ public:
                 -> int
         {
                 auto result = 0;
-                for (auto i = std::max(detail::min_repetition_moves - num_moves, num_moves % detail::repetition_moves_step); i <= reversible_moves(); i += detail::repetition_moves_step) {
-                        result += m_entries[m_entries.size() - 1 - static_cast<std::size_t>(i)].state == s ? 1 : 0;
+                auto i      = std::max(detail::min_repetition_moves - num_moves, num_moves % detail::repetition_moves_step);
+                while (i <= reversible_moves()) {
+                        if (m_entries[m_entries.size() - 1 - static_cast<std::size_t>(i)].state == s) {
+                                ++result;
+                                i += detail::min_repetition_moves; // from one occurrence to the one before it
+                        } else {
+                                i += detail::repetition_moves_step;
+                        }
                 }
                 return result;
         }

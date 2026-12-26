@@ -11,6 +11,24 @@
 
 namespace ludi::dctl::detail::search {
 
+// Whether the kind of endgame that a node is in has lasted for as many moves as it may, those of the game before the root included.
+template<class State>
+[[nodiscard]] constexpr auto is_endgame_draw(record<State> const& game, auto const& n)
+        -> bool
+{
+        auto const& d    = game.draws();
+        auto const limit = max_endgame_moves(d, n.state());
+        if (limit == 0) {
+                return false;
+        }
+        auto length   = 0;
+        auto const* m = &n;
+        for (; m->parent() and max_endgame_moves(d, m->parent()->state()) == limit; m = m->parent()) {
+                ++length;
+        }
+        return length + (m->parent() ? 0 : game.endgame_moves()) >= limit;
+}
+
 // Whether a node below the root of a search is drawn, given the game up to that root. A state that occurs twice on the way
 // from the root counts as a draw at once: what a side can do once, it can do again. One from before the root has to occur as
 // often as in the game itself.
@@ -42,17 +60,7 @@ template<class State>
                         return true;
                 }
         }
-        if (auto const limit = max_endgame_moves(d, s); limit != 0) {
-                auto length   = 0;
-                auto const* m = &n;
-                for (; m->parent() and max_endgame_moves(d, m->parent()->state()) == limit; m = m->parent()) {
-                        ++length;
-                }
-                if (length + (m->parent() ? 0 : game.endgame_moves()) >= limit) {
-                        return true;
-                }
-        }
-        return is_lone_kings_draw(d, transition, s);
+        return is_endgame_draw(game, n) or is_lone_kings_draw(d, transition, s);
 }
 
 } // namespace ludi::dctl::detail::search
