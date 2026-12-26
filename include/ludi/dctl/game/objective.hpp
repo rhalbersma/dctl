@@ -6,6 +6,6 @@
 #ifndef LUDI_DCTL_GAME_OBJECTIVE_HPP
 #define LUDI_DCTL_GAME_OBJECTIVE_HPP
 
-#include <ludi/dctl/game/detail/objective.hpp> // IWYU pragma: export
+#include <ludi/dctl/detail/game/objective.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_GAME_OBJECTIVE_HPP

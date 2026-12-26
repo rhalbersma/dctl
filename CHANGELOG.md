@@ -40,6 +40,9 @@ The first release, 0.1.0. What it changes from dctl as it stood before December 
 - `<ludi/dctl/ui/hub.hpp>` is new: an engine for version 2 of the Hub protocol, over any channel that gives it lines,
   and `example/hub.cpp` for one over the standard input and output. `hub::basic_engine` plays any list of games, each a
   name, a variant and an objective.
+- `objective` has a `goal`, and `objectives::breakthrough` is new: the first king wins. The game and the search share the
+  one definition of where play ends and who has won. The search used to know the giveaway only at the end of play, and
+  now also has it evaluate a state: fewer pieces are better.
 - The evaluation reads its weights within bounds on boards of more than ten rows.
 - `search::deepen` hands over what it finds at each depth, and can be stopped. `analyze` is built on it.
 - `search::remember_line` puts a line into the hash table, for the next search to try first.

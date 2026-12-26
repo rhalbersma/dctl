@@ -133,6 +133,9 @@ target_sources(
         include/ludi/dctl/detail/eval/feature.hpp
         include/ludi/dctl/detail/eval/score.hpp
         include/ludi/dctl/detail/eval/weight.hpp
+        include/ludi/dctl/detail/game/objective.hpp
+        include/ludi/dctl/detail/game/terminal.hpp
+        include/ludi/dctl/detail/game/utility.hpp
         include/ludi/dctl/detail/perft/report.hpp
         include/ludi/dctl/detail/rules/basic_rules.hpp
         include/ludi/dctl/detail/rules/checkers.hpp
@@ -147,11 +150,11 @@ target_sources(
         include/ludi/dctl/detail/rules/spanish.hpp
         include/ludi/dctl/detail/rules/thai.hpp
         include/ludi/dctl/detail/rules/type_traits.hpp
-        include/ludi/dctl/detail/search/objective.hpp
         include/ludi/dctl/detail/search/iteration.hpp
         include/ludi/dctl/detail/search/report.hpp
         include/ludi/dctl/detail/search/search.hpp
         include/ludi/dctl/detail/search/table.hpp
+        include/ludi/dctl/detail/search/terminal_value.hpp
         include/ludi/dctl/detail/state/basic_state.hpp
         include/ludi/dctl/detail/state/color.hpp
         include/ludi/dctl/detail/state/hash.hpp
@@ -204,9 +207,6 @@ target_sources(
         include/ludi/dctl/eval/weight.hpp
         include/ludi/dctl/game.hpp
         include/ludi/dctl/game/basic_game.hpp
-        include/ludi/dctl/game/detail/objective.hpp
-        include/ludi/dctl/game/detail/terminal.hpp
-        include/ludi/dctl/game/detail/utility.hpp
         include/ludi/dctl/game/objective.hpp
         include/ludi/dctl/game/terminal.hpp
         include/ludi/dctl/game/utility.hpp

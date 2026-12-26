@@ -6,9 +6,9 @@
 #ifndef LUDI_DCTL_GAME_BASIC_GAME_HPP
 #define LUDI_DCTL_GAME_BASIC_GAME_HPP
 
-#include <ludi/dctl/game/detail/objective.hpp>             // objective, objectives
-#include <ludi/dctl/game/detail/terminal.hpp>              // terminal, terminal_type
-#include <ludi/dctl/game/detail/utility.hpp>               // utility
+#include <ludi/dctl/detail/game/objective.hpp>             // objective, objectives
+#include <ludi/dctl/detail/game/terminal.hpp>              // terminal, terminal_type
+#include <ludi/dctl/detail/game/utility.hpp>               // utility
 #include <ludi/dctl/detail/state/color.hpp>                // color
 #include <ludi/dctl/detail/transition/basic_successor.hpp> // basic_successor
 #include <ludi/dctl/detail/variant.hpp>                    // variant

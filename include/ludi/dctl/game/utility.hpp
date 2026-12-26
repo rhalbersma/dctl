@@ -6,6 +6,6 @@
 #ifndef LUDI_DCTL_GAME_UTILITY_HPP
 #define LUDI_DCTL_GAME_UTILITY_HPP
 
-#include <ludi/dctl/game/detail/utility.hpp> // IWYU pragma: export
+#include <ludi/dctl/detail/game/utility.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_GAME_UTILITY_HPP

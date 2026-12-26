@@ -6,31 +6,32 @@
 #ifndef LUDI_DCTL_DETAIL_SEARCH_SEARCH_HPP
 #define LUDI_DCTL_DETAIL_SEARCH_SEARCH_HPP
 
-#include <ludi/dctl/detail/eval/score.hpp>          // score
-#include <ludi/dctl/detail/search/iteration.hpp>    // depth_range, iteration
-#include <ludi/dctl/detail/search/objective.hpp>    // IWYU pragma: export; goal, search_objective, terminal_value
-#include <ludi/dctl/detail/search/report.hpp>       // announce, print_line, report
-#include <ludi/dctl/detail/search/table.hpp>        // cache, state_hash, table_ref
-#include <ludi/dctl/detail/util/statistics.hpp>     // Statistics
-#include <ludi/dctl/detail/util/stopwatch.hpp>      // Stopwatch
-#include <ludi/tree/search/principal_variation.hpp> // principal_variation_search
-#include <ludi/tree/search/score.hpp>               // infinity
-#include <ludi/tree/search/transposition.hpp>       // bound, transposition
-#include <boost/accumulators/statistics/max.hpp>    // max
-#include <boost/accumulators/statistics/mean.hpp>   // mean
-#include <algorithm>                                // find
-#include <cassert>                                  // assert
-#include <concepts>                                 // predicate
-#include <cstddef>                                  // size_t
-#include <iterator>                                 // distance
-#include <optional>                                 // optional
-#include <type_traits>                              // remove_cvref_t
-#include <utility>                                  // as_const, move
+#include <ludi/dctl/detail/eval/score.hpp>            // score
+#include <ludi/dctl/detail/game/objective.hpp>        // objective, objectives
+#include <ludi/dctl/detail/search/iteration.hpp>      // depth_range, iteration
+#include <ludi/dctl/detail/search/report.hpp>         // announce, print_line, report
+#include <ludi/dctl/detail/search/table.hpp>          // cache, state_hash, table_ref
+#include <ludi/dctl/detail/search/terminal_value.hpp> // terminal_value
+#include <ludi/dctl/detail/util/statistics.hpp>       // Statistics
+#include <ludi/dctl/detail/util/stopwatch.hpp>        // Stopwatch
+#include <ludi/tree/search/principal_variation.hpp>   // principal_variation_search
+#include <ludi/tree/search/score.hpp>                 // infinity
+#include <ludi/tree/search/transposition.hpp>         // bound, transposition
+#include <boost/accumulators/statistics/max.hpp>      // max
+#include <boost/accumulators/statistics/mean.hpp>     // mean
+#include <algorithm>                                  // find
+#include <cassert>                                    // assert
+#include <concepts>                                   // predicate
+#include <cstddef>                                    // size_t
+#include <iterator>                                   // distance
+#include <optional>                                   // optional
+#include <type_traits>                                // remove_cvref_t
+#include <utility>                                    // as_const, move
 
 namespace ludi::dctl {
 
 // Searches states by ever greater depths, and remembers what it found out from one search to the next.
-template<class State, search_objective O = search_objective{}>
+template<class State, objective O = objectives::standard>
 class search
 {
         detail::search::cache m_cache;
@@ -55,7 +56,7 @@ public:
                 auto can_stop   = false;
                 auto pvs        = ludi::tree::principal_variation_search(
                         transition,
-                        [](State const& leaf) -> int { return eval::score(leaf); },
+                        [](State const& leaf) -> int { return eval::score<O>(leaf); },
                         [&](auto const& n) -> std::optional<int> {
                                 // An exception is what leaves a recursion as deep as this one, and it leaves the table as it is.
                                 ++visited;

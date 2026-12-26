@@ -7,8 +7,8 @@
 #define LUDI_DCTL_DETAIL_UI_HUB_PLAYER_HPP
 
 #include <ludi/dctl/detail/eval/weight.hpp>                // Weight
+#include <ludi/dctl/detail/game/objective.hpp>             // objective, objectives
 #include <ludi/dctl/detail/search/iteration.hpp>           // iteration
-#include <ludi/dctl/detail/search/objective.hpp>           // search_objective
 #include <ludi/dctl/detail/search/search.hpp>              // search
 #include <ludi/dctl/detail/state/basic_state.hpp>          // basic_state
 #include <ludi/dctl/detail/transition/basic_successor.hpp> // basic_successor
@@ -32,7 +32,7 @@ namespace ludi::dctl::hub {
 using token_set = basic_token_set<'B', 'W', 'e'>;
 
 // The state of a game of one variant, and the search that chooses an action in it.
-template<variant const& V, search_objective O = search_objective{}>
+template<variant const& V, objective O = objectives::standard>
 class player
 {
         using state_type  = basic_state<V>;     // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized

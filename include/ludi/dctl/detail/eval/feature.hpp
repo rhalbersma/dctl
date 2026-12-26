@@ -7,6 +7,7 @@
 #define LUDI_DCTL_DETAIL_EVAL_FEATURE_HPP
 
 #include <ludi/dctl/detail/eval/weight.hpp>                    // Weight
+#include <ludi/dctl/detail/game/objective.hpp>                 // objective, objectives
 #include <ludi/dctl/detail/rules/type_traits.hpp>              // drop_duplicates_tag
 #include <ludi/dctl/detail/state/piece.hpp>                    // king_c, pawn_c
 #include <ludi/dctl/detail/transition/successor_generator.hpp> // successor_generator
@@ -20,10 +21,13 @@ template<class Color>
 class Feature
 {
 public:
+        // In a misère game it is the pieces that one wants to be rid of. The rest is as good there as elsewhere: a side that
+        // gets ahead, and has more actions to choose from, can force the other to capture.
+        template<objective O = objectives::standard>
         static auto value(auto const& state)
         {
                 auto score = 0;
-                score += material(state);
+                score += O.is_misere ? -material(state) : material(state);
                 score += tempo(state);
                 score += center(state);
                 score += balance(state);

@@ -6,6 +6,6 @@
 #ifndef LUDI_DCTL_GAME_TERMINAL_HPP
 #define LUDI_DCTL_GAME_TERMINAL_HPP
 
-#include <ludi/dctl/game/detail/terminal.hpp> // IWYU pragma: export
+#include <ludi/dctl/detail/game/terminal.hpp> // IWYU pragma: export
 
 #endif // LUDI_DCTL_GAME_TERMINAL_HPP

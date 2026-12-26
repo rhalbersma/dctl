@@ -8,15 +8,18 @@
 
 #include <ludi/dctl/detail/eval/delta.hpp>
 #include <ludi/dctl/detail/eval/feature.hpp>
+#include <ludi/dctl/detail/game/objective.hpp> // objective, objectives
 #include <ludi/dctl/detail/state/color.hpp>
 #include <print>       // println
 #include <string_view> // string_view
 
 namespace ludi::dctl::eval {
 
+// What a state is worth to the side to move, in a game that is played for an objective.
+template<objective O = objectives::standard>
 constexpr auto score(auto const& s)
 {
-        return s.to_move() == color::black ? Delta<black_>::value(s) : Delta<white_>::value(s);
+        return s.to_move() == color::black ? Delta<black_>::template value<O>(s) : Delta<white_>::template value<O>(s);
 }
 
 [[maybe_unused]] constexpr auto print_break_down(auto const& s)

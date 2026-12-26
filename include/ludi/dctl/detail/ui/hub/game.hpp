@@ -6,10 +6,10 @@
 #ifndef LUDI_DCTL_DETAIL_UI_HUB_GAME_HPP
 #define LUDI_DCTL_DETAIL_UI_HUB_GAME_HPP
 
-#include <ludi/dctl/detail/search/objective.hpp> // goal, search_objective
-#include <ludi/dctl/detail/variant.hpp>          // variants
-#include <concepts>                              // convertible_to
-#include <string_view>                           // string_view
+#include <ludi/dctl/detail/game/objective.hpp> // objective, objectives
+#include <ludi/dctl/detail/variant.hpp>        // variants
+#include <concepts>                            // convertible_to
+#include <string_view>                         // string_view
 
 namespace ludi::dctl::hub {
 
@@ -18,7 +18,7 @@ template<class T>
 concept game = requires {
         { T::name } -> std::convertible_to<std::string_view>;
         { T::variant } -> std::convertible_to<dctl::variant>;
-        { T::objective } -> std::convertible_to<search_objective>;
+        { T::objective } -> std::convertible_to<dctl::objective>;
 };
 
 namespace games {
@@ -29,35 +29,35 @@ struct normal
 {
         static constexpr auto name           = std::string_view("normal");
         static constexpr auto const& variant = variants::international;
-        static constexpr auto objective      = search_objective();
+        static constexpr auto objective      = objectives::standard;
 };
 
 struct killer
 {
         static constexpr auto name           = std::string_view("killer");
         static constexpr auto const& variant = variants::killer;
-        static constexpr auto objective      = search_objective();
+        static constexpr auto objective      = objectives::standard;
 };
 
 struct breakthrough
 {
         static constexpr auto name           = std::string_view("bt");
         static constexpr auto const& variant = variants::international;
-        static constexpr auto objective      = search_objective{.goal = goal::kingscourt};
+        static constexpr auto objective      = objectives::breakthrough;
 };
 
 struct frisian
 {
         static constexpr auto name           = std::string_view("frisian");
         static constexpr auto const& variant = variants::frisian;
-        static constexpr auto objective      = search_objective();
+        static constexpr auto objective      = objectives::standard;
 };
 
 struct losing
 {
         static constexpr auto name           = std::string_view("losing");
         static constexpr auto const& variant = variants::international;
-        static constexpr auto objective      = search_objective{.is_misere = true};
+        static constexpr auto objective      = objectives::giveaway;
 };
 
 } // namespace games
