@@ -69,6 +69,7 @@ public:
 using international = played<variants::international, draw_sets::international>;
 using undrawn       = played<variants::international, draw_sets::none>;
 using frisian       = played<variants::frisian, draw_sets::frisian>;
+using italian       = played<variants::italian, draw_sets::italian>;
 
 BOOST_AUTO_TEST_SUITE(Record)
 
@@ -85,6 +86,17 @@ BOOST_AUTO_TEST_CASE(TheThirdOccurrenceIsADraw)
 }
 
 // The same rules and the same actions, and yet another end: the draws are a choice of their own.
+// 1.1.9.3 of the rules of 2025.
+BOOST_AUTO_TEST_CASE(TheThirdOccurrenceIsADrawInItalianDraughts)
+{
+        auto g = italian("W:WK32:BK1");
+        g.make({"32-28", "1-5", "28-32", "5-1", "32-28", "1-5", "28-32"});
+        BOOST_CHECK(not g.draw());
+        g.make({"5-1"});
+        BOOST_CHECK(g.draw() == draw_type::repetition);
+        static_assert(official_draws(variants::italian, objectives::standard) == draw_sets::italian);
+}
+
 BOOST_AUTO_TEST_CASE(AGameHasTheDrawsThatItWasGiven)
 {
         auto g                = undrawn("W:WK47,K48:BK5");

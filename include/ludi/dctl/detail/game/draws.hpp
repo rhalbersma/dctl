@@ -59,8 +59,10 @@ inline constexpr auto frisian = draws{
 // Each side counts its own previous 40 moves, so both have to have made them.
 inline constexpr auto checkers = draws{.max_repetitions = 3, .max_reversible_moves = 80}; // 1.32.1, 1.32.2
 
-// http://www.fid.it/regolamenti/2008/RegTec_CAPO_I.pdf
-inline constexpr auto italian = draws{.max_repetitions = 4, .max_reversible_moves = 80}; // 9.3(b1), 10.4
+// The edition of January 2025; that of 2008 asked for a fourth repetition. The 40 moves of each side also ask for a king on
+// each side, which there is when both have moved nothing but kings.
+// https://www.federdama.org/cms/index.php/federazione-1/statuti-e-regolamenti/regolamento-tecnico
+inline constexpr auto italian = draws{.max_repetitions = 3, .max_reversible_moves = 80}; // 1.1.9.3, 1.1.10.4
 
 // http://americanpoolcheckers.us/americanpoolcheckers/index.php/history/apca-tournament-rules-of-play
 inline constexpr auto pool = draws{.max_repetitions = 3, .max_reversible_moves = 30}; // 26
