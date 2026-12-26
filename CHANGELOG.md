@@ -47,7 +47,7 @@ The first release, 0.1.0. What it changes from dctl as it stood before December 
   now also has it evaluate a state: fewer pieces are better.
 - `draws` is new, a choice next to the board, the rules and the objective: repetition, moves without progress, a lone king
   each, and limits on endgames against a lone king. The numbers have moved there from `rules`. `draw_sets` has those of the
-  rulebooks, and `official_draws` finds them for a game.
+  rulebooks, and `official_draws` finds them for a game. Those of Czech draughts are new.
 - `record` is new: the states of a game so far, which tell whether it is drawn. `search::deepen` takes one instead of a
   state to search with an eye to draws, as the Hub engine does.
 - The evaluation reads its weights within bounds on boards of more than ten rows.

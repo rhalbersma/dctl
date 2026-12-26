@@ -6,7 +6,7 @@
 #ifndef LUDI_DCTL_DETAIL_GAME_RECORD_HPP
 #define LUDI_DCTL_DETAIL_GAME_RECORD_HPP
 
-#include <ludi/dctl/detail/game/draw.hpp>  // is_lone_kings_draw, is_reversible, max_endgame_moves, min_repetition_moves, repetition_moves_step
+#include <ludi/dctl/detail/game/draw.hpp>  // find_endgame, is_lone_kings_draw, is_reversible, min_repetition_moves, repetition_moves_step
 #include <ludi/dctl/detail/game/draws.hpp> // draws
 #include <algorithm>                       // max
 #include <cassert>                         // assert
@@ -97,12 +97,12 @@ public:
 
         void make(auto const& transition, auto const& action)
         {
-                auto const next  = transition.result(state(), action);
-                auto const limit = detail::max_endgame_moves(m_draws, next);
+                auto const next        = transition.result(state(), action);
+                auto const* const kind = detail::find_endgame(m_draws, next);
                 m_entries.push_back(
                         {.state            = next,
                          .reversible_moves = detail::is_reversible(action) ? reversible_moves() + 1 : 0,
-                         .endgame_moves    = limit != 0 and limit == detail::max_endgame_moves(m_draws, state()) ? endgame_moves() + 1 : 0}
+                         .endgame_moves    = kind != nullptr and kind == detail::find_endgame(m_draws, state()) ? endgame_moves() + 1 : 0}
                 );
         }
 
@@ -125,7 +125,7 @@ public:
                 if (detail::is_lone_kings_draw(m_draws, transition, state())) {
                         return draw_type::lone_kings;
                 }
-                if (auto const limit = detail::max_endgame_moves(m_draws, state()); limit != 0 and endgame_moves() >= limit) {
+                if (auto const* const kind = detail::find_endgame(m_draws, state()); kind != nullptr and endgame_moves() >= kind->max_moves) {
                         return draw_type::endgame_limit;
                 }
                 return std::nullopt;

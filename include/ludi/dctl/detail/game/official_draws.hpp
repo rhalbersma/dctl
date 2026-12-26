@@ -30,6 +30,9 @@ namespace ludi::dctl {
                 if (v == variants::italian) {
                         return draw_sets::italian;
                 }
+                if (v == variants::czech) {
+                        return draw_sets::czech;
+                }
                 if (v == variants::pool) {
                         return draw_sets::pool;
                 }

@@ -17,6 +17,8 @@ struct endgame
         int min_kings  = 0;
         int max_moves  = 0; // of both sides together
 
+        bool is_on_main_diagonal = false; // whether that is only while the lone king is there
+
         [[nodiscard]] friend auto operator==(endgame const&, endgame const&) -> bool = default;
 };
 
@@ -63,6 +65,19 @@ inline constexpr auto checkers = draws{.max_repetitions = 3, .max_reversible_mov
 // each side, which there is when both have moved nothing but kings.
 // https://www.federdama.org/cms/index.php/federazione-1/statuti-e-regolamenti/regolamento-tecnico
 inline constexpr auto italian = draws{.max_repetitions = 3, .max_reversible_moves = 80}; // 1.1.9.3, 1.1.10.4
+
+// Article 6, paragraph by paragraph. The second does not say whose 15 moves it counts. We take them to be of each side, as in
+// the other two: else those would never be reached. The third gives three kings 15 moves each against a lone king off the main
+// diagonal, which come to an end no sooner than those of the second.
+// http://www.damweb.cz/pravidla/cdfull.html
+inline constexpr auto czech = draws{
+        .max_repetitions      = 3,  // 6.1
+        .max_reversible_moves = 30, // 6.2, 6.3
+        .endgames             = {
+                endgame{.num_pieces = 2, .min_kings = 1, .max_moves = 10},                              // 6.4
+                endgame{.num_pieces = 3, .min_kings = 3, .max_moves = 10, .is_on_main_diagonal = true}, // 6.4
+        },
+};
 
 // http://americanpoolcheckers.us/americanpoolcheckers/index.php/history/apca-tournament-rules-of-play
 inline constexpr auto pool = draws{.max_repetitions = 3, .max_reversible_moves = 30}; // 26

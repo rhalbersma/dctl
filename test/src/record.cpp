@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <ludi/dctl/detail/game/draw.hpp> // max_endgame_moves
+#include <ludi/dctl/detail/game/draw.hpp> // find_endgame
 #include <ludi/dctl/game.hpp>             // draw_sets, draw_type, draws, objectives, official_draws, record, with_repetitions, without_endgames
 #include <ludi/dctl/search.hpp>           // search
 #include <ludi/dctl/state.hpp>            // basic_state
@@ -70,6 +70,14 @@ using international = played<variants::international, draw_sets::international>;
 using undrawn       = played<variants::international, draw_sets::none>;
 using frisian       = played<variants::frisian, draw_sets::frisian>;
 using italian       = played<variants::italian, draw_sets::italian>;
+using czech         = played<variants::czech, draw_sets::czech>;
+
+[[nodiscard]] auto max_moves(draws const& d, auto const& s)
+        -> int
+{
+        auto const* const e = detail::find_endgame(d, s);
+        return e != nullptr ? e->max_moves : 0;
+}
 
 BOOST_AUTO_TEST_SUITE(Record)
 
@@ -142,15 +150,15 @@ BOOST_AUTO_TEST_CASE(AMoveByAPawnLeavesNothingToRepeat)
 BOOST_AUTO_TEST_CASE(TheEndgamesAgainstALoneKingHaveALimit)
 {
         // Three pieces have sixteen moves, and two have five.
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK46,K47,31:BK5").game.state()), 32);
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK5:BK46,K47").game.state()), 10);
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK5:BK46").game.state()), 10);
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:W31,32:BK5").game.state()), 0);
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::international, international("W:WK46,K47,K48,K49:BK5").game.state()), 0);
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(without_endgames(draw_sets::international), international("W:WK46,K47:BK5").game.state()), 0);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK46,K47,31:BK5").game.state()), 32);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK5:BK46,K47").game.state()), 10);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK5:BK46").game.state()), 10);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:W31,32:BK5").game.state()), 0);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK46,K47,K48,K49:BK5").game.state()), 0);
+        BOOST_CHECK_EQUAL(max_moves(without_endgames(draw_sets::international), international("W:WK46,K47:BK5").game.state()), 0);
 
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::frisian, frisian("W:WK46,K47:BK5").game.state()), 14);
-        BOOST_CHECK_EQUAL(detail::max_endgame_moves(draw_sets::frisian, frisian("W:WK46,31:BK5").game.state()), 0);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::frisian, frisian("W:WK46,K47:BK5").game.state()), 14);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::frisian, frisian("W:WK46,31:BK5").game.state()), 0);
 
         auto g = international("W:WK47,K48:BK5");
         g.make({"48-25", "5-10", "25-48", "10-5", "48-43", "5-10", "43-48", "10-4", "48-25"});
@@ -158,6 +166,53 @@ BOOST_AUTO_TEST_CASE(TheEndgamesAgainstALoneKingHaveALimit)
         BOOST_CHECK(g.draw() == std::nullopt);
         g.make({"4-10"});
         BOOST_CHECK(g.draw() == draw_type::endgame_limit);
+}
+
+// The main diagonal goes from a1, which is 29, by way of d4, which is 18, to h8, which is 4.
+BOOST_AUTO_TEST_CASE(ThreeCzechKingsHaveLessTimeAgainstOneOnTheMainDiagonal)
+{
+        auto const limit = [](std::string_view fen) -> int { return max_moves(draw_sets::czech, czech(fen).game.state()); };
+        BOOST_CHECK_EQUAL(limit("W:WK21,K30,K31:BK29"), 10);
+        BOOST_CHECK_EQUAL(limit("W:WK21,K30,K31:BK18"), 10);
+        BOOST_CHECK_EQUAL(limit("W:WK21,K30,K31:BK4"), 10);
+        BOOST_CHECK_EQUAL(limit("B:WK18:BK1,K2,K5"), 10);
+        BOOST_CHECK_EQUAL(limit("W:WK21,K30,K31:BK1"), 0);
+        BOOST_CHECK_EQUAL(limit("W:WK21,K30,23:BK18"), 0);
+        BOOST_CHECK_EQUAL(limit("W:WK18,K30,K31,K32:BK4"), 0);
+
+        // With two pieces it does not matter where the lone king is, but one of them has to be a king.
+        BOOST_CHECK_EQUAL(limit("W:WK21,K30:BK1"), 10);
+        BOOST_CHECK_EQUAL(limit("W:WK21,22:BK1"), 10);
+        BOOST_CHECK_EQUAL(limit("W:WK21:BK1"), 10);
+        BOOST_CHECK_EQUAL(limit("W:W21,22:BK1"), 0);
+        static_assert(official_draws(variants::czech, objectives::standard) == draw_sets::czech);
+}
+
+BOOST_AUTO_TEST_CASE(ALoneCzechKingThatLeavesTheMainDiagonalStartsTheCountAgain)
+{
+        auto g = czech("W:WK21,K30,K31:BK4");
+        g.make({"31-27", "4-8", "27-31", "8-11", "31-27", "11-8", "27-24", "8-4", "24-28"});
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 9);
+        BOOST_CHECK(not g.draw());
+
+        auto stays = g;
+        stays.make({"4-8"});
+        BOOST_CHECK(stays.draw() == draw_type::endgame_limit);
+
+        auto leaves = czech("W:WK21,K30,K31:BK4");
+        leaves.make({"31-27", "4-8", "27-31", "8-12"});
+        BOOST_CHECK_EQUAL(leaves.game.endgame_moves(), 0);
+}
+
+// Three kings on the clock that become two have the same number of moves, but it is another endgame.
+BOOST_AUTO_TEST_CASE(ACaptureByALoneCzechKingStartsTheCountAgain)
+{
+        auto g = czech("W:WK15,K28,K32:BK4");
+        g.make({"28-24"});
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 1);
+        g.make({"4x18x15"});
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::czech, g.game.state()), 10);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 0);
 }
 
 BOOST_AUTO_TEST_CASE(OneFrisianKingEachIsADraw)

@@ -6,7 +6,7 @@
 #ifndef LUDI_DCTL_DETAIL_SEARCH_DRAW_HPP
 #define LUDI_DCTL_DETAIL_SEARCH_DRAW_HPP
 
-#include <ludi/dctl/detail/game/draw.hpp>   // is_lone_kings_draw, is_reversible, max_endgame_moves, min_repetition_moves, repetition_moves_step
+#include <ludi/dctl/detail/game/draw.hpp>   // find_endgame, is_lone_kings_draw, is_reversible, min_repetition_moves, repetition_moves_step
 #include <ludi/dctl/detail/game/record.hpp> // record
 
 namespace ludi::dctl::detail::search {
@@ -16,17 +16,17 @@ template<class State>
 [[nodiscard]] constexpr auto is_endgame_draw(record<State> const& game, auto const& n)
         -> bool
 {
-        auto const& d    = game.draws();
-        auto const limit = max_endgame_moves(d, n.state());
-        if (limit == 0) {
+        auto const& d          = game.draws();
+        auto const* const kind = find_endgame(d, n.state());
+        if (kind == nullptr) {
                 return false;
         }
         auto length   = 0;
         auto const* m = &n;
-        for (; m->parent() and max_endgame_moves(d, m->parent()->state()) == limit; m = m->parent()) {
+        for (; m->parent() and find_endgame(d, m->parent()->state()) == kind; m = m->parent()) {
                 ++length;
         }
-        return length + (m->parent() ? 0 : game.endgame_moves()) >= limit;
+        return length + (m->parent() ? 0 : game.endgame_moves()) >= kind->max_moves;
 }
 
 // Whether a node below the root of a search is drawn, given the game up to that root. A state that occurs twice on the way

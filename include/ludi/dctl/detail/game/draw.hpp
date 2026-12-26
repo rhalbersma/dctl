@@ -6,10 +6,12 @@
 #ifndef LUDI_DCTL_DETAIL_GAME_DRAW_HPP
 #define LUDI_DCTL_DETAIL_GAME_DRAW_HPP
 
-#include <ludi/dctl/detail/game/draws.hpp>  // draws
+#include <ludi/dctl/detail/board/mask.hpp>  // basic_mask
+#include <ludi/dctl/detail/game/draws.hpp>  // draws, endgame
 #include <ludi/dctl/detail/state/color.hpp> // black_c, white_c
 #include <ludi/dctl/detail/state/piece.hpp> // king_c
-#include <algorithm>                        // all_of
+#include <algorithm>                        // all_of, find_if
+#include <type_traits>                      // remove_cvref_t
 
 namespace ludi::dctl::detail {
 
@@ -25,25 +27,26 @@ namespace ludi::dctl::detail {
 inline constexpr auto min_repetition_moves  = 4;
 inline constexpr auto repetition_moves_step = 2;
 
-// How many moves of both sides together the kind of endgame that a state belongs to may take, or 0 where there is no limit.
-[[nodiscard]] constexpr auto max_endgame_moves(draws const& d, auto const& s) noexcept
-        -> int
+// The kind of endgame with a limit that a state belongs to, or nullptr where there is none.
+[[nodiscard]] constexpr auto find_endgame(draws const& d, auto const& s) noexcept
+        -> endgame const*
 {
-        auto const limit_against = [&](auto lone) -> int {
+        using mask_type = basic_mask<typename std::remove_cvref_t<decltype(s)>::board_type>;
+
+        auto const endgame_against = [&](auto lone) -> endgame const* {
                 if (s.num_pieces(lone) != 1 or s.num_pieces(lone, king_c) != 1) {
-                        return 0;
+                        return nullptr;
                 }
                 auto const num_pieces = static_cast<int>(s.num_pieces(not lone));
                 auto const num_kings  = static_cast<int>(s.num_pieces(not lone, king_c));
-                for (auto const& e : d.endgames) {
-                        if (num_pieces <= e.num_pieces) {
-                                return num_kings >= e.min_kings ? e.max_moves : 0;
-                        }
+                auto const* const e   = std::ranges::find_if(d.endgames, [&](auto const& x) -> bool { return num_pieces <= x.num_pieces; });
+                if (e == d.endgames.end() or num_kings < e->min_kings) {
+                        return nullptr;
                 }
-                return 0;
+                return not e->is_on_main_diagonal or (s.pieces(lone, king_c) - mask_type::main_diagonal).empty() ? e : nullptr;
         };
-        auto const limit = limit_against(black_c);
-        return limit != 0 ? limit : limit_against(white_c);
+        auto const* const e = endgame_against(black_c);
+        return e != nullptr ? e : endgame_against(white_c);
 }
 
 // Whether both sides have one king left, and neither can capture the other's now or is sure to after the next action.

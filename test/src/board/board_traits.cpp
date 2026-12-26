@@ -16,7 +16,7 @@
 #include <algorithm>                // all_of
 #include <iterator>                 // ssize
 #include <numeric>                  // accumulate
-#include <ranges>                   // iota
+#include <ranges>                   // distance, iota
 
 namespace {
 
@@ -55,6 +55,13 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsRegular, T, BoardSequence)
         static_assert(is_placeable_v<T>);
         static_assert(is_pushable_v<T>);
         static_assert(is_jumpable_v<T>);
+}
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(MainDiagonalOfASquareBoardGoesFromCornerToCorner, T, BoardSequence)
+{
+        if constexpr (T::width == T::height and T::width % 2 == 0) {
+                static_assert(std::ranges::distance(basic_mask<T>::main_diagonal) == T::width);
+        }
 }
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(SquaresCountEqualsBoardSize, T, BoardSequence)
