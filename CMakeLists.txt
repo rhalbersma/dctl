@@ -183,6 +183,7 @@ target_sources(
         include/ludi/dctl/detail/ui/diagram.hpp
         include/ludi/dctl/detail/ui/hub/action.hpp
         include/ludi/dctl/detail/ui/hub/engine.hpp
+        include/ludi/dctl/detail/ui/hub/game.hpp
         include/ludi/dctl/detail/ui/hub/limits.hpp
         include/ludi/dctl/detail/ui/hub/line.hpp
         include/ludi/dctl/detail/ui/hub/player.hpp

@@ -3,14 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <ludi/dctl/search.hpp>     // goal, search_objective
 #include <ludi/dctl/transition.hpp> // basic_successor
-#include <ludi/dctl/ui/hub.hpp>     // engine, limits, line, max_time, quoted, read_action, read_limits, read_seconds, time_per_action, write_action
+#include <ludi/dctl/ui/hub.hpp>     // basic_engine, engine, limits, line, max_time, quoted, read_action, read_limits, read_seconds, time_per_action, write_action
 #include <ludi/dctl/ui/pdn.hpp>     // read
 #include <ludi/dctl/variant.hpp>    // variants
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_TEST_CONTEXT
 #include <algorithm>                // contains, count_if
 #include <chrono>                   // milliseconds
-#include <cstddef>                  // ptrdiff_t
+#include <cstddef>                  // ptrdiff_t, size_t
 #include <deque>                    // deque
 #include <initializer_list>         // initializer_list
 #include <optional>                 // nullopt, optional
@@ -101,6 +102,36 @@ private:
         -> std::optional<hub::limits>
 {
         return hub::read_limits(hub::line(level));
+}
+
+// Games that the protocol has no names for.
+
+struct russian
+{
+        static constexpr auto name           = std::string_view("russian");
+        static constexpr auto const& variant = variants::russian;
+        static constexpr auto objective      = search_objective();
+};
+
+struct italian_losing
+{
+        static constexpr auto name           = std::string_view("italian-losing");
+        static constexpr auto const& variant = variants::italian;
+        static constexpr auto objective      = search_objective{.is_misere = true};
+};
+
+struct canadian_breakthrough
+{
+        static constexpr auto name           = std::string_view("canadian-bt");
+        static constexpr auto const& variant = variants::canadian;
+        static constexpr auto objective      = search_objective{.goal = goal::kingscourt};
+};
+
+[[nodiscard]] auto other_games(script s)
+        -> std::vector<std::string>
+{
+        hub::basic_engine<script, russian, italian_losing, canadian_breakthrough>(&s).run();
+        return s.sent;
 }
 
 constexpr auto initial = "pos pos=Wbbbbbbbbbbbbbbbbbbbbeeeeeeeeeewwwwwwwwwwwwwwwwwwww";
@@ -297,6 +328,24 @@ BOOST_AUTO_TEST_CASE(MistakesAreErrors)
                 BOOST_CHECK_EQUAL(count(run({lines, {}}), "error"), 1);
         }
         BOOST_CHECK_EQUAL(count(run({{"hello", ""}, {}}), "error"), 0);
+}
+
+BOOST_AUTO_TEST_CASE(AnEngineNamesTheGamesItPlays)
+{
+        BOOST_CHECK(std::ranges::contains(run({{"hub"}, {}}), R"(param name=variant value=normal type=enum values="normal killer bt frisian losing")"));
+        BOOST_CHECK(std::ranges::contains(other_games({{"hub"}, {}}), R"(param name=variant value=russian type=enum values="russian italian-losing canadian-bt")"));
+        BOOST_CHECK_EQUAL(count(other_games({{"set-param name=variant value=normal", "init"}, {}}), "error"), 1);
+}
+
+BOOST_AUTO_TEST_CASE(OtherGamesHaveTheirOwnBoardsRulesAndObjectives)
+{
+        auto const board = [](std::size_t side, std::size_t empty) -> std::string {
+                return "pos pos=W" + std::string(side, 'b') + std::string(empty, 'e') + std::string(side, 'w');
+        };
+        BOOST_CHECK_EQUAL(count(other_games({{"init", board(12, 8), "level depth=3", "go think"}, {}}), "done"), 1);
+        BOOST_CHECK_EQUAL(count(other_games({{"set-param name=variant value=italian-losing", "init", board(12, 8), "level depth=3", "go think"}, {}}), "done"), 1);
+        BOOST_CHECK_EQUAL(count(other_games({{"set-param name=variant value=canadian-bt", "init", board(30, 12), "level depth=3", "go think"}, {}}), "done"), 1);
+        BOOST_CHECK_EQUAL(count(other_games({{"init", initial}, {}}), "error"), 1); // the board of another game
 }
 
 BOOST_AUTO_TEST_SUITE_END()

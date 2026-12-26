@@ -96,6 +96,7 @@ public:
 } // namespace
 
 // An engine for a graphical interface such as Hub, which starts this program and talks to it over a pipe.
+// NOLINTNEXTLINE(bugprone-exception-escape): an error may end the program
 auto main() -> int
 {
         auto c = console();

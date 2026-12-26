@@ -6,25 +6,25 @@
 #ifndef LUDI_DCTL_DETAIL_UI_HUB_ENGINE_HPP
 #define LUDI_DCTL_DETAIL_UI_HUB_ENGINE_HPP
 
-#include <ludi/dctl/detail/search/objective.hpp> // goal, search_objective
-#include <ludi/dctl/detail/search/table.hpp>     // cache, entries_per_set
-#include <ludi/dctl/detail/ui/hub/limits.hpp>    // limits, read_limits, read_number
-#include <ludi/dctl/detail/ui/hub/line.hpp>      // line, quoted
-#include <ludi/dctl/detail/ui/hub/player.hpp>    // player
+#include <ludi/dctl/detail/search/table.hpp>  // cache, entries_per_set
+#include <ludi/dctl/detail/ui/hub/game.hpp>   // breakthrough, frisian, game, killer, losing, normal
+#include <ludi/dctl/detail/ui/hub/limits.hpp> // limits, read_limits, read_number
+#include <ludi/dctl/detail/ui/hub/line.hpp>   // line, quoted
+#include <ludi/dctl/detail/ui/hub/player.hpp> // player
 #include <ludi/dctl/detail/util/units.hpp>
-#include <ludi/dctl/detail/variant.hpp> // frisian, international, killer
-#include <algorithm>                    // clamp
-#include <bit>                          // bit_floor
-#include <chrono>                       // steady_clock
-#include <concepts>                     // same_as
-#include <cstddef>                      // size_t
-#include <cstdint>                      // uint64_t
-#include <format>                       // format
-#include <optional>                     // optional
-#include <string>                       // string
-#include <string_view>                  // string_view
-#include <type_traits>                  // remove_cvref_t
-#include <variant>                      // monostate, variant, visit
+#include <algorithm>   // clamp
+#include <array>       // array
+#include <bit>         // bit_floor
+#include <chrono>      // steady_clock
+#include <concepts>    // same_as
+#include <cstddef>     // size_t
+#include <cstdint>     // uint64_t
+#include <format>      // format
+#include <optional>    // optional
+#include <string>      // string
+#include <string_view> // string_view
+#include <type_traits> // remove_cvref_t
+#include <variant>     // monostate, variant, visit
 
 namespace ludi::dctl::hub {
 
@@ -41,8 +41,11 @@ concept channel = requires (T& t, std::string_view text) {
 // An engine that a graphical interface plays draughts with, over version 2 of the Hub protocol. It runs in one thread: a
 // search looks at the channel itself every few nodes.
 // https://github.com/rhalbersma/hub/blob/master/protocol.txt
-template<channel Channel>
-class engine
+//
+// It plays the given games, and the first of them until it is told which.
+template<channel Channel, game... Games>
+        requires (sizeof...(Games) > 0)
+class basic_engine
 {
         using clock = std::chrono::steady_clock;
 
@@ -51,16 +54,13 @@ class engine
         static constexpr auto default_hash = std::uint64_t{64};
         static constexpr auto max_hash     = std::uint64_t{sizeof(std::size_t) > 4 ? 65'536 : 1'024};
 
-        using normal       = player<variants::international>;
-        using killer       = player<variants::killer>;
-        using breakthrough = player<variants::international, search_objective{.goal = goal::kingscourt}>;
-        using frisian      = player<variants::frisian>;
-        using losing       = player<variants::international, search_objective{.is_misere = true}>;
+        template<game G>
+        using player_type = player<G::variant, G::objective>; // NOLINT(readability-redundant-parentheses): clang-tidy 23 reads a class-type template parameter as parenthesized
 
         Channel* m_channel;
-        std::string m_variant = "normal";
+        std::string m_variant = std::string(std::array{std::string_view(Games::name)...}.front());
         std::uint64_t m_hash  = default_hash;
-        std::variant<std::monostate, normal, killer, breakthrough, frisian, losing> m_player;
+        std::variant<std::monostate, player_type<Games>...> m_player;
         limits m_limits;
         bool m_is_ready = false; // whether there is a state to search
         bool m_has_quit = false;
@@ -70,10 +70,30 @@ class engine
                 m_channel->send(std::format("error message={}", quoted(message)));
         }
 
+        [[nodiscard]] static auto names()
+                -> std::string
+        {
+                auto result = std::string();
+                (result.append(result.empty() ? "" : " ").append(Games::name), ...);
+                return result;
+        }
+
+        // Has the player of a game take the place of the one there is, if that game is the chosen one.
+        template<game G>
+        [[nodiscard]] auto try_player(std::size_t hash_size)
+                -> bool
+        {
+                if (m_variant != G::name) {
+                        return false;
+                }
+                m_player.template emplace<player_type<G>>(hash_size);
+                return true;
+        }
+
         void introduce()
         {
                 m_channel->send(R"(id name=Ludi version=0.1.0 author="Rein Halbersma" country=Netherlands)");
-                m_channel->send(std::format(R"(param name=variant value={} type=enum values="normal killer bt frisian losing")", m_variant));
+                m_channel->send(std::format("param name=variant value={} type=enum values={}", m_variant, hub::quoted(names())));
                 m_channel->send(std::format("param name=hash value={} type=int min={} max={}", m_hash, min_hash, max_hash));
                 m_channel->send("wait");
         }
@@ -100,17 +120,7 @@ class engine
 
                 m_is_ready = false;
                 m_player   = std::monostate();
-                if (m_variant == "normal") {
-                        m_player.template emplace<normal>(hash_size);
-                } else if (m_variant == "killer") {
-                        m_player.template emplace<killer>(hash_size);
-                } else if (m_variant == "bt") {
-                        m_player.template emplace<breakthrough>(hash_size);
-                } else if (m_variant == "frisian") {
-                        m_player.template emplace<frisian>(hash_size);
-                } else if (m_variant == "losing") {
-                        m_player.template emplace<losing>(hash_size);
-                } else {
+                if (not(try_player<Games>(hash_size) or ...)) {
                         send_error(std::format("there is no variant {}", m_variant));
                         return;
                 }
@@ -213,7 +223,7 @@ class engine
         }
 
 public:
-        [[nodiscard]] explicit engine(Channel* c) noexcept
+        [[nodiscard]] explicit basic_engine(Channel* c) noexcept
                 : m_channel(c)
         {}
 
@@ -228,6 +238,16 @@ public:
                         obey(line(*text));
                 }
         }
+};
+
+// An engine for the games that the protocol itself has names for.
+template<channel Channel>
+class engine : public basic_engine<Channel, games::normal, games::killer, games::breakthrough, games::frisian, games::losing>
+{
+public:
+        [[nodiscard]] explicit engine(Channel* c) noexcept
+                : engine::basic_engine(c)
+        {}
 };
 
 } // namespace ludi::dctl::hub
