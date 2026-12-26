@@ -6,27 +6,48 @@
 #ifndef LUDI_DCTL_DETAIL_SEARCH_DRAW_HPP
 #define LUDI_DCTL_DETAIL_SEARCH_DRAW_HPP
 
-#include <ludi/dctl/detail/game/draw.hpp>   // find_endgame, is_lone_kings_draw, is_reversible, min_repetition_moves, repetition_moves_step
+#include <ludi/dctl/detail/game/draw.hpp>   // is_endgame, is_lone_kings_draw, is_reversible, is_same_balance, max_balance_moves, max_reversible_moves, min_repetition_moves, repetition_moves_step
+#include <ludi/dctl/detail/game/draws.hpp>  // max_endgames
 #include <ludi/dctl/detail/game/record.hpp> // record
+#include <algorithm>                        // any_of
+#include <ranges>                           // iota
 
 namespace ludi::dctl::detail::search {
 
-// Whether the kind of endgame that a node is in has lasted for as many moves as it may, those of the game before the root included.
+// Whether a kind of endgame that a node is in has lasted for as many moves as it may, those of the game before the root included.
 template<class State>
 [[nodiscard]] constexpr auto is_endgame_draw(record<State> const& game, auto const& n)
         -> bool
 {
-        auto const& d          = game.draws();
-        auto const* const kind = find_endgame(d, n.state());
-        if (kind == nullptr) {
+        return std::ranges::any_of(std::views::iota(0UZ, max_endgames), [&](auto kind) -> bool {
+                auto const& e = game.draws().endgames.at(kind);
+                if (not is_endgame(e, n.state())) {
+                        return false;
+                }
+                auto length   = 0;
+                auto const* m = &n;
+                for (; m->parent() and is_endgame(e, m->parent()->state()); m = m->parent()) {
+                        ++length;
+                }
+                return length + (m->parent() ? 0 : game.endgame_moves(kind)) >= e.max_moves;
+        });
+}
+
+// Whether the material has stayed the same for as many moves as it may, those of the game before the root included.
+template<class State>
+[[nodiscard]] constexpr auto is_balance_draw(record<State> const& game, auto const& n)
+        -> bool
+{
+        auto const limit = max_balance_moves(game.draws(), n.state());
+        if (limit == 0) {
                 return false;
         }
         auto length   = 0;
         auto const* m = &n;
-        for (; m->parent() and find_endgame(d, m->parent()->state()) == kind; m = m->parent()) {
+        for (; m->parent() and is_same_balance(m->parent()->state(), m->state()); m = m->parent()) {
                 ++length;
         }
-        return length + (m->parent() ? 0 : game.endgame_moves()) >= kind->max_moves;
+        return length + (m->parent() ? 0 : game.balance_moves()) >= limit;
 }
 
 // Whether a node below the root of a search is drawn, given the game up to that root. A state that occurs twice on the way
@@ -56,11 +77,11 @@ template<class State>
                         }
                         length += game.reversible_moves();
                 }
-                if (d.max_reversible_moves != 0 and length >= d.max_reversible_moves) {
+                if (d.max_reversible_moves != 0 and length >= d.max_reversible_moves and max_reversible_moves(d, s) != 0) {
                         return true;
                 }
         }
-        return is_endgame_draw(game, n) or is_lone_kings_draw(d, transition, s);
+        return is_endgame_draw(game, n) or is_balance_draw(game, n) or is_lone_kings_draw(d, transition, s);
 }
 
 } // namespace ludi::dctl::detail::search

@@ -12,11 +12,11 @@
 namespace ludi::dctl {
 namespace rule_sets {
 
-// http://www.shashist.ru/kodeks/kodeks2004.doc
+// https://www.fmjd.org/downloads/64cb/Official_Rules_of_the_game_in_64_classic_draughts.pdf
 inline constexpr auto russian = rules{
-        .is_long_ranged_king   = true, // 1.4.5
-        .is_backward_pawn_jump = true, // 1.5.3
-        .is_passing_promotion  = true, // 1.5.15
+        .is_long_ranged_king   = true, // 4.3
+        .is_backward_pawn_jump = true, // 4.1
+        .is_passing_promotion  = true, // 4.14
         .is_algebraic_notation = true,
         .jumpsep               = ':',
 };

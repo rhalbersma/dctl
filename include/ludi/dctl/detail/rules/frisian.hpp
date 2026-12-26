@@ -12,7 +12,7 @@
 namespace ludi::dctl {
 namespace rule_sets {
 
-// http://www.friesdammen.nl/dam/pagefr.php?articleID=20
+// https://www.frisiandraughts.com/spagina/104/7/rules-of-the-game.html
 inline constexpr auto frisian = rules{
         .is_long_ranged_king   = true,
         .is_orthogonal_jumps   = true,

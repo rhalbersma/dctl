@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <ludi/dctl/detail/game/draw.hpp> // find_endgame
+#include <ludi/dctl/detail/game/draw.hpp> // is_endgame, max_balance_moves, max_reversible_moves
 #include <ludi/dctl/game.hpp>             // draw_sets, draw_type, draws, objectives, official_draws, record, with_repetitions, without_endgames
 #include <ludi/dctl/search.hpp>           // search
 #include <ludi/dctl/state.hpp>            // basic_state
@@ -16,6 +16,7 @@
 #include <initializer_list>               // initializer_list
 #include <optional>                       // nullopt, optional
 #include <string_view>                    // string_view
+#include <utility>                        // pair
 
 namespace {
 
@@ -71,12 +72,19 @@ using undrawn       = played<variants::international, draw_sets::none>;
 using frisian       = played<variants::frisian, draw_sets::frisian>;
 using italian       = played<variants::italian, draw_sets::italian>;
 using czech         = played<variants::czech, draw_sets::czech>;
+using russian       = played<variants::russian, draw_sets::russian>;
+using spanish       = played<variants::spanish, draw_sets::spanish>;
 
 [[nodiscard]] auto max_moves(draws const& d, auto const& s)
         -> int
 {
-        auto const* const e = detail::find_endgame(d, s);
-        return e != nullptr ? e->max_moves : 0;
+        auto result = 0;
+        for (auto const& e : d.endgames) {
+                if (detail::is_endgame(e, s) and (result == 0 or e.max_moves < result)) {
+                        result = e.max_moves;
+                }
+        }
+        return result;
 }
 
 BOOST_AUTO_TEST_SUITE(Record)
@@ -150,7 +158,8 @@ BOOST_AUTO_TEST_CASE(AMoveByAPawnLeavesNothingToRepeat)
 BOOST_AUTO_TEST_CASE(TheEndgamesAgainstALoneKingHaveALimit)
 {
         // Three pieces have sixteen moves, and two have five.
-        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK46,K47,31:BK5").game.state()), 32);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK45,K47,31:BK6").game.state()), 32);
+        BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK45,K47,31:BK5").game.state()), 10); // on the main diagonal
         BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK5:BK46,K47").game.state()), 10);
         BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:WK5:BK46").game.state()), 10);
         BOOST_CHECK_EQUAL(max_moves(draw_sets::international, international("W:W31,32:BK5").game.state()), 0);
@@ -162,10 +171,28 @@ BOOST_AUTO_TEST_CASE(TheEndgamesAgainstALoneKingHaveALimit)
 
         auto g = international("W:WK47,K48:BK5");
         g.make({"48-25", "5-10", "25-48", "10-5", "48-43", "5-10", "43-48", "10-4", "48-25"});
-        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 9);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(0), 9);
         BOOST_CHECK(g.draw() == std::nullopt);
         g.make({"4-10"});
         BOOST_CHECK(g.draw() == draw_type::endgame_limit);
+}
+
+// 6.3: the sixteen moves go on while the five on the main diagonal start again, and after a piece is taken.
+BOOST_AUTO_TEST_CASE(TheSixteenMovesGoOnWhereverTheLoneKingIs)
+{
+        // The lone king comes onto the main diagonal at 28, and leaves it again.
+        auto g = international("W:WK45,K47,K48:BK6");
+        g.make({"47-36", "6-28", "36-47"});
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(1), 3);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(2), 1);
+        g.make({"28-6"});
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(1), 4);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(2), 0);
+
+        auto h = international("W:WK45,K47,16:BK6");
+        h.make({"47-36", "6-1", "36-47", "1-6", "16-11", "6x17x11"});
+        BOOST_CHECK_EQUAL(h.game.endgame_moves(0), 0);
+        BOOST_CHECK_EQUAL(h.game.endgame_moves(1), 6);
 }
 
 // The main diagonal goes from a1, which is 29, by way of d4, which is 18, to h8, which is 4.
@@ -192,7 +219,7 @@ BOOST_AUTO_TEST_CASE(ALoneCzechKingThatLeavesTheMainDiagonalStartsTheCountAgain)
 {
         auto g = czech("W:WK21,K30,K31:BK4");
         g.make({"31-27", "4-8", "27-31", "8-11", "31-27", "11-8", "27-24", "8-4", "24-28"});
-        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 9);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(1), 9);
         BOOST_CHECK(not g.draw());
 
         auto stays = g;
@@ -201,7 +228,7 @@ BOOST_AUTO_TEST_CASE(ALoneCzechKingThatLeavesTheMainDiagonalStartsTheCountAgain)
 
         auto leaves = czech("W:WK21,K30,K31:BK4");
         leaves.make({"31-27", "4-8", "27-31", "8-12"});
-        BOOST_CHECK_EQUAL(leaves.game.endgame_moves(), 0);
+        BOOST_CHECK_EQUAL(leaves.game.endgame_moves(1), 0);
 }
 
 // Three kings on the clock that become two have the same number of moves, but it is another endgame.
@@ -209,10 +236,57 @@ BOOST_AUTO_TEST_CASE(ACaptureByALoneCzechKingStartsTheCountAgain)
 {
         auto g = czech("W:WK15,K28,K32:BK4");
         g.make({"28-24"});
-        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 1);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(1), 1);
         g.make({"4x18x15"});
         BOOST_CHECK_EQUAL(max_moves(draw_sets::czech, g.game.state()), 10);
-        BOOST_CHECK_EQUAL(g.game.endgame_moves(), 0);
+        BOOST_CHECK_EQUAL(g.game.endgame_moves(1), 0);
+}
+
+BOOST_AUTO_TEST_CASE(TheRussianAndBrazilianRulebookIsTheSame)
+{
+        static_assert(official_draws(variants::russian, objectives::standard) == draw_sets::russian);
+        static_assert(official_draws(variants::brazilian, objectives::standard) == draw_sets::russian);
+        static_assert(official_draws(variants::spanish, objectives::standard) == draw_sets::spanish);
+
+        // Unlike in Czech draughts, pawns may be among the three pieces against a king on the main diagonal.
+        auto const limit = [](std::string_view fen) -> int { return max_moves(draw_sets::russian, russian(fen).game.state()); };
+        BOOST_CHECK_EQUAL(limit("W:WK21,30,31:BK4"), 10);
+        BOOST_CHECK_EQUAL(limit("W:WK21,30,31:BK1"), 0);
+        BOOST_CHECK_EQUAL(limit("W:WK21,30:BK1"), 10);
+}
+
+BOOST_AUTO_TEST_CASE(TheMaterialOfARussianEndgameMayNotStayTheSameForever)
+{
+        auto const limit = [](std::string_view fen) -> int { return detail::max_balance_moves(draw_sets::russian, russian(fen).game.state()); };
+        BOOST_CHECK_EQUAL(limit("W:WK29,30:BK1,2"), 60);
+        BOOST_CHECK_EQUAL(limit("W:WK29,30,31:BK1,2"), 60);
+        BOOST_CHECK_EQUAL(limit("W:WK29,30,31:BK1,2,3"), 120);
+        BOOST_CHECK_EQUAL(limit("W:WK29,30,31,32:BK1,2,3"), 120);
+        BOOST_CHECK_EQUAL(limit("W:WK29,30,31,32:BK1,2,3,4"), 0);
+        BOOST_CHECK_EQUAL(limit("W:WK29,30:B1,2"), 0);
+
+        // A pawn that moves starts the count of reversible moves again, but not this one. Only a promotion does.
+        auto g = russian("W:WK32,21:BK1,12");
+        g.make({"32-28", "1-5", "21-17"});
+        BOOST_CHECK_EQUAL(g.game.reversible_moves(), 0);
+        BOOST_CHECK_EQUAL(g.game.balance_moves(), 3);
+        g.make({"5-1", "17-13", "1-5", "13-9", "5x14x9"});
+        BOOST_CHECK_EQUAL(g.game.balance_moves(), 0);
+}
+
+BOOST_AUTO_TEST_CASE(ThreeSpanishKingsOnTheRiverHaveTwelveMoves)
+{
+        auto const limits = [](std::string_view fen) -> std::pair<int, int> {
+                auto const g = spanish(fen);
+                return {max_moves(draw_sets::spanish, g.game.state()), detail::max_reversible_moves(draw_sets::spanish, g.game.state())};
+        };
+        BOOST_CHECK(limits("W:WK1,K2,K3:BK31") == std::pair(24, 0));
+        BOOST_CHECK(limits("W:WK2,K3,K4:BK31") == std::pair(0, 40));
+        BOOST_CHECK(limits("W:WK2,K3,K4:BK1") == std::pair(0, 40));
+
+        // The 20 moves are for endgames with four pieces a side at the most.
+        BOOST_CHECK(limits("W:WK1,K2,K3,K4:BK32") == std::pair(0, 40));
+        BOOST_CHECK(limits("W:WK1,K2,K3,K4,5:BK32") == std::pair(0, 0));
 }
 
 BOOST_AUTO_TEST_CASE(OneFrisianKingEachIsADraw)

@@ -12,7 +12,7 @@
 namespace ludi::dctl {
 namespace rule_sets {
 
-// http://www.fmjd.org/docs/Annex%201%20official%20FMJD%20rules%20of%20international%20draughts.doc
+// Annex 1 of https://www.fmjd.org/downloads/FMJD_Annexes_2024_8-sig.pdf
 inline constexpr auto international = rules{
         .initial_position_gap  = 2,                                // 2.8
         .is_long_ranged_king   = true,                             // 3.9

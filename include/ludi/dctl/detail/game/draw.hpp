@@ -7,10 +7,10 @@
 #define LUDI_DCTL_DETAIL_GAME_DRAW_HPP
 
 #include <ludi/dctl/detail/board/mask.hpp>  // basic_mask
-#include <ludi/dctl/detail/game/draws.hpp>  // draws, endgame
+#include <ludi/dctl/detail/game/draws.hpp>  // draws, endgame, main_diagonal
 #include <ludi/dctl/detail/state/color.hpp> // black_c, white_c
 #include <ludi/dctl/detail/state/piece.hpp> // king_c
-#include <algorithm>                        // all_of, find_if
+#include <algorithm>                        // all_of, any_of, find_if, max
 #include <type_traits>                      // remove_cvref_t
 
 namespace ludi::dctl::detail {
@@ -27,26 +27,56 @@ namespace ludi::dctl::detail {
 inline constexpr auto min_repetition_moves  = 4;
 inline constexpr auto repetition_moves_step = 2;
 
-// The kind of endgame with a limit that a state belongs to, or nullptr where there is none.
-[[nodiscard]] constexpr auto find_endgame(draws const& d, auto const& s) noexcept
-        -> endgame const*
+// Whether a state belongs to a kind of endgame with a limit.
+[[nodiscard]] constexpr auto is_endgame(endgame const& e, auto const& s) noexcept
+        -> bool
 {
         using mask_type = basic_mask<typename std::remove_cvref_t<decltype(s)>::board_type>;
 
-        auto const endgame_against = [&](auto lone) -> endgame const* {
+        auto const is_against = [&](auto lone) -> bool {
                 if (s.num_pieces(lone) != 1 or s.num_pieces(lone, king_c) != 1) {
-                        return nullptr;
+                        return false;
                 }
                 auto const num_pieces = static_cast<int>(s.num_pieces(not lone));
                 auto const num_kings  = static_cast<int>(s.num_pieces(not lone, king_c));
-                auto const* const e   = std::ranges::find_if(d.endgames, [&](auto const& x) -> bool { return num_pieces <= x.num_pieces; });
-                if (e == d.endgames.end() or num_kings < e->min_kings) {
-                        return nullptr;
+                if (num_pieces > e.num_pieces or num_pieces < e.min_pieces or num_kings < e.min_kings) {
+                        return false;
                 }
-                return not e->is_on_main_diagonal or (s.pieces(lone, king_c) - mask_type::main_diagonal).empty() ? e : nullptr;
+                auto const is_held_by = [&](auto side) -> bool { return not(s.pieces(side, king_c) & mask_type::main_diagonal).empty(); };
+                return e.held_by == main_diagonal::anyone or (e.held_by == main_diagonal::lone_king ? is_held_by(lone) : is_held_by(not lone));
         };
-        auto const* const e = endgame_against(black_c);
-        return e != nullptr ? e : endgame_against(white_c);
+        return is_against(black_c) or is_against(white_c);
+}
+
+// How many reversible moves in a row may lead to a state, or 0 where there is no limit.
+[[nodiscard]] constexpr auto max_reversible_moves(draws const& d, auto const& s) noexcept
+        -> int
+{
+        if (d.max_side_pieces != 0 and std::max(s.num_pieces(black_c), s.num_pieces(white_c)) > static_cast<decltype(s.num_pieces(black_c))>(d.max_side_pieces)) {
+                return 0;
+        }
+        auto const is_exempt = std::ranges::any_of(d.endgames, [&](auto const& e) -> bool { return e.is_exclusive and is_endgame(e, s); });
+        return is_exempt ? 0 : d.max_reversible_moves;
+}
+
+// How many moves in a row may lead to a state without a change of the material, or 0 where there is no limit.
+[[nodiscard]] constexpr auto max_balance_moves(draws const& d, auto const& s) noexcept
+        -> int
+{
+        if (d.balances.front().num_pieces == 0 or s.num_pieces(black_c, king_c) == 0 or s.num_pieces(white_c, king_c) == 0) {
+                return 0;
+        }
+        auto const num_pieces = static_cast<int>(s.num_pieces(black_c) + s.num_pieces(white_c));
+        auto const* const b   = std::ranges::find_if(d.balances, [&](auto const& x) -> bool { return num_pieces <= x.num_pieces; });
+        return b != d.balances.end() ? b->max_moves : 0;
+}
+
+// Whether two states have as many pawns and kings on each side.
+[[nodiscard]] constexpr auto is_same_balance(auto const& a, auto const& b) noexcept
+        -> bool
+{
+        auto const is_same = [&](auto side) -> bool { return a.num_pieces(side) == b.num_pieces(side) and a.num_pieces(side, king_c) == b.num_pieces(side, king_c); };
+        return is_same(black_c) and is_same(white_c);
 }
 
 // Whether both sides have one king left, and neither can capture the other's now or is sure to after the next action.
