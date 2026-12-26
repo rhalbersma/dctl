@@ -20,6 +20,11 @@ namespace ludi::dctl::detail {
         return action.is_with_king() and not action.is_jump();
 }
 
+// A state can occur again after 4, 6, 8 and so on moves of both sides together. After an odd number the other side is to move,
+// and after 2 each side has just moved a king away from where it was.
+inline constexpr auto min_repetition_moves  = 4;
+inline constexpr auto repetition_moves_step = 2;
+
 // How many moves of both sides together the kind of endgame that a state belongs to may take, or 0 where there is no limit.
 [[nodiscard]] constexpr auto max_endgame_moves(draws const& d, auto const& s) noexcept
         -> int

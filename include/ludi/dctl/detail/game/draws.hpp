@@ -56,6 +56,7 @@ inline constexpr auto frisian = draws{
 };
 
 // http://www.usacheckers.com/rulesofcheckers.php
+// Each side counts its own previous 40 moves, so both have to have made them.
 inline constexpr auto checkers = draws{.max_repetitions = 3, .max_reversible_moves = 80}; // 1.32.1, 1.32.2
 
 // http://www.fid.it/regolamenti/2008/RegTec_CAPO_I.pdf

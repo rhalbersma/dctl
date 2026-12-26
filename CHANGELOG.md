@@ -24,6 +24,8 @@ The first release, 0.1.0. What it changes from dctl as it stood before December 
 - A variant states its capture precedence as an ordered list of criteria (#61).
 - Italian ordering precedence prefers the capture that takes a king soonest, as Art. 6.9 has it (#60). An action keeps
   the order of its captured kings as an array of `bool`, whose lexicographic order that is.
+- Black starts a game of checkers and of pool checkers, as their rules have it; White used to. The first side is
+  `first_to_move` in `rules`.
 - A Frisian state tracks the consecutive moves of the same king, which the rules limit to three (#64).
 
 ### Moves and states

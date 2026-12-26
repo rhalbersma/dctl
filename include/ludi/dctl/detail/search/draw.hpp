@@ -6,31 +6,10 @@
 #ifndef LUDI_DCTL_DETAIL_SEARCH_DRAW_HPP
 #define LUDI_DCTL_DETAIL_SEARCH_DRAW_HPP
 
-#include <ludi/dctl/detail/game/draw.hpp>   // is_lone_kings_draw, is_reversible, max_endgame_moves
+#include <ludi/dctl/detail/game/draw.hpp>   // is_lone_kings_draw, is_reversible, max_endgame_moves, min_repetition_moves, repetition_moves_step
 #include <ludi/dctl/detail/game/record.hpp> // record
-#include <ludi/tree/node.hpp>               // is_repetition
 
 namespace ludi::dctl::detail::search {
-
-// How far back from a node a predicate holds without a break, and whether that is all the way to the root.
-struct streak
-{
-        int length        = 0;
-        bool reaches_root = false;
-};
-
-template<class Node>
-[[nodiscard]] constexpr auto streak_of(Node const& n, auto pred)
-        -> streak
-{
-        auto result   = streak();
-        auto const* m = &n;
-        for (; m->parent() and pred(*m); m = m->parent()) {
-                ++result.length;
-        }
-        result.reaches_root = m->parent() == nullptr;
-        return result;
-}
 
 // Whether a node below the root of a search is drawn, given the game up to that root. A state that occurs twice on the way
 // from the root counts as a draw at once: what a side can do once, it can do again. One from before the root has to occur as
@@ -45,21 +24,31 @@ template<class State>
         auto const& d = game.draws();
         auto const& s = n.state();
         if (is_reversible(*n.action())) {
-                auto const by_action = [](auto const& a) -> bool { return is_reversible(a); };
-                if (d.max_repetitions != 0 and ludi::tree::is_repetition(n, by_action)) {
-                        return true;
+                auto length   = 0;
+                auto const* m = &n;
+                for (; m->parent() and is_reversible(*m->action()); m = m->parent()) {
+                        ++length;
+                        if (d.max_repetitions != 0 and length >= min_repetition_moves and length % repetition_moves_step == 0 and m->parent()->hash() == n.hash()) {
+                                return true;
+                        }
                 }
-                auto const [length, reaches_root] = streak_of(n, [](auto const& m) -> bool { return is_reversible(*m.action()); });
-                if (d.max_repetitions != 0 and reaches_root and game.reversible_moves() > 0 and game.count(s) + 1 >= d.max_repetitions) {
-                        return true;
+                if (m->parent() == nullptr) {
+                        if (d.max_repetitions != 0 and 1 + game.count_before(s, length) >= d.max_repetitions) {
+                                return true;
+                        }
+                        length += game.reversible_moves();
                 }
-                if (d.max_reversible_moves != 0 and length + (reaches_root ? game.reversible_moves() : 0) >= d.max_reversible_moves) {
+                if (d.max_reversible_moves != 0 and length >= d.max_reversible_moves) {
                         return true;
                 }
         }
         if (auto const limit = max_endgame_moves(d, s); limit != 0) {
-                auto const [length, reaches_root] = streak_of(n, [&](auto const& m) -> bool { return max_endgame_moves(d, m.parent()->state()) == limit; });
-                if (length + (reaches_root ? game.endgame_moves() : 0) >= limit) {
+                auto length   = 0;
+                auto const* m = &n;
+                for (; m->parent() and max_endgame_moves(d, m->parent()->state()) == limit; m = m->parent()) {
+                        ++length;
+                }
+                if (length + (m->parent() ? 0 : game.endgame_moves()) >= limit) {
                         return true;
                 }
         }

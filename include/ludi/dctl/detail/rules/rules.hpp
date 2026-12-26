@@ -6,10 +6,11 @@
 #ifndef LUDI_DCTL_DETAIL_RULES_RULES_HPP
 #define LUDI_DCTL_DETAIL_RULES_RULES_HPP
 
-#include <array>            // array
-#include <cstddef>          // ptrdiff_t, size_t
-#include <cstdint>          // uint8_t
-#include <initializer_list> // initializer_list
+#include <ludi/dctl/detail/state/color.hpp> // color
+#include <array>                            // array
+#include <cstddef>                          // ptrdiff_t, size_t
+#include <cstdint>                          // uint8_t
+#include <initializer_list>                 // initializer_list
 
 namespace ludi::dctl {
 
@@ -73,6 +74,9 @@ struct precedence_criteria
 // The rules of a draughts variant as its rulebook states them, each defaulting to the most common choice.
 struct rules
 {
+        // The start
+        color first_to_move = color::white;
+
         // The movement
         int initial_position_gap = 2;
         bool is_long_ranged_king = false;

@@ -76,7 +76,7 @@ BOOST_AUTO_TEST_CASE(TheThirdOccurrenceIsADraw)
 {
         auto g = international("W:WK47,K48,31:BK5,16");
         g.make({"48-25", "5-10", "25-48", "10-5"});
-        BOOST_CHECK_EQUAL(g.game.count(g.game.state()), 2);
+        BOOST_CHECK_EQUAL(g.game.count(), 2);
         BOOST_CHECK(g.draw() == std::nullopt);
         g.make({"48-25", "5-10", "25-48", "10-5"});
         BOOST_CHECK(g.draw() == draw_type::repetition);
@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(AGameHasTheDrawsThatItWasGiven)
         for (auto i = 0; i < rounds; ++i) {
                 g.make({"48-25", "5-10", "25-48", "10-5"});
         }
-        BOOST_CHECK_EQUAL(g.game.count(g.game.state()), rounds + 1);
+        BOOST_CHECK_EQUAL(g.game.count(), rounds + 1);
         BOOST_CHECK_EQUAL(g.game.reversible_moves(), 4 * rounds);
         BOOST_CHECK(g.draw() == std::nullopt);
         BOOST_CHECK_GT(g.score(3), 0);
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(AMoveByAPawnLeavesNothingToRepeat)
         BOOST_CHECK_EQUAL(g.game.reversible_moves(), 4);
         g.make({"31-27"});
         BOOST_CHECK_EQUAL(g.game.reversible_moves(), 0);
-        BOOST_CHECK_EQUAL(g.game.count(g.game.state()), 1);
+        BOOST_CHECK_EQUAL(g.game.count(), 1);
 }
 
 BOOST_AUTO_TEST_CASE(TheEndgamesAgainstALoneKingHaveALimit)

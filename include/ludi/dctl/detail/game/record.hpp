@@ -6,13 +6,13 @@
 #ifndef LUDI_DCTL_DETAIL_GAME_RECORD_HPP
 #define LUDI_DCTL_DETAIL_GAME_RECORD_HPP
 
-#include <ludi/dctl/detail/game/draw.hpp>  // is_lone_kings_draw, is_reversible, max_endgame_moves
+#include <ludi/dctl/detail/game/draw.hpp>  // is_lone_kings_draw, is_reversible, max_endgame_moves, min_repetition_moves, repetition_moves_step
 #include <ludi/dctl/detail/game/draws.hpp> // draws
-#include <algorithm>                       // count
+#include <algorithm>                       // max
 #include <cassert>                         // assert
+#include <cstddef>                         // size_t
 #include <cstdint>                         // uint8_t
 #include <optional>                        // nullopt, optional
-#include <ranges>                          // subrange
 #include <vector>                          // vector
 
 namespace ludi::dctl {
@@ -71,12 +71,22 @@ public:
                 return m_entries.back().endgame_moves;
         }
 
-        // How often a state has occurred that can still occur again.
-        [[nodiscard]] auto count(State const& s) const
+        // How often the present state has occurred.
+        [[nodiscard]] auto count() const
                 -> int
         {
-                auto const last = m_entries.end();
-                return static_cast<int>(std::ranges::count(std::ranges::subrange(last - 1 - reversible_moves(), last), s, &entry::state));
+                return 1 + count_before(state(), 0);
+        }
+
+        // How often a state occurred in the game so far, that comes so many reversible moves after the present one.
+        [[nodiscard]] auto count_before(State const& s, int num_moves) const
+                -> int
+        {
+                auto result = 0;
+                for (auto i = std::max(detail::min_repetition_moves - num_moves, num_moves % detail::repetition_moves_step); i <= reversible_moves(); i += detail::repetition_moves_step) {
+                        result += m_entries[m_entries.size() - 1 - static_cast<std::size_t>(i)].state == s ? 1 : 0;
+                }
+                return result;
         }
 
         void make(auto const& transition, auto const& action)
@@ -100,7 +110,7 @@ public:
         [[nodiscard]] auto draw(auto const& transition) const
                 -> std::optional<draw_type>
         {
-                if (m_draws.max_repetitions != 0 and count(state()) >= m_draws.max_repetitions) {
+                if (m_draws.max_repetitions != 0 and count() >= m_draws.max_repetitions) {
                         return draw_type::repetition;
                 }
                 if (m_draws.max_reversible_moves != 0 and reversible_moves() >= m_draws.max_reversible_moves) {

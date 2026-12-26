@@ -85,6 +85,7 @@ struct basic_rules
 {
         static constexpr auto spec = R;
 
+        static constexpr auto first_to_move        = R.first_to_move;
         static constexpr auto initial_position_gap = R.initial_position_gap;
         static constexpr auto is_long_ranged_king  = R.is_long_ranged_king;
         static constexpr auto is_orthogonal_jumps  = R.is_orthogonal_jumps;
